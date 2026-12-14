@@ -1,0 +1,3643 @@
+{
+  "packageId": "toefl-full-1",
+  "title": "TOEFL ITP Full Simulation #1",
+  "mode": "full",
+  "sections": {
+    "listening": {
+      "durationMinutes": 35,
+      "items": [
+        {
+          "id": "tfull-s1-q1",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Have you had a chance to look over the physics notes I lent you?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I meant to, but my history paper took way longer than I expected."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "She has already returned the physics notes.",
+            "B": "She has not read the physics notes yet.",
+            "C": "She finished her history paper ahead of schedule.",
+            "D": "She prefers physics to history."
+          },
+          "correctOption": "B",
+          "explanation": "'I meant to, but...' indicates an intention that was not carried out."
+        },
+        {
+          "id": "tfull-s1-q2",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Could you help me move some furniture on Saturday?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I wish I could, but I'm working a double shift this weekend."
+            }
+          ],
+          "prompt": "What will the man probably do on Saturday?",
+          "options": {
+            "A": "Help the woman move furniture.",
+            "B": "Work at his job.",
+            "C": "Attend a double lecture.",
+            "D": "Stay at home and rest."
+          },
+          "correctOption": "B",
+          "explanation": "He says he is working a double shift, which means he cannot help."
+        },
+        {
+          "id": "tfull-s1-q3",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "How was the chemistry test?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Easier than I expected, actually."
+            }
+          ],
+          "prompt": "What does the man imply about the test?",
+          "options": {
+            "A": "It was harder than he expected.",
+            "B": "He did better than he had anticipated.",
+            "C": "He missed the test entirely.",
+            "D": "It was moved to another day."
+          },
+          "correctOption": "B",
+          "explanation": "Finding the test easier than expected suggests he performed better than anticipated."
+        },
+        {
+          "id": "tfull-s1-q4",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Did you register for the advanced chemistry course?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I'm still on the waiting list."
+            }
+          ],
+          "prompt": "What is the woman's situation?",
+          "options": {
+            "A": "She has dropped the course.",
+            "B": "She is not officially enrolled yet.",
+            "C": "She is teaching the course.",
+            "D": "She has already completed it."
+          },
+          "correctOption": "B",
+          "explanation": "Being on the waiting list means she is not officially enrolled yet."
+        },
+        {
+          "id": "tfull-s1-q5",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Should we take the bus to the museum?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "The subway is much faster at this hour."
+            }
+          ],
+          "prompt": "What does the man suggest?",
+          "options": {
+            "A": "Taking the subway instead of the bus.",
+            "B": "Waiting until the museum closes.",
+            "C": "Walking to the museum.",
+            "D": "Taking the bus because it is faster."
+          },
+          "correctOption": "A",
+          "explanation": "He points out that the subway is faster at this hour."
+        },
+        {
+          "id": "tfull-s1-q6",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "I thought the lecture was incredibly boring."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "You must have missed the last twenty minutes."
+            }
+          ],
+          "prompt": "What can be inferred about the lecture?",
+          "options": {
+            "A": "It ended twenty minutes early.",
+            "B": "It became more interesting near the end.",
+            "C": "It was canceled after twenty minutes.",
+            "D": "The woman did not attend it."
+          },
+          "correctOption": "B",
+          "explanation": "If the man missed the last twenty minutes, he missed the part that made it interesting."
+        },
+        {
+          "id": "tfull-s1-q7",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Is Professor Lee available to discuss my paper?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "She's holding office hours until four."
+            }
+          ],
+          "prompt": "What does the woman suggest?",
+          "options": {
+            "A": "The student should call the professor at home.",
+            "B": "The professor can be seen before four.",
+            "C": "The professor has left for the day.",
+            "D": "The student should submit the paper by four."
+          },
+          "correctOption": "B",
+          "explanation": "Holding office hours until four means the professor is available until that time."
+        },
+        {
+          "id": "tfull-s1-q8",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "I can't find my student ID anywhere."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Did you check the copy machine? You were using it this morning."
+            }
+          ],
+          "prompt": "What does the woman suggest?",
+          "options": {
+            "A": "The man should get a new ID.",
+            "B": "The man may have left his ID near the copy machine.",
+            "C": "The copy machine is out of order.",
+            "D": "The man should report the loss to security."
+          },
+          "correctOption": "B",
+          "explanation": "She directs him to the last place he used it."
+        },
+        {
+          "id": "tfull-s1-q9",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Are you going to the jazz concert on Friday?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I couldn't get tickets. They sold out in an hour."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "She is not attending the concert.",
+            "B": "She bought two tickets.",
+            "C": "She will perform at the concert.",
+            "D": "She wants the man to buy her a ticket."
+          },
+          "correctOption": "A",
+          "explanation": "She could not get tickets, so she will not attend."
+        },
+        {
+          "id": "tfull-s1-q10",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "This apartment is perfect for us."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "It is, but it's a twenty-minute walk to campus."
+            }
+          ],
+          "prompt": "What is the woman's concern?",
+          "options": {
+            "A": "The apartment is too small.",
+            "B": "The apartment is far from campus.",
+            "C": "The rent is too high.",
+            "D": "The neighbors are noisy."
+          },
+          "correctOption": "B",
+          "explanation": "She mentions the twenty-minute walk to campus."
+        },
+        {
+          "id": "tfull-s1-q11",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Have you finished the group project?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I'm still waiting for Maya's section."
+            }
+          ],
+          "prompt": "What does the man mean?",
+          "options": {
+            "A": "He has completed the project.",
+            "B": "He cannot finish until he receives Maya's work.",
+            "C": "Maya has dropped the class.",
+            "D": "He forgot to send his part."
+          },
+          "correctOption": "B",
+          "explanation": "He is waiting for Maya's section before he can finish."
+        },
+        {
+          "id": "tfull-s1-q12",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "I heard you got an A on the midterm."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I wouldn't celebrate yet—the final paper hasn't been graded."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "Her final grade is not yet determined.",
+            "B": "She definitely received an A.",
+            "C": "The midterm was not graded.",
+            "D": "She failed the final paper."
+          },
+          "correctOption": "A",
+          "explanation": "The final paper is still ungraded, so the course grade is not final."
+        },
+        {
+          "id": "tfull-s1-q13",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Let's meet at the library at five."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I have a lab session until five-thirty."
+            }
+          ],
+          "prompt": "What time will the woman probably arrive?",
+          "options": {
+            "A": "At five o'clock.",
+            "B": "At five-thirty or shortly after.",
+            "C": "At four-thirty.",
+            "D": "She will not come."
+          },
+          "correctOption": "B",
+          "explanation": "Her lab ends at five-thirty, so she will arrive after that."
+        },
+        {
+          "id": "tfull-s1-q14",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Do you want to order pizza for dinner?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "I already ate, but go ahead if you're hungry."
+            }
+          ],
+          "prompt": "What does the man mean?",
+          "options": {
+            "A": "He wants to order pizza too.",
+            "B": "He is not hungry.",
+            "C": "He has already ordered pizza.",
+            "D": "He does not like pizza."
+          },
+          "correctOption": "B",
+          "explanation": "He says he already ate, so he is not hungry."
+        },
+        {
+          "id": "tfull-s1-q15",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The printer in the computer lab is broken again."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I'll call maintenance right after class."
+            }
+          ],
+          "prompt": "What will the woman probably do?",
+          "options": {
+            "A": "Fix the printer herself.",
+            "B": "Report the problem to maintenance.",
+            "C": "Buy a new printer.",
+            "D": "Use a different computer lab."
+          },
+          "correctOption": "B",
+          "explanation": "She says she will call maintenance."
+        },
+        {
+          "id": "tfull-s1-q16",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "How did you like the new museum exhibit?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I could have stayed there all day."
+            }
+          ],
+          "prompt": "What does the man mean?",
+          "options": {
+            "A": "He was bored by the exhibit.",
+            "B": "He enjoyed the exhibit very much.",
+            "C": "He stayed all day and was tired.",
+            "D": "He did not have time to visit."
+          },
+          "correctOption": "B",
+          "explanation": "'I could have stayed there all day' expresses strong enjoyment."
+        },
+        {
+          "id": "tfull-s1-q17",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Did you apply for the scholarship?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I'm still working on the essay. It's due Friday."
+            }
+          ],
+          "prompt": "What can be inferred about the woman?",
+          "options": {
+            "A": "She has already submitted the application.",
+            "B": "She has not completed the application yet.",
+            "C": "She decided not to apply.",
+            "D": "She won the scholarship."
+          },
+          "correctOption": "B",
+          "explanation": "She is still working on the required essay."
+        },
+        {
+          "id": "tfull-s1-q18",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "You look exhausted."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I was up all night finishing the lab report."
+            }
+          ],
+          "prompt": "Why is the man tired?",
+          "options": {
+            "A": "He slept too much.",
+            "B": "He stayed up late working.",
+            "C": "He exercised all night.",
+            "D": "He traveled overnight."
+          },
+          "correctOption": "B",
+          "explanation": "'Up all night finishing the lab report' means he did not sleep much."
+        },
+        {
+          "id": "tfull-s1-q19",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Can I borrow your car this afternoon?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I'd rather you didn't—I need it to get to my doctor's appointment."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "She will lend him the car.",
+            "B": "She needs the car herself.",
+            "C": "The car is broken down.",
+            "D": "She wants him to drive her."
+          },
+          "correctOption": "B",
+          "explanation": "She politely refuses because she needs the car for an appointment."
+        },
+        {
+          "id": "tfull-s1-q20",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Is the bookstore open on Sunday?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "It is, but it closes at noon."
+            }
+          ],
+          "prompt": "What does the man mean?",
+          "options": {
+            "A": "The bookstore is closed on Sunday.",
+            "B": "The bookstore is open only in the morning.",
+            "C": "The bookstore is open all day.",
+            "D": "The bookstore opens at noon."
+          },
+          "correctOption": "B",
+          "explanation": "Closing at noon means it is open only in the morning."
+        },
+        {
+          "id": "tfull-s1-q21",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Should I take notes during the lecture?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "You'll want them for the midterm."
+            }
+          ],
+          "prompt": "What does the woman imply?",
+          "options": {
+            "A": "The notes will be useful later.",
+            "B": "The lecture is not important.",
+            "C": "The midterm has been canceled.",
+            "D": "She will take notes for him."
+          },
+          "correctOption": "A",
+          "explanation": "She says he will want the notes for the midterm, so they will be useful."
+        },
+        {
+          "id": "tfull-s1-q22",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The experiment failed again."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Maybe the temperature was too high."
+            }
+          ],
+          "prompt": "What does the man suggest?",
+          "options": {
+            "A": "The experiment should be abandoned.",
+            "B": "The temperature may have caused the failure.",
+            "C": "The equipment is too old.",
+            "D": "The results were actually correct."
+          },
+          "correctOption": "B",
+          "explanation": "He offers a possible cause: the temperature."
+        },
+        {
+          "id": "tfull-s1-q23",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Did you hear about the schedule change for next semester?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Nothing has been confirmed yet."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "The schedule is final.",
+            "B": "The change is only a rumor for now.",
+            "C": "There will be no classes.",
+            "D": "She has not seen the schedule."
+          },
+          "correctOption": "B",
+          "explanation": "Nothing confirmed means the information is not official yet."
+        },
+        {
+          "id": "tfull-s1-q24",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "I'm thinking of dropping the statistics class."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "Why not talk to the advisor first?"
+            }
+          ],
+          "prompt": "What does the man suggest?",
+          "options": {
+            "A": "Dropping the class immediately.",
+            "B": "Seeking advice before deciding.",
+            "C": "Taking a different statistics class.",
+            "D": "Studying harder for the exam."
+          },
+          "correctOption": "B",
+          "explanation": "He recommends consulting the advisor before deciding."
+        },
+        {
+          "id": "tfull-s1-q25",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "This coffee is completely cold."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I'll ask them to make a new one."
+            }
+          ],
+          "prompt": "What will the woman do?",
+          "options": {
+            "A": "Drink the cold coffee.",
+            "B": "Request a replacement drink.",
+            "C": "Order a different beverage.",
+            "D": "Leave the cafe."
+          },
+          "correctOption": "B",
+          "explanation": "She will ask for a new coffee."
+        },
+        {
+          "id": "tfull-s1-q26",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Did you see the email from the dean about the orientation?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I haven't checked my inbox today."
+            }
+          ],
+          "prompt": "What does the man mean?",
+          "options": {
+            "A": "He has not read the email.",
+            "B": "He deleted the email.",
+            "C": "He already attended orientation.",
+            "D": "He does not have an email account."
+          },
+          "correctOption": "A",
+          "explanation": "He has not checked his inbox, so he has not read the email."
+        },
+        {
+          "id": "tfull-s1-q27",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Do you have time to review my draft this afternoon?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I have a meeting in ten minutes, but I could look at it tonight."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "She can review the draft this afternoon.",
+            "B": "She cannot review it now but can later.",
+            "C": "She refuses to review it at all.",
+            "D": "She wants the man to review her draft."
+          },
+          "correctOption": "B",
+          "explanation": "She is busy now but offers to look at it tonight."
+        },
+        {
+          "id": "tfull-s1-q28",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "The dorm is too noisy for me to study."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "Have you considered the graduate housing? It's much quieter."
+            }
+          ],
+          "prompt": "What does the man suggest?",
+          "options": {
+            "A": "Moving to a quieter housing option.",
+            "B": "Studying in the dorm lounge.",
+            "C": "Complaining to the dorm manager.",
+            "D": "Wearing earplugs while studying."
+          },
+          "correctOption": "A",
+          "explanation": "He suggests graduate housing, which is quieter."
+        },
+        {
+          "id": "tfull-s1-q29",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Is it okay if I submit the form tomorrow?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The deadline is noon today, I'm afraid."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "He can submit the form tomorrow.",
+            "B": "He must submit the form before noon today.",
+            "C": "The deadline has been extended.",
+            "D": "The form is no longer required."
+          },
+          "correctOption": "B",
+          "explanation": "The deadline is noon today, so tomorrow is too late."
+        },
+        {
+          "id": "tfull-s1-q30",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "I thought the movie started at seven."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "It started at six-thirty. We're already twenty minutes late."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "They will arrive on time.",
+            "B": "They are late for the movie.",
+            "C": "The movie was canceled.",
+            "D": "The movie starts at seven."
+          },
+          "correctOption": "B",
+          "explanation": "They are twenty minutes late because the movie started at six-thirty."
+        },
+        {
+          "id": "tfull-s1-group1-q1",
+          "part": "B",
+          "groupId": "tfull-s1-g1",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Excuse me, Professor Alvarez. Do you have a moment to talk about the internship requirement?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Of course. Come in. You're in the marketing program, right?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Yes. I'm planning to intern at a startup this summer, but I'm not sure it will count for academic credit."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The internship has to involve at least one hundred and twenty hours of supervised work and a final reflection paper."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The startup has offered me a paid position, but the supervisor is not a faculty member."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "That's fine, as long as the supervisor submits an evaluation form. Many of our students work with industry mentors."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Great. Should I submit the proposal before I start?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Yes. Send it to the internship office by the end of this month so we can approve it in advance."
+            }
+          ],
+          "prompt": "What is the main topic of the conversation?",
+          "options": {
+            "A": "Requirements for an internship for academic credit",
+            "B": "How to apply for a graduate program",
+            "C": "The professor's research project",
+            "D": "A paid position at the university"
+          },
+          "correctOption": "A",
+          "explanation": "The student asks about the internship requirement and whether her position will count for credit."
+        },
+        {
+          "id": "tfull-s1-group1-q2",
+          "part": "B",
+          "groupId": "tfull-s1-g1",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Excuse me, Professor Alvarez. Do you have a moment to talk about the internship requirement?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Of course. Come in. You're in the marketing program, right?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Yes. I'm planning to intern at a startup this summer, but I'm not sure it will count for academic credit."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The internship has to involve at least one hundred and twenty hours of supervised work and a final reflection paper."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The startup has offered me a paid position, but the supervisor is not a faculty member."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "That's fine, as long as the supervisor submits an evaluation form. Many of our students work with industry mentors."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Great. Should I submit the proposal before I start?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Yes. Send it to the internship office by the end of this month so we can approve it in advance."
+            }
+          ],
+          "prompt": "What does the professor say about the internship supervisor?",
+          "options": {
+            "A": "The supervisor must be a faculty member.",
+            "B": "An industry supervisor is acceptable.",
+            "C": "The supervisor must be paid by the university.",
+            "D": "The supervisor cannot evaluate the student."
+          },
+          "correctOption": "B",
+          "explanation": "He says an industry mentor is acceptable as long as an evaluation form is submitted."
+        },
+        {
+          "id": "tfull-s1-group1-q3",
+          "part": "B",
+          "groupId": "tfull-s1-g1",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Excuse me, Professor Alvarez. Do you have a moment to talk about the internship requirement?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Of course. Come in. You're in the marketing program, right?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Yes. I'm planning to intern at a startup this summer, but I'm not sure it will count for academic credit."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The internship has to involve at least one hundred and twenty hours of supervised work and a final reflection paper."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The startup has offered me a paid position, but the supervisor is not a faculty member."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "That's fine, as long as the supervisor submits an evaluation form. Many of our students work with industry mentors."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Great. Should I submit the proposal before I start?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Yes. Send it to the internship office by the end of this month so we can approve it in advance."
+            }
+          ],
+          "prompt": "What is required in addition to the internship hours?",
+          "options": {
+            "A": "A final reflection paper",
+            "B": "A written exam",
+            "C": "A presentation to the department",
+            "D": "A second internship"
+          },
+          "correctOption": "A",
+          "explanation": "The professor mentions 120 supervised hours and a final reflection paper."
+        },
+        {
+          "id": "tfull-s1-group1-q4",
+          "part": "B",
+          "groupId": "tfull-s1-g1",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Excuse me, Professor Alvarez. Do you have a moment to talk about the internship requirement?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Of course. Come in. You're in the marketing program, right?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Yes. I'm planning to intern at a startup this summer, but I'm not sure it will count for academic credit."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The internship has to involve at least one hundred and twenty hours of supervised work and a final reflection paper."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The startup has offered me a paid position, but the supervisor is not a faculty member."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "That's fine, as long as the supervisor submits an evaluation form. Many of our students work with industry mentors."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Great. Should I submit the proposal before I start?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Yes. Send it to the internship office by the end of this month so we can approve it in advance."
+            }
+          ],
+          "prompt": "What will the student probably do next?",
+          "options": {
+            "A": "Submit the proposal to the internship office",
+            "B": "Change her major",
+            "C": "Find a faculty supervisor",
+            "D": "Start the internship immediately"
+          },
+          "correctOption": "A",
+          "explanation": "The professor tells her to send the proposal by the end of the month."
+        },
+        {
+          "id": "tfull-s1-group2-q1",
+          "part": "B",
+          "groupId": "tfull-s1-g2",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Hi, I'm looking for sources on the history of public transportation for a research paper."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "You've come to the right place. Are you focusing on a particular city or a broader period?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Mostly the late nineteenth century, when electric streetcars became common."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "We have a digital archive of city planning documents from that era. It includes maps and company records."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "That sounds perfect. Can I access it from home, or do I need to come to the library?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "The archive is available remotely, but some of the maps are high resolution and may load slowly. You can also book a workstation here."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "I think I'll try it from home first. How do I cite the company records?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "There's a citation guide on the archive's homepage. Follow the format for primary sources."
+            }
+          ],
+          "prompt": "What is the man researching?",
+          "options": {
+            "A": "The history of public transportation",
+            "B": "The architecture of the library",
+            "C": "Modern city planning",
+            "D": "The invention of the automobile"
+          },
+          "correctOption": "A",
+          "explanation": "He says he is looking for sources on the history of public transportation."
+        },
+        {
+          "id": "tfull-s1-group2-q2",
+          "part": "B",
+          "groupId": "tfull-s1-g2",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Hi, I'm looking for sources on the history of public transportation for a research paper."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "You've come to the right place. Are you focusing on a particular city or a broader period?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Mostly the late nineteenth century, when electric streetcars became common."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "We have a digital archive of city planning documents from that era. It includes maps and company records."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "That sounds perfect. Can I access it from home, or do I need to come to the library?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "The archive is available remotely, but some of the maps are high resolution and may load slowly. You can also book a workstation here."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "I think I'll try it from home first. How do I cite the company records?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "There's a citation guide on the archive's homepage. Follow the format for primary sources."
+            }
+          ],
+          "prompt": "What does the woman say about the digital archive?",
+          "options": {
+            "A": "It is only available in the library.",
+            "B": "It can be accessed remotely.",
+            "C": "It contains only photographs.",
+            "D": "It is not yet open to students."
+          },
+          "correctOption": "B",
+          "explanation": "She says the archive is available remotely."
+        },
+        {
+          "id": "tfull-s1-group2-q3",
+          "part": "B",
+          "groupId": "tfull-s1-g2",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Hi, I'm looking for sources on the history of public transportation for a research paper."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "You've come to the right place. Are you focusing on a particular city or a broader period?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Mostly the late nineteenth century, when electric streetcars became common."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "We have a digital archive of city planning documents from that era. It includes maps and company records."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "That sounds perfect. Can I access it from home, or do I need to come to the library?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "The archive is available remotely, but some of the maps are high resolution and may load slowly. You can also book a workstation here."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "I think I'll try it from home first. How do I cite the company records?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "There's a citation guide on the archive's homepage. Follow the format for primary sources."
+            }
+          ],
+          "prompt": "Why might the man use a library workstation?",
+          "options": {
+            "A": "Some maps are slow to load remotely.",
+            "B": "He cannot access the internet at home.",
+            "C": "The archive requires a password.",
+            "D": "He needs help writing his paper."
+          },
+          "correctOption": "A",
+          "explanation": "High-resolution maps may load slowly, so workstations are an alternative."
+        },
+        {
+          "id": "tfull-s1-group2-q4",
+          "part": "B",
+          "groupId": "tfull-s1-g2",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Hi, I'm looking for sources on the history of public transportation for a research paper."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "You've come to the right place. Are you focusing on a particular city or a broader period?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Mostly the late nineteenth century, when electric streetcars became common."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "We have a digital archive of city planning documents from that era. It includes maps and company records."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "That sounds perfect. Can I access it from home, or do I need to come to the library?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "The archive is available remotely, but some of the maps are high resolution and may load slowly. You can also book a workstation here."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "I think I'll try it from home first. How do I cite the company records?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "There's a citation guide on the archive's homepage. Follow the format for primary sources."
+            }
+          ],
+          "prompt": "What does the woman tell him about citations?",
+          "options": {
+            "A": "He should use the guide for primary sources.",
+            "B": "He does not need to cite the maps.",
+            "C": "He must ask a librarian for a citation.",
+            "D": "The archive does not provide citation help."
+          },
+          "correctOption": "A",
+          "explanation": "She points him to a citation guide for primary sources."
+        },
+        {
+          "id": "tfull-s1-talk1-q1",
+          "part": "C",
+          "groupId": "tfull-s1-g3",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Today we'll look at the urban heat island effect, a phenomenon in which cities are consistently warmer than the surrounding countryside."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The main cause is the materials we build with. Asphalt and concrete absorb solar radiation during the day and release it slowly after sunset."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "In rural areas, vegetation and soil moisture cool the air through a process called evapotranspiration. A city has far less of both."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The consequences are not evenly distributed. Low-income neighborhoods often have fewer trees and more pavement, so they experience the highest temperatures."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Some cities are now installing reflective roofs and planting shade trees along streets. These measures can lower surface temperatures by several degrees."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "But the most effective solution is often the least glamorous: preserving existing green space and making sure new development does not eliminate it."
+            }
+          ],
+          "prompt": "What is the main topic of the talk?",
+          "options": {
+            "A": "Why cities are hotter than rural areas",
+            "B": "How to build stronger concrete",
+            "C": "The history of urban planning",
+            "D": "The effects of air conditioning"
+          },
+          "correctOption": "A",
+          "explanation": "The lecturer explains the urban heat island effect and its causes."
+        },
+        {
+          "id": "tfull-s1-talk1-q2",
+          "part": "C",
+          "groupId": "tfull-s1-g3",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Today we'll look at the urban heat island effect, a phenomenon in which cities are consistently warmer than the surrounding countryside."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The main cause is the materials we build with. Asphalt and concrete absorb solar radiation during the day and release it slowly after sunset."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "In rural areas, vegetation and soil moisture cool the air through a process called evapotranspiration. A city has far less of both."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The consequences are not evenly distributed. Low-income neighborhoods often have fewer trees and more pavement, so they experience the highest temperatures."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Some cities are now installing reflective roofs and planting shade trees along streets. These measures can lower surface temperatures by several degrees."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "But the most effective solution is often the least glamorous: preserving existing green space and making sure new development does not eliminate it."
+            }
+          ],
+          "prompt": "According to the lecturer, what cools rural areas?",
+          "options": {
+            "A": "Evapotranspiration from vegetation and soil",
+            "B": "Reflective rooftops",
+            "C": "Lower wind speeds",
+            "D": "Less direct sunlight"
+          },
+          "correctOption": "A",
+          "explanation": "She says vegetation and soil moisture cool the air through evapotranspiration."
+        },
+        {
+          "id": "tfull-s1-talk1-q3",
+          "part": "C",
+          "groupId": "tfull-s1-g3",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Today we'll look at the urban heat island effect, a phenomenon in which cities are consistently warmer than the surrounding countryside."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The main cause is the materials we build with. Asphalt and concrete absorb solar radiation during the day and release it slowly after sunset."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "In rural areas, vegetation and soil moisture cool the air through a process called evapotranspiration. A city has far less of both."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The consequences are not evenly distributed. Low-income neighborhoods often have fewer trees and more pavement, so they experience the highest temperatures."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Some cities are now installing reflective roofs and planting shade trees along streets. These measures can lower surface temperatures by several degrees."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "But the most effective solution is often the least glamorous: preserving existing green space and making sure new development does not eliminate it."
+            }
+          ],
+          "prompt": "Why do low-income neighborhoods experience higher temperatures?",
+          "options": {
+            "A": "They have fewer trees and more pavement.",
+            "B": "They are located farther from the coast.",
+            "C": "They use more air conditioning.",
+            "D": "They receive more rainfall."
+          },
+          "correctOption": "A",
+          "explanation": "The lecturer says these neighborhoods often have fewer trees and more pavement."
+        },
+        {
+          "id": "tfull-s1-talk1-q4",
+          "part": "C",
+          "groupId": "tfull-s1-g3",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Today we'll look at the urban heat island effect, a phenomenon in which cities are consistently warmer than the surrounding countryside."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The main cause is the materials we build with. Asphalt and concrete absorb solar radiation during the day and release it slowly after sunset."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "In rural areas, vegetation and soil moisture cool the air through a process called evapotranspiration. A city has far less of both."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The consequences are not evenly distributed. Low-income neighborhoods often have fewer trees and more pavement, so they experience the highest temperatures."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Some cities are now installing reflective roofs and planting shade trees along streets. These measures can lower surface temperatures by several degrees."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "But the most effective solution is often the least glamorous: preserving existing green space and making sure new development does not eliminate it."
+            }
+          ],
+          "prompt": "What does the lecturer imply is the most effective solution?",
+          "options": {
+            "A": "Preserving existing green space",
+            "B": "Installing more air conditioners",
+            "C": "Building taller buildings",
+            "D": "Painting roofs white only"
+          },
+          "correctOption": "A",
+          "explanation": "She calls preserving green space the most effective, if least glamorous, solution."
+        },
+        {
+          "id": "tfull-s1-talk2-q1",
+          "part": "C",
+          "groupId": "tfull-s1-g4",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Good morning, everyone. I have an important announcement about the main library."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Beginning next Monday, the second and third floors will be closed for renovation. The work is expected to last six weeks."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "The first floor will remain open, and all course reserves will be moved to the temporary reading room in the student center."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Study spaces on the fourth floor will be available until midnight, an hour later than usual, to compensate for the lost seats."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Books requested through the catalog can still be picked up at the circulation desk on the first floor."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "If you have questions, please contact the library's information desk or check the FAQ on our website."
+            }
+          ],
+          "prompt": "What is the purpose of the announcement?",
+          "options": {
+            "A": "To explain changes during a library renovation",
+            "B": "To announce a new library building",
+            "C": "To introduce new library staff",
+            "D": "To promote a book sale"
+          },
+          "correctOption": "A",
+          "explanation": "The speaker describes the renovation and how services will be affected."
+        },
+        {
+          "id": "tfull-s1-talk2-q2",
+          "part": "C",
+          "groupId": "tfull-s1-g4",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Good morning, everyone. I have an important announcement about the main library."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Beginning next Monday, the second and third floors will be closed for renovation. The work is expected to last six weeks."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "The first floor will remain open, and all course reserves will be moved to the temporary reading room in the student center."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Study spaces on the fourth floor will be available until midnight, an hour later than usual, to compensate for the lost seats."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Books requested through the catalog can still be picked up at the circulation desk on the first floor."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "If you have questions, please contact the library's information desk or check the FAQ on our website."
+            }
+          ],
+          "prompt": "Which floors will be closed?",
+          "options": {
+            "A": "The second and third floors",
+            "B": "The first and second floors",
+            "C": "The fourth floor only",
+            "D": "All floors"
+          },
+          "correctOption": "A",
+          "explanation": "The second and third floors will be closed for renovation."
+        },
+        {
+          "id": "tfull-s1-talk2-q3",
+          "part": "C",
+          "groupId": "tfull-s1-g4",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Good morning, everyone. I have an important announcement about the main library."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Beginning next Monday, the second and third floors will be closed for renovation. The work is expected to last six weeks."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "The first floor will remain open, and all course reserves will be moved to the temporary reading room in the student center."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Study spaces on the fourth floor will be available until midnight, an hour later than usual, to compensate for the lost seats."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Books requested through the catalog can still be picked up at the circulation desk on the first floor."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "If you have questions, please contact the library's information desk or check the FAQ on our website."
+            }
+          ],
+          "prompt": "Where will course reserves be moved?",
+          "options": {
+            "A": "To the student center",
+            "B": "To the fourth floor",
+            "C": "To the circulation desk",
+            "D": "To the library's basement"
+          },
+          "correctOption": "A",
+          "explanation": "Course reserves will move to the temporary reading room in the student center."
+        },
+        {
+          "id": "tfull-s1-talk2-q4",
+          "part": "C",
+          "groupId": "tfull-s1-g4",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Good morning, everyone. I have an important announcement about the main library."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Beginning next Monday, the second and third floors will be closed for renovation. The work is expected to last six weeks."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "The first floor will remain open, and all course reserves will be moved to the temporary reading room in the student center."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Study spaces on the fourth floor will be available until midnight, an hour later than usual, to compensate for the lost seats."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Books requested through the catalog can still be picked up at the circulation desk on the first floor."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "If you have questions, please contact the library's information desk or check the FAQ on our website."
+            }
+          ],
+          "prompt": "Why will the fourth floor stay open later?",
+          "options": {
+            "A": "To compensate for lost study seats",
+            "B": "To host evening lectures",
+            "C": "To store new books",
+            "D": "To provide computer support"
+          },
+          "correctOption": "A",
+          "explanation": "The later hours compensate for the seats lost during renovation."
+        },
+        {
+          "id": "tfull-s1-talk3-q1",
+          "part": "C",
+          "groupId": "tfull-s1-g5",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "In today's psychology lecture, we'll examine the relationship between sleep and memory."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "For decades, researchers assumed that sleep was a passive state in which the brain simply rested. We now know that the brain is highly active during sleep."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "During deep sleep, the hippocampus replays patterns of activity from the day, transferring information to the cortex for long-term storage."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "This process, called consolidation, is why students who sleep after studying tend to remember more than those who stay awake."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "However, sleep cannot compensate for poor study habits. Material that was never encoded in the first place cannot be consolidated."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The practical lesson is simple: study actively, space your practice, and then protect your sleep. All three matter."
+            }
+          ],
+          "prompt": "What is the main idea of the lecture?",
+          "options": {
+            "A": "Sleep actively contributes to memory consolidation.",
+            "B": "Sleep is a passive state with no mental activity.",
+            "C": "Students should study all night before exams.",
+            "D": "Memory cannot be improved after childhood."
+          },
+          "correctOption": "A",
+          "explanation": "The lecturer explains that the brain is active during sleep and consolidates memories."
+        },
+        {
+          "id": "tfull-s1-talk3-q2",
+          "part": "C",
+          "groupId": "tfull-s1-g5",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "In today's psychology lecture, we'll examine the relationship between sleep and memory."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "For decades, researchers assumed that sleep was a passive state in which the brain simply rested. We now know that the brain is highly active during sleep."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "During deep sleep, the hippocampus replays patterns of activity from the day, transferring information to the cortex for long-term storage."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "This process, called consolidation, is why students who sleep after studying tend to remember more than those who stay awake."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "However, sleep cannot compensate for poor study habits. Material that was never encoded in the first place cannot be consolidated."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The practical lesson is simple: study actively, space your practice, and then protect your sleep. All three matter."
+            }
+          ],
+          "prompt": "What happens during deep sleep according to the lecture?",
+          "options": {
+            "A": "The hippocampus replays patterns to transfer information.",
+            "B": "The brain stops processing information.",
+            "C": "The cortex shuts down completely.",
+            "D": "New memories are erased."
+          },
+          "correctOption": "A",
+          "explanation": "She says the hippocampus replays patterns and transfers information to the cortex."
+        },
+        {
+          "id": "tfull-s1-talk3-q3",
+          "part": "C",
+          "groupId": "tfull-s1-g5",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "In today's psychology lecture, we'll examine the relationship between sleep and memory."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "For decades, researchers assumed that sleep was a passive state in which the brain simply rested. We now know that the brain is highly active during sleep."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "During deep sleep, the hippocampus replays patterns of activity from the day, transferring information to the cortex for long-term storage."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "This process, called consolidation, is why students who sleep after studying tend to remember more than those who stay awake."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "However, sleep cannot compensate for poor study habits. Material that was never encoded in the first place cannot be consolidated."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The practical lesson is simple: study actively, space your practice, and then protect your sleep. All three matter."
+            }
+          ],
+          "prompt": "Why do students who sleep after studying remember more?",
+          "options": {
+            "A": "Consolidation strengthens newly formed memories.",
+            "B": "They spend less time studying.",
+            "C": "They are less stressed by exams.",
+            "D": "Sleep increases the amount of material they read."
+          },
+          "correctOption": "A",
+          "explanation": "Consolidation is the process that stabilizes memories after learning."
+        },
+        {
+          "id": "tfull-s1-talk3-q4",
+          "part": "C",
+          "groupId": "tfull-s1-g5",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "In today's psychology lecture, we'll examine the relationship between sleep and memory."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "For decades, researchers assumed that sleep was a passive state in which the brain simply rested. We now know that the brain is highly active during sleep."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "During deep sleep, the hippocampus replays patterns of activity from the day, transferring information to the cortex for long-term storage."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "This process, called consolidation, is why students who sleep after studying tend to remember more than those who stay awake."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "However, sleep cannot compensate for poor study habits. Material that was never encoded in the first place cannot be consolidated."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The practical lesson is simple: study actively, space your practice, and then protect your sleep. All three matter."
+            }
+          ],
+          "prompt": "What limitation of sleep does the lecturer mention?",
+          "options": {
+            "A": "It cannot consolidate material that was never encoded.",
+            "B": "It only works for physical skills.",
+            "C": "It interferes with long-term storage.",
+            "D": "It is less important than caffeine."
+          },
+          "correctOption": "A",
+          "explanation": "She notes that material never encoded cannot be consolidated."
+        }
+      ]
+    },
+    "structure": {
+      "durationMinutes": 25,
+      "items": [
+        {
+          "part": "A",
+          "prompt": "___ of the Earth's surface is covered by water.",
+          "options": {
+            "A": "Approximately seventy percent",
+            "B": "There is approximately seventy percent",
+            "C": "It is approximately seventy percent",
+            "D": "That approximately seventy percent"
+          },
+          "correctOption": "A",
+          "explanation": "The sentence already has a main verb ('is covered'), so it needs a noun phrase as the subject, not a clause.",
+          "id": "tfull-s2-q1"
+        },
+        {
+          "part": "A",
+          "prompt": "The professor, along with her research assistants, ___ attending the conference in Vienna.",
+          "options": {
+            "A": "is",
+            "B": "are",
+            "C": "were",
+            "D": "have been"
+          },
+          "correctOption": "A",
+          "explanation": "The subject is 'the professor' (singular); 'along with her research assistants' is a parenthetical phrase.",
+          "id": "tfull-s2-q2"
+        },
+        {
+          "part": "A",
+          "prompt": "Not until the late nineteenth century ___ widely used in surgery.",
+          "options": {
+            "A": "anesthesia was",
+            "B": "was anesthesia",
+            "C": "anesthesia had",
+            "D": "had anesthesia"
+          },
+          "correctOption": "B",
+          "explanation": "A negative expression at the beginning ('Not until...') triggers inversion of the auxiliary and subject: was anesthesia.",
+          "id": "tfull-s2-q3"
+        },
+        {
+          "part": "A",
+          "prompt": "The committee recommended that the proposal ___ before the final vote.",
+          "options": {
+            "A": "be revised",
+            "B": "is revised",
+            "C": "was revised",
+            "D": "will be revised"
+          },
+          "correctOption": "A",
+          "explanation": "The mandative subjunctive after 'recommended that' uses the base form: be revised.",
+          "id": "tfull-s2-q4"
+        },
+        {
+          "part": "A",
+          "prompt": "___ the severe weather, the excavation continued without interruption.",
+          "options": {
+            "A": "Despite",
+            "B": "Although",
+            "C": "Because",
+            "D": "However"
+          },
+          "correctOption": "A",
+          "explanation": "'Despite' is followed by a noun phrase ('the severe weather'); 'although' would require a clause.",
+          "id": "tfull-s2-q5"
+        },
+        {
+          "part": "A",
+          "prompt": "The more carefully you proofread your essay, ___ mistakes you will make.",
+          "options": {
+            "A": "the fewer",
+            "B": "fewer",
+            "C": "the fewest",
+            "D": "less"
+          },
+          "correctOption": "A",
+          "explanation": "The double comparative construction requires 'the more..., the fewer...'.",
+          "id": "tfull-s2-q6"
+        },
+        {
+          "part": "A",
+          "prompt": "___ by the ethics committee, the study was allowed to proceed.",
+          "options": {
+            "A": "Having approved",
+            "B": "Having been approved",
+            "C": "Approving",
+            "D": "To approve"
+          },
+          "correctOption": "B",
+          "explanation": "The study was approved by the committee, so the passive perfect participle 'Having been approved' is required.",
+          "id": "tfull-s2-q7"
+        },
+        {
+          "part": "A",
+          "prompt": "It was the lack of funding ___ delayed the construction of the new library.",
+          "options": {
+            "A": "that",
+            "B": "which",
+            "C": "what",
+            "D": "who"
+          },
+          "correctOption": "A",
+          "explanation": "This is a cleft sentence: 'It was X that...' emphasizes the cause.",
+          "id": "tfull-s2-q8"
+        },
+        {
+          "part": "A",
+          "prompt": "Neither the department chair nor the instructors ___ available for comment yesterday.",
+          "options": {
+            "A": "were",
+            "B": "was",
+            "C": "is",
+            "D": "has been"
+          },
+          "correctOption": "A",
+          "explanation": "With 'neither...nor', the verb agrees with the nearer subject ('the instructors', plural): were.",
+          "id": "tfull-s2-q9"
+        },
+        {
+          "part": "A",
+          "prompt": "The economist ___ research transformed the field received the Nobel Prize.",
+          "options": {
+            "A": "whose",
+            "B": "who",
+            "C": "which",
+            "D": "that"
+          },
+          "correctOption": "A",
+          "explanation": "'Whose research' expresses possession.",
+          "id": "tfull-s2-q10"
+        },
+        {
+          "part": "A",
+          "prompt": "Rarely ___ such a complete collection of medieval manuscripts.",
+          "options": {
+            "A": "a museum displays",
+            "B": "does a museum display",
+            "C": "a museum does display",
+            "D": "displays a museum"
+          },
+          "correctOption": "B",
+          "explanation": "The negative adverb 'Rarely' at the start triggers auxiliary-subject inversion: does a museum display.",
+          "id": "tfull-s2-q11"
+        },
+        {
+          "part": "A",
+          "prompt": "If the data ___ earlier, the team would have reached a different conclusion.",
+          "options": {
+            "A": "had been analyzed",
+            "B": "were analyzed",
+            "C": "have been analyzed",
+            "D": "would be analyzed"
+          },
+          "correctOption": "A",
+          "explanation": "The third conditional uses 'if + had been + past participle' in the passive.",
+          "id": "tfull-s2-q12"
+        },
+        {
+          "part": "A",
+          "prompt": "The policy, ___ was introduced last year, has reduced emissions significantly.",
+          "options": {
+            "A": "which",
+            "B": "that",
+            "C": "who",
+            "D": "whose"
+          },
+          "correctOption": "A",
+          "explanation": "A non-defining relative clause about a thing takes 'which', not 'that', after a comma.",
+          "id": "tfull-s2-q13"
+        },
+        {
+          "part": "A",
+          "prompt": "___ the temperature rises, the chemical reaction accelerates.",
+          "options": {
+            "A": "As",
+            "B": "Despite",
+            "C": "However",
+            "D": "Whereas"
+          },
+          "correctOption": "A",
+          "explanation": "'As' introduces a clause of proportion or time; the sentence needs a subordinating conjunction.",
+          "id": "tfull-s2-q14"
+        },
+        {
+          "part": "A",
+          "prompt": "She is one of the few researchers who ___ able to replicate the results.",
+          "options": {
+            "A": "are",
+            "B": "is",
+            "C": "was",
+            "D": "has been"
+          },
+          "correctOption": "A",
+          "explanation": "In 'one of the few researchers who...', the relative pronoun refers to 'researchers' (plural): are.",
+          "id": "tfull-s2-q15"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The museum's latest exhibition ",
+              "underlined": false
+            },
+            {
+              "text": "features",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": " rare manuscripts that ",
+              "underlined": false
+            },
+            {
+              "text": "was",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": " carefully ",
+              "underlined": false
+            },
+            {
+              "text": "preserved",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": " for ",
+              "underlined": false
+            },
+            {
+              "text": "centuries",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(features)",
+            "B": "(was)",
+            "C": "(preserved)",
+            "D": "(centuries)"
+          },
+          "correctOption": "B",
+          "correction": "were",
+          "explanation": "The antecedent of 'that' is 'rare manuscripts' (plural), so the verb must be 'were', not 'was'.",
+          "id": "tfull-s2-q16"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Each of the students ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "have submitted",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": " their assignments ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "before the deadline",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Each of the students )",
+            "B": "(have submitted)",
+            "C": "( their assignments )",
+            "D": "(before the deadline)"
+          },
+          "correctOption": "B",
+          "correction": "has submitted",
+          "explanation": "'Each' is singular and takes a singular verb: has submitted.",
+          "id": "tfull-s2-q17"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The report ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "which was published last week",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": " describe ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "a significant change in policy",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The report )",
+            "B": "(which was published last week)",
+            "C": "( describe )",
+            "D": "(a significant change in policy)"
+          },
+          "correctOption": "C",
+          "correction": "describes",
+          "explanation": "The subject 'The report' is singular, so the present-tense verb must be 'describes'.",
+          "id": "tfull-s2-q18"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Despite ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "the weather was cold",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": ", the team continued ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "the excavation",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Despite )",
+            "B": "(the weather was cold)",
+            "C": "(, the team continued )",
+            "D": "(the excavation)"
+          },
+          "correctOption": "B",
+          "correction": "the cold weather",
+          "explanation": "'Despite' must be followed by a noun phrase, not a clause. Use 'the cold weather' or change to 'Although the weather was cold'.",
+          "id": "tfull-s2-q19"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The professor suggested ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "that the student ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "rewrites the introduction",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "and submits it by Friday",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The professor suggested )",
+            "B": "(that the student )",
+            "C": "(rewrites the introduction)",
+            "D": "(and submits it by Friday)"
+          },
+          "correctOption": "C",
+          "correction": "rewrite the introduction",
+          "explanation": "The mandative subjunctive after 'suggested that' uses the base form 'rewrite'.",
+          "id": "tfull-s2-q20"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Neither the manager ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "nor the employees ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "was informed ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "about the new policy",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Neither the manager )",
+            "B": "(nor the employees )",
+            "C": "(was informed )",
+            "D": "(about the new policy)"
+          },
+          "correctOption": "C",
+          "correction": "were informed",
+          "explanation": "With 'neither...nor', the verb agrees with the nearer subject 'the employees' (plural): were.",
+          "id": "tfull-s2-q21"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The company has invested heavily ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "in renewable energy ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "that has reduced ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "its carbon emissions",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The company has invested heavily )",
+            "B": "(in renewable energy )",
+            "C": "(that has reduced )",
+            "D": "(its carbon emissions)"
+          },
+          "correctOption": "C",
+          "correction": "which has reduced",
+          "explanation": "A non-defining relative clause after a comma requires 'which', not 'that'.",
+          "id": "tfull-s2-q22"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Not only the students ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "but also the teacher ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "were surprised ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "by the results",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Not only the students )",
+            "B": "(but also the teacher )",
+            "C": "(were surprised )",
+            "D": "(by the results)"
+          },
+          "correctOption": "C",
+          "correction": "was surprised",
+          "explanation": "With 'not only...but also', the verb agrees with the nearer subject 'the teacher' (singular): was.",
+          "id": "tfull-s2-q23"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The data collected during the study ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "suggests ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "that the hypothesis ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "is correct",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The data collected during the study )",
+            "B": "(suggests )",
+            "C": "(that the hypothesis )",
+            "D": "(is correct)"
+          },
+          "correctOption": "B",
+          "correction": "suggest",
+          "explanation": "'Data' is plural in academic English, so the verb should be 'suggest'.",
+          "id": "tfull-s2-q24"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Having finished the experiment ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "the results were analyzed ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "by the research team ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "before the deadline",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Having finished the experiment )",
+            "B": "(the results were analyzed )",
+            "C": "(by the research team )",
+            "D": "(before the deadline)"
+          },
+          "correctOption": "B",
+          "correction": "the research team analyzed the results",
+          "explanation": "The participle 'Having finished' must describe the subject. The research team finished the experiment and analyzed the results.",
+          "id": "tfull-s2-q25"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The library ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "which was renovated last year ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "offer ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "longer opening hours",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The library )",
+            "B": "(which was renovated last year )",
+            "C": "(offer )",
+            "D": "(longer opening hours)"
+          },
+          "correctOption": "C",
+          "correction": "offers",
+          "explanation": "The subject 'The library' is singular, so the verb must be 'offers'.",
+          "id": "tfull-s2-q26"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "She is one of the few scientists ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "who has received ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "the award twice ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "in the past decade",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(She is one of the few scientists )",
+            "B": "(who has received )",
+            "C": "(the award twice )",
+            "D": "(in the past decade)"
+          },
+          "correctOption": "B",
+          "correction": "who have received",
+          "explanation": "'Who' refers to 'scientists' (plural), so the verb should be 'have received'.",
+          "id": "tfull-s2-q27"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The new policy requires employees ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "to complete the training ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "before they will be allowed ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "to access the system",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The new policy requires employees )",
+            "B": "(to complete the training )",
+            "C": "(before they will be allowed )",
+            "D": "(to access the system)"
+          },
+          "correctOption": "C",
+          "correction": "before they are allowed",
+          "explanation": "A time clause uses the present tense, not 'will': before they are allowed.",
+          "id": "tfull-s2-q28"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Although ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "the high cost ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "the university decided ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "to build the new laboratory",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Although )",
+            "B": "(the high cost )",
+            "C": "(the university decided )",
+            "D": "(to build the new laboratory)"
+          },
+          "correctOption": "B",
+          "correction": "the cost was high",
+          "explanation": "'Although' must be followed by a clause. Use 'Although the cost was high' or 'Despite the high cost'.",
+          "id": "tfull-s2-q29"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The committee recommended ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "that the proposal ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "is revised ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "before the final vote",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The committee recommended )",
+            "B": "(that the proposal )",
+            "C": "(is revised )",
+            "D": "(before the final vote)"
+          },
+          "correctOption": "C",
+          "correction": "be revised",
+          "explanation": "The mandative subjunctive after 'recommended that' requires 'be revised'.",
+          "id": "tfull-s2-q30"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The article provides ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "a detailed analysis ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "of the causes and consequences of climate change ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "that are useful for policymakers",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The article provides )",
+            "B": "(a detailed analysis )",
+            "C": "(of the causes and consequences of climate change )",
+            "D": "(that are useful for policymakers)"
+          },
+          "correctOption": "D",
+          "correction": "which is useful for policymakers",
+          "explanation": "The antecedent is 'analysis' (singular), and the clause is non-defining: which is useful.",
+          "id": "tfull-s2-q31"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "By the time the guests arrived ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "the food ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "has already been served ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "and the table was cleared",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(By the time the guests arrived )",
+            "B": "(the food )",
+            "C": "(has already been served )",
+            "D": "(and the table was cleared)"
+          },
+          "correctOption": "C",
+          "correction": "had already been served",
+          "explanation": "The past perfect is needed for the earlier event: had already been served.",
+          "id": "tfull-s2-q32"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The two theories are similar in their assumptions ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "but ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "they differ significantly ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "in how do they explain the data",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The two theories are similar in their assumptions )",
+            "B": "(but )",
+            "C": "(they differ significantly )",
+            "D": "(in how do they explain the data)"
+          },
+          "correctOption": "D",
+          "correction": "in how they explain the data",
+          "explanation": "An embedded question uses statement word order, without 'do': how they explain the data.",
+          "id": "tfull-s2-q33"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The manager was pleased ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "to learn that ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "the team have completed ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "the project ahead of schedule",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The manager was pleased )",
+            "B": "(to learn that )",
+            "C": "(the team have completed )",
+            "D": "(the project ahead of schedule)"
+          },
+          "correctOption": "C",
+          "correction": "the team had completed",
+          "explanation": "The completion happened before the manager learned about it, so the past perfect is required.",
+          "id": "tfull-s2-q34"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Rarely ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "a company recovers ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "so quickly from such a significant loss ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "without changing its strategy",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Rarely )",
+            "B": "(a company recovers )",
+            "C": "(so quickly from such a significant loss )",
+            "D": "(without changing its strategy)"
+          },
+          "correctOption": "B",
+          "correction": "does a company recover",
+          "explanation": "'Rarely' at the beginning triggers inversion: Rarely does a company recover...",
+          "id": "tfull-s2-q35"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The professor, ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "together with her students, ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "were invited ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "to the conference",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The professor, )",
+            "B": "(together with her students, )",
+            "C": "(were invited )",
+            "D": "(to the conference)"
+          },
+          "correctOption": "C",
+          "correction": "was invited",
+          "explanation": "The subject is 'The professor' (singular); 'together with her students' does not change the verb.",
+          "id": "tfull-s2-q36"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The new policy requires ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "that every employee ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "submits their identification badge ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "before entering the building",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The new policy requires )",
+            "B": "(that every employee )",
+            "C": "(submits their identification badge )",
+            "D": "(before entering the building)"
+          },
+          "correctOption": "C",
+          "correction": "submit their identification badge",
+          "explanation": "The mandative subjunctive after 'requires that' uses the base form 'submit'.",
+          "id": "tfull-s2-q37"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Neither of the two proposals ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "were accepted ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "by the committee ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "last week",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Neither of the two proposals )",
+            "B": "(were accepted )",
+            "C": "(by the committee )",
+            "D": "(last week)"
+          },
+          "correctOption": "B",
+          "correction": "was accepted",
+          "explanation": "'Neither of' is singular and takes a singular verb: was accepted.",
+          "id": "tfull-s2-q38"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The article, ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "that was published ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "in a leading journal, ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "has influenced several fields",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The article, )",
+            "B": "(that was published )",
+            "C": "(in a leading journal, )",
+            "D": "(has influenced several fields)"
+          },
+          "correctOption": "B",
+          "correction": "which was published",
+          "explanation": "A non-defining relative clause after a comma requires 'which', not 'that'.",
+          "id": "tfull-s2-q39"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Although the storm was approaching, ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "but the team continued ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "the expedition ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "despite the warnings",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Although the storm was approaching, )",
+            "B": "(but the team continued )",
+            "C": "(the expedition )",
+            "D": "(despite the warnings)"
+          },
+          "correctOption": "B",
+          "correction": "the team continued",
+          "explanation": "'Although' already marks the contrast, so 'but' is redundant and must be removed.",
+          "id": "tfull-s2-q40"
+        }
+      ]
+    },
+    "reading": {
+      "durationMinutes": 55,
+      "passages": [
+        {
+          "id": "tfull-s3-p1",
+          "title": "Urban Heat Islands",
+          "text": "Metropolitan areas are frequently several degrees warmer than their surrounding rural landscapes, a phenomenon known as the urban heat island effect. This temperature disparity arises primarily because dark surfaces such as asphalt roads and concrete rooftops absorb solar radiation throughout the day and release it slowly after sunset. In rural regions, by contrast, abundant vegetation and soil moisture cool the air through evapotranspiration, a process by which water evaporates from plants and soil. A city has far less of both.\n\nThe consequences are not evenly distributed. Neighborhoods with fewer trees and more pavement often experience the highest temperatures. In many cities, these are also the neighborhoods where residents are least able to afford air conditioning. Researchers therefore describe heat as an environmental justice issue as well as a physical one.\n\nUrban planners increasingly mitigate the effect by installing reflective cool roofs, planting shade trees along streets, and expanding green corridors. Such measures can lower surface temperatures by several degrees. However, critics note that tree-planting programs are sometimes announced with great publicity and then abandoned when maintenance budgets are cut. A newly planted tree provides little shade until it matures, and it requires years of watering and care. The most effective strategy, several specialists argue, is not simply to plant more trees but to protect the mature canopy that already exists. Preservation is less visible than innovation, but it is often cheaper and more reliable.\n\nSome cities now require new commercial buildings to include vegetated roofs, which reduce heat absorption and manage stormwater. Such mandates remain controversial because they raise construction costs, yet supporters argue that the long-term savings in energy and health outweigh the initial expense. The debate is likely to intensify as summers grow hotter.",
+          "questions": [
+            {
+              "id": "tfull-s3-q1",
+              "questionType": "main_idea",
+              "prompt": "What is the passage mainly about?",
+              "options": {
+                "A": "The causes, unequal effects, and possible responses to urban heat islands",
+                "B": "The history of urban planning in the twentieth century",
+                "C": "Why rural areas are becoming warmer than cities",
+                "D": "How air conditioning contributes to climate change"
+              },
+              "correctOption": "A",
+              "explanation": "The passage explains the causes of the urban heat island effect, its unequal impact, and strategies to mitigate it."
+            },
+            {
+              "id": "tfull-s3-q2",
+              "questionType": "detail",
+              "prompt": "According to the passage, why do dark surfaces raise urban temperatures?",
+              "options": {
+                "A": "They absorb solar radiation and release it slowly after sunset.",
+                "B": "They prevent rainwater from reaching the soil.",
+                "C": "They reflect sunlight onto surrounding buildings.",
+                "D": "They produce heat through chemical reactions."
+              },
+              "correctOption": "A",
+              "explanation": "The passage says asphalt and concrete absorb solar radiation and release it slowly after sunset."
+            },
+            {
+              "id": "tfull-s3-q3",
+              "questionType": "vocabulary",
+              "prompt": "The word 'disparity' in the first paragraph is closest in meaning to:",
+              "options": {
+                "A": "similarity",
+                "B": "difference",
+                "C": "forecast",
+                "D": "benefit"
+              },
+              "correctOption": "B",
+              "explanation": "'Disparity' means a noticeable difference or gap."
+            },
+            {
+              "id": "tfull-s3-q4",
+              "questionType": "reference",
+              "prompt": "In the first paragraph, 'both' in 'A city has far less of both' refers to:",
+              "options": {
+                "A": "dark surfaces and solar radiation",
+                "B": "vegetation and soil moisture",
+                "C": "asphalt and concrete",
+                "D": "plants and cities"
+              },
+              "correctOption": "B",
+              "explanation": "The preceding sentence discusses abundant vegetation and soil moisture, which cities lack."
+            },
+            {
+              "id": "tfull-s3-q5",
+              "questionType": "inference",
+              "prompt": "What can be inferred about low-income neighborhoods from the second paragraph?",
+              "options": {
+                "A": "They face greater heat exposure and have fewer resources to cope with it.",
+                "B": "They are always located near parks.",
+                "C": "They receive more government funding for air conditioning.",
+                "D": "They produce less heat than wealthy neighborhoods."
+              },
+              "correctOption": "A",
+              "explanation": "The passage states that these neighborhoods are hotter and that residents are least able to afford air conditioning."
+            },
+            {
+              "id": "tfull-s3-q6",
+              "questionType": "negative_detail",
+              "prompt": "Which of the following is NOT mentioned as a way to mitigate the heat island effect?",
+              "options": {
+                "A": "Installing reflective roofs",
+                "B": "Planting shade trees",
+                "C": "Expanding green corridors",
+                "D": "Banning private cars downtown"
+              },
+              "correctOption": "D",
+              "explanation": "Banning cars is not mentioned; the other three strategies are listed."
+            },
+            {
+              "id": "tfull-s3-q7",
+              "questionType": "vocabulary",
+              "prompt": "The word 'mitigate' in the third paragraph is closest in meaning to:",
+              "options": {
+                "A": "measure",
+                "B": "reduce",
+                "C": "predict",
+                "D": "ignore"
+              },
+              "correctOption": "B",
+              "explanation": "To mitigate an effect is to reduce its severity."
+            },
+            {
+              "id": "tfull-s3-q8",
+              "questionType": "purpose",
+              "prompt": "Why does the author mention maintenance budgets in the third paragraph?",
+              "options": {
+                "A": "To explain why some tree-planting programs fail",
+                "B": "To show that trees are too expensive to buy",
+                "C": "To criticize reflective roofs",
+                "D": "To argue that cities should plant more trees immediately"
+              },
+              "correctOption": "A",
+              "explanation": "The author notes that programs are abandoned when maintenance budgets are cut, which undermines their effect."
+            },
+            {
+              "id": "tfull-s3-q9",
+              "questionType": "inference",
+              "prompt": "What does the author imply about protecting existing mature trees?",
+              "options": {
+                "A": "It may be more effective than planting new ones.",
+                "B": "It is always more expensive than new planting.",
+                "C": "It has no effect on surface temperature.",
+                "D": "It is universally popular with politicians."
+              },
+              "correctOption": "A",
+              "explanation": "The passage calls preservation cheaper and more reliable, even if less visible than innovation."
+            },
+            {
+              "id": "tfull-s3-q10",
+              "questionType": "tone",
+              "prompt": "The author's attitude toward tree-planting programs can best be described as:",
+              "options": {
+                "A": "enthusiastically supportive",
+                "B": "cautiously analytical",
+                "C": "openly hostile",
+                "D": "completely indifferent"
+              },
+              "correctOption": "B",
+              "explanation": "The author acknowledges the benefits of planting but emphasizes maintenance and preservation, a balanced and analytical stance."
+            }
+          ]
+        },
+        {
+          "id": "tfull-s3-p2",
+          "title": "Sleep, Memory, and the Adolescent Brain",
+          "text": "For much of the twentieth century, sleep was regarded as a passive state in which the brain simply rested. Research over the past three decades has overturned that view. The brain remains highly active during sleep, and one of its most important tasks is consolidating memory.\n\nDuring deep sleep, the hippocampus, a structure essential for forming new memories, replays patterns of activity from the day. This replay transfers information to the cortex, where it can be stored for the long term. The process, known as consolidation, helps explain why students who sleep after studying often remember more than those who stay awake. In one experiment, participants who slept after learning a list of words recalled twenty to forty percent more than participants who remained awake for the same period.\n\nSleep also supports the removal of metabolic waste from the brain. During deep sleep, the spaces between brain cells expand, allowing cerebrospinal fluid to flush away waste products that accumulate during waking hours. This cleaning process may help explain the connection between chronic sleep loss and cognitive decline.\n\nYet sleep cannot compensate for poor study habits. Material that was never encoded in the first place cannot be consolidated. Moreover, the benefits of sleep are greatest when study is spaced over time rather than crammed into a single session. For adolescents, the challenge is compounded by a biological shift in circadian rhythms that makes it difficult to fall asleep before eleven o'clock at night, while school often begins before eight in the morning. A growing number of researchers argue that later start times would improve both sleep and academic performance.\n\nNaps may also play a role. Short naps of ten to twenty minutes have been shown to improve alertness without the grogginess that sometimes follows longer sleep. For adolescents, however, the most reliable intervention remains a consistent sleep schedule combined with later school start times.",
+          "questions": [
+            {
+              "id": "tfull-s3-q11",
+              "questionType": "main_idea",
+              "prompt": "What is the main idea of the passage?",
+              "options": {
+                "A": "Sleep actively supports memory and brain health, especially when combined with effective study habits.",
+                "B": "Students should study all night before important examinations.",
+                "C": "The brain is completely inactive during sleep.",
+                "D": "Adolescents need less sleep than adults."
+              },
+              "correctOption": "A",
+              "explanation": "The passage explains consolidation and waste clearance during sleep, while cautioning that sleep cannot replace good study habits."
+            },
+            {
+              "id": "tfull-s3-q12",
+              "questionType": "detail",
+              "prompt": "What happens in the hippocampus during deep sleep?",
+              "options": {
+                "A": "It replays patterns of activity from the day.",
+                "B": "It shuts down to conserve energy.",
+                "C": "It produces cerebrospinal fluid.",
+                "D": "It stops forming new memories permanently."
+              },
+              "correctOption": "A",
+              "explanation": "The passage says the hippocampus replays patterns of activity from the day."
+            },
+            {
+              "id": "tfull-s3-q13",
+              "questionType": "vocabulary",
+              "prompt": "The word 'consolidation' in the second paragraph is closest in meaning to:",
+              "options": {
+                "A": "deletion",
+                "B": "stabilization",
+                "C": "interruption",
+                "D": "measurement"
+              },
+              "correctOption": "B",
+              "explanation": "Consolidation is the process by which memories become stable and durable."
+            },
+            {
+              "id": "tfull-s3-q14",
+              "questionType": "reference",
+              "prompt": "In the second paragraph, 'This replay' refers to:",
+              "options": {
+                "A": "the hippocampus replaying patterns of activity",
+                "B": "students recalling a list of words",
+                "C": "the cortex storing information permanently",
+                "D": "participants remaining awake"
+              },
+              "correctOption": "A",
+              "explanation": "The phrase refers directly to the hippocampus replaying patterns of activity."
+            },
+            {
+              "id": "tfull-s3-q15",
+              "questionType": "inference",
+              "prompt": "What can be inferred about students who stay up all night studying?",
+              "options": {
+                "A": "They may remember less because consolidation is reduced.",
+                "B": "They will always perform better than students who sleep.",
+                "C": "They have larger hippocampi.",
+                "D": "They need no sleep the following night."
+              },
+              "correctOption": "A",
+              "explanation": "The passage indicates that sleep improves recall, so staying awake may reduce consolidation."
+            },
+            {
+              "id": "tfull-s3-q16",
+              "questionType": "negative_detail",
+              "prompt": "Which of the following is NOT mentioned as a benefit of sleep in the passage?",
+              "options": {
+                "A": "Consolidating memory",
+                "B": "Removing metabolic waste",
+                "C": "Improving athletic performance",
+                "D": "Supporting cognitive health"
+              },
+              "correctOption": "C",
+              "explanation": "Athletic performance is not discussed; the other three are described."
+            },
+            {
+              "id": "tfull-s3-q17",
+              "questionType": "inference",
+              "prompt": "Why do adolescents struggle to fall asleep before eleven o'clock?",
+              "options": {
+                "A": "Their circadian rhythms shift biologically during adolescence.",
+                "B": "They drink too much coffee in the evening.",
+                "C": "They are required to study late at school.",
+                "D": "Their bedrooms are usually too warm."
+              },
+              "correctOption": "A",
+              "explanation": "The passage attributes the difficulty to a biological shift in circadian rhythms."
+            },
+            {
+              "id": "tfull-s3-q18",
+              "questionType": "vocabulary",
+              "prompt": "The word 'compounded' in the final paragraph is closest in meaning to:",
+              "options": {
+                "A": "reduced",
+                "B": "made more difficult",
+                "C": "explained",
+                "D": "ignored"
+              },
+              "correctOption": "B",
+              "explanation": "The challenge is compounded, meaning it is made worse or more complex."
+            },
+            {
+              "id": "tfull-s3-q19",
+              "questionType": "detail",
+              "prompt": "What do a growing number of researchers recommend?",
+              "options": {
+                "A": "Later school start times",
+                "B": "Shorter school days",
+                "C": "Fewer examinations",
+                "D": "More homework in the evening"
+              },
+              "correctOption": "A",
+              "explanation": "The final sentence says researchers argue that later start times would improve sleep and performance."
+            },
+            {
+              "id": "tfull-s3-q20",
+              "questionType": "purpose",
+              "prompt": "What is the author's main purpose in writing this passage?",
+              "options": {
+                "A": "To explain the role of sleep in memory and discuss its implications for students",
+                "B": "To argue that schools should abolish homework",
+                "C": "To describe the anatomy of the hippocampus only",
+                "D": "To criticize adolescents for staying up late"
+              },
+              "correctOption": "A",
+              "explanation": "The passage explains sleep's role in memory and connects it to study habits and school schedules."
+            }
+          ]
+        },
+        {
+          "id": "tfull-s3-p3",
+          "title": "The Container Revolution",
+          "text": "Before 1956, loading a cargo ship was a labor-intensive process. Goods arrived at the dock in sacks, barrels, and crates, and gangs of dockworkers carried or hoisted each item into the hold. A large vessel might spend a week or more in port, and theft and damage were common. The cost of handling freight often exceeded the cost of transporting it across the ocean.\n\nThe American trucking entrepreneur Malcom McLean proposed a different system: pack goods into standardized steel containers that could be lifted directly from a truck or train onto a ship. The first container ship sailed from Newark to Houston in 1956. Because cranes could move containers in minutes rather than hours, turnaround times fell dramatically. Shipping costs dropped, and goods that had once been too expensive to trade internationally became viable exports.\n\nStandardization was essential. Without agreement on container dimensions, a container loaded in one country might not fit the cranes, trucks, or ships of another. International standards, eventually formalized by the International Organization for Standardization, allowed containers to move seamlessly across modes of transport.\n\nThe consequences extended beyond shipping. Ports that failed to invest in container terminals lost traffic, while others became major hubs. Employment on the docks fell sharply, devastating some port communities. Manufacturing also shifted, as companies could now locate production far from their customers. Containerization thus contributed to globalization, but its benefits and costs were distributed unevenly.\n\nSecurity concerns also shaped the industry. After the attacks of September 11, 2001, governments required shippers to submit cargo manifests in advance, and scanners were installed at major ports. These measures added costs but made containerized trade more predictable. Ultimately, the container became the physical unit of globalization.",
+          "questions": [
+            {
+              "id": "tfull-s3-q21",
+              "questionType": "main_idea",
+              "prompt": "What is the passage mainly about?",
+              "options": {
+                "A": "How containerization transformed shipping and produced broad economic consequences",
+                "B": "The biography of Malcom McLean",
+                "C": "Why dockworkers opposed labor unions",
+                "D": "The history of the International Organization for Standardization"
+              },
+              "correctOption": "A",
+              "explanation": "The passage explains the container system, standardization, and its wide-ranging effects."
+            },
+            {
+              "id": "tfull-s3-q22",
+              "questionType": "detail",
+              "prompt": "Before containerization, how was cargo typically loaded?",
+              "options": {
+                "A": "Individual items were carried or hoisted into the ship.",
+                "B": "Goods were placed in standardized steel boxes.",
+                "C": "Cranes lifted entire trucks onto vessels.",
+                "D": "Cargo was pumped into the hold as liquid."
+              },
+              "correctOption": "A",
+              "explanation": "Goods arrived in sacks, barrels, and crates and were handled item by item."
+            },
+            {
+              "id": "tfull-s3-q23",
+              "questionType": "vocabulary",
+              "prompt": "The word 'turnaround' in the second paragraph refers to:",
+              "options": {
+                "A": "the time a ship spends in port",
+                "B": "the direction a ship turns",
+                "C": "the cost of fuel",
+                "D": "the size of a container"
+              },
+              "correctOption": "A",
+              "explanation": "Turnaround time is the time needed to unload and reload a ship in port."
+            },
+            {
+              "id": "tfull-s3-q24",
+              "questionType": "inference",
+              "prompt": "Why did some port cities decline?",
+              "options": {
+                "A": "They did not invest in container terminals.",
+                "B": "They were located too close to factories.",
+                "C": "They refused to join the United Nations.",
+                "D": "Their workers demanded shorter hours."
+              },
+              "correctOption": "A",
+              "explanation": "The passage says ports that failed to invest in container terminals lost traffic."
+            },
+            {
+              "id": "tfull-s3-q25",
+              "questionType": "negative_detail",
+              "prompt": "Which of the following is NOT mentioned as a consequence of containerization?",
+              "options": {
+                "A": "A decline in dock employment",
+                "B": "A shift in manufacturing locations",
+                "C": "An increase in shipping costs",
+                "D": "The growth of major hub ports"
+              },
+              "correctOption": "C",
+              "explanation": "Shipping costs fell, not rose. The other effects are mentioned."
+            },
+            {
+              "id": "tfull-s3-q26",
+              "questionType": "reference",
+              "prompt": "In the third paragraph, 'this standardization' refers to:",
+              "options": {
+                "A": "agreement on container dimensions",
+                "B": "the use of steel rather than wood",
+                "C": "the construction of larger ships",
+                "D": "the creation of the trucking industry"
+              },
+              "correctOption": "A",
+              "explanation": "The preceding sentences discuss agreement on container dimensions."
+            },
+            {
+              "id": "tfull-s3-q27",
+              "questionType": "detail",
+              "prompt": "According to the passage, what was Malcom McLean's background?",
+              "options": {
+                "A": "Trucking",
+                "B": "Naval engineering",
+                "C": "International law",
+                "D": "Dock labor organizing"
+              },
+              "correctOption": "A",
+              "explanation": "He is described as a trucking entrepreneur."
+            },
+            {
+              "id": "tfull-s3-q28",
+              "questionType": "inference",
+              "prompt": "What likely happened to demand for dockworkers after containerization?",
+              "options": {
+                "A": "It fell because fewer workers were needed to handle cargo.",
+                "B": "It rose because more ships were built.",
+                "C": "It remained exactly the same.",
+                "D": "It shifted to office work."
+              },
+              "correctOption": "A",
+              "explanation": "The passage says employment on the docks fell sharply."
+            },
+            {
+              "id": "tfull-s3-q29",
+              "questionType": "purpose",
+              "prompt": "Why does the author discuss International Organization for Standardization?",
+              "options": {
+                "A": "To show why common container dimensions were necessary",
+                "B": "To criticize international bureaucracy",
+                "C": "To explain how steel is manufactured",
+                "D": "To prove that McLean invented the crane"
+              },
+              "correctOption": "A",
+              "explanation": "Standard dimensions allowed containers to move across ships, trucks, and cranes."
+            },
+            {
+              "id": "tfull-s3-q30",
+              "questionType": "tone",
+              "prompt": "The author's treatment of containerization can best be described as:",
+              "options": {
+                "A": "balanced, noting both benefits and costs",
+                "B": "purely celebratory",
+                "C": "strongly condemnatory",
+                "D": "satirical"
+              },
+              "correctOption": "A",
+              "explanation": "The final paragraph acknowledges globalization's benefits and their uneven distribution."
+            }
+          ]
+        },
+        {
+          "id": "tfull-s3-p4",
+          "title": "Nudges and the Limits of Behavioral Policy",
+          "text": "Behavioral economics has changed the way governments think about policy design. Its central insight—that people do not always act rationally—has inspired a family of interventions known as nudges. A nudge alters the presentation of choices without restricting them. Automatically enrolling employees in a retirement savings plan, for example, dramatically increases participation, while still allowing workers to opt out.\n\nSupporters argue that nudges are inexpensive, preserve freedom of choice, and can improve outcomes in areas from organ donation to energy conservation. Critics raise three objections. First, nudges can be manipulative: they influence behavior without the person's explicit awareness. Second, they may be paternalistic, treating citizens as incapable of making their own decisions. Third, their effects may be smaller and less durable than early studies suggested.\n\nThe third objection has gained force. When researchers pooled results across many trials, average effects were modest, and some interventions produced no measurable change. Publication bias—the tendency to publish successful experiments and shelve unsuccessful ones—likely inflated early estimates. Replications have also shown that effects often fade once an intervention ends.\n\nNone of this means that nudges are useless. Defaults plainly influence behavior, and transparently designed choice architecture can help people act on their own stated goals. The real debate is not whether influence occurs, but whether it is legitimate. A nudge that is disclosed, easy to resist, and aligned with the individual's interests is easier to defend than one that exploits inattention. The field's future therefore depends less on clever tricks than on democratic accountability and careful evaluation.\n\nSome governments have created behavioral insights teams to test interventions before adopting them. These teams typically run randomized trials and publish their results, a practice that has improved both the credibility and the accountability of nudging.",
+          "questions": [
+            {
+              "id": "tfull-s3-q31",
+              "questionType": "main_idea",
+              "prompt": "What is the passage mainly about?",
+              "options": {
+                "A": "The promise and limitations of nudges as a policy tool",
+                "B": "Why retirement savings are unnecessary",
+                "C": "The history of behavioral economics before 1950",
+                "D": "How to design a survey experiment"
+              },
+              "correctOption": "A",
+              "explanation": "The passage presents the case for nudges, criticisms, evidence on limited effects, and conditions for legitimate use."
+            },
+            {
+              "id": "tfull-s3-q32",
+              "questionType": "detail",
+              "prompt": "What example of a nudge is given in the first paragraph?",
+              "options": {
+                "A": "Automatically enrolling employees in a savings plan",
+                "B": "Banning unhealthy foods in schools",
+                "C": "Raising taxes on gasoline",
+                "D": "Requiring citizens to vote"
+              },
+              "correctOption": "A",
+              "explanation": "The passage describes automatic enrollment in a retirement plan with the option to opt out."
+            },
+            {
+              "id": "tfull-s3-q33",
+              "questionType": "vocabulary",
+              "prompt": "The word 'paternalistic' in the second paragraph is closest in meaning to:",
+              "options": {
+                "A": "treating people as unable to make their own decisions",
+                "B": "related to fathers and families",
+                "C": "financially generous",
+                "D": "scientifically rigorous"
+              },
+              "correctOption": "A",
+              "explanation": "Paternalism involves limiting or shaping choices for someone's supposed good."
+            },
+            {
+              "id": "tfull-s3-q34",
+              "questionType": "detail",
+              "prompt": "According to the passage, what did pooled research find about nudge effects?",
+              "options": {
+                "A": "Average effects were modest.",
+                "B": "Effects were uniformly enormous.",
+                "C": "No study had ever been conducted.",
+                "D": "Effects increased over time."
+              },
+              "correctOption": "A",
+              "explanation": "The passage says average effects were modest and some interventions produced no measurable change."
+            },
+            {
+              "id": "tfull-s3-q35",
+              "questionType": "inference",
+              "prompt": "Why does publication bias matter?",
+              "options": {
+                "A": "It can make interventions appear more effective than they are.",
+                "B": "It prevents researchers from publishing any results.",
+                "C": "It increases the cost of randomized trials.",
+                "D": "It eliminates the need for replication."
+              },
+              "correctOption": "A",
+              "explanation": "Publishing only successful experiments inflates apparent effectiveness."
+            },
+            {
+              "id": "tfull-s3-q36",
+              "questionType": "negative_detail",
+              "prompt": "Which of the following is NOT one of the three criticisms mentioned?",
+              "options": {
+                "A": "Nudges can be manipulative",
+                "B": "Nudges can be paternalistic",
+                "C": "Nudges may have weak effects",
+                "D": "Nudges are always too expensive"
+              },
+              "correctOption": "D",
+              "explanation": "Expense is not one of the three criticisms; supporters actually call nudges inexpensive."
+            },
+            {
+              "id": "tfull-s3-q37",
+              "questionType": "reference",
+              "prompt": "In the fourth paragraph, 'it' in 'whether it is legitimate' refers to:",
+              "options": {
+                "A": "influence",
+                "B": "the debate",
+                "C": "a nudge",
+                "D": "democratic accountability"
+              },
+              "correctOption": "A",
+              "explanation": "The sentence contrasts whether influence occurs with whether that influence is legitimate."
+            },
+            {
+              "id": "tfull-s3-q38",
+              "questionType": "inference",
+              "prompt": "Which nudge would the author probably consider most defensible?",
+              "options": {
+                "A": "A disclosed default that is easy to opt out of",
+                "B": "A hidden fee that consumers do not notice",
+                "C": "A policy that removes all choices",
+                "D": "A campaign based on misleading statistics"
+              },
+              "correctOption": "A",
+              "explanation": "The passage says a disclosed, easy-to-resist nudge aligned with the person's interests is easier to defend."
+            },
+            {
+              "id": "tfull-s3-q39",
+              "questionType": "detail",
+              "prompt": "What does the author say the field's future depends on?",
+              "options": {
+                "A": "Democratic accountability and careful evaluation",
+                "B": "More clever psychological tricks",
+                "C": "Abandoning all default options",
+                "D": "Removing choice architecture entirely"
+              },
+              "correctOption": "A",
+              "explanation": "The final sentence names democratic accountability and careful evaluation."
+            },
+            {
+              "id": "tfull-s3-q40",
+              "questionType": "tone",
+              "prompt": "The author's attitude toward nudges is best described as:",
+              "options": {
+                "A": "cautiously supportive",
+                "B": "unreservedly enthusiastic",
+                "C": "entirely dismissive",
+                "D": "openly sarcastic"
+              },
+              "correctOption": "A",
+              "explanation": "The author acknowledges benefits and limits, defending legitimate nudges while demanding scrutiny."
+            }
+          ]
+        },
+        {
+          "id": "tfull-s3-p5",
+          "title": "The Biological Carbon Pump",
+          "text": "The ocean plays a central role in regulating Earth's climate. Each year, microscopic marine plants called phytoplankton convert enormous quantities of carbon dioxide into organic matter through photosynthesis. Although phytoplankton account for less than one percent of the planet's photosynthetic biomass, they are responsible for roughly half of global primary production.\n\nWhen phytoplankton die or are consumed, some of the carbon they contain sinks toward the deep ocean as particles known as marine snow. This downward transfer, called the biological carbon pump, removes carbon from contact with the atmosphere for centuries or longer. Without it, atmospheric carbon dioxide concentrations would be substantially higher than they are today.\n\nThe pump is not perfectly efficient. Most carbon is recycled in the upper ocean, where it can be returned to the atmosphere. Only a small fraction reaches the seafloor. Scientists therefore distinguish between carbon that is produced, carbon that is exported, and carbon that is sequestered—three quantities that are difficult to measure and often confused in public discussion.\n\nSome researchers have proposed enhancing the pump by adding iron to ocean regions where phytoplankton growth is limited by its scarcity. Small-scale experiments have produced blooms, but the consequences are uncertain. Iron fertilization could alter ecosystems, create oxygen-poor zones, or simply fail to export carbon to depth. International agreements now restrict large-scale deployments.\n\nMeasuring the pump is itself a challenge. Sediment traps collect sinking particles, satellites estimate surface productivity, and autonomous floats track carbon in the water column. Each method has limitations, and climate models remain sensitive to assumptions about how efficiently carbon reaches the deep ocean. The uncertainty does not make the pump unimportant; it makes understanding it more urgent.\n\nSatellite observations can also estimate surface chlorophyll, but they cannot reveal how much carbon actually reaches the deep ocean. Combining multiple methods, scientists argue, is the only way to reduce uncertainty.",
+          "questions": [
+            {
+              "id": "tfull-s3-q41",
+              "questionType": "main_idea",
+              "prompt": "What is the passage mainly about?",
+              "options": {
+                "A": "The ocean's biological carbon pump, how it works, and the challenges of measuring and modifying it",
+                "B": "Why phytoplankton are dangerous to marine ecosystems",
+                "C": "The history of international climate agreements",
+                "D": "How satellites are built for ocean research"
+              },
+              "correctOption": "A",
+              "explanation": "The passage explains the pump, its efficiency, proposals to enhance it, and measurement difficulties."
+            },
+            {
+              "id": "tfull-s3-q42",
+              "questionType": "detail",
+              "prompt": "What role do phytoplankton play in the carbon cycle?",
+              "options": {
+                "A": "They convert carbon dioxide into organic matter through photosynthesis.",
+                "B": "They release carbon directly into the deep ocean.",
+                "C": "They prevent marine snow from forming.",
+                "D": "They increase atmospheric carbon dioxide."
+              },
+              "correctOption": "A",
+              "explanation": "The passage says phytoplankton convert carbon dioxide into organic matter."
+            },
+            {
+              "id": "tfull-s3-q43",
+              "questionType": "vocabulary",
+              "prompt": "The word 'sequestered' in the third paragraph is closest in meaning to:",
+              "options": {
+                "A": "released",
+                "B": "stored away",
+                "C": "measured",
+                "D": "consumed"
+              },
+              "correctOption": "B",
+              "explanation": "To sequester carbon is to store it away from the atmosphere."
+            },
+            {
+              "id": "tfull-s3-q44",
+              "questionType": "reference",
+              "prompt": "In the second paragraph, 'it' in 'Without it' refers to:",
+              "options": {
+                "A": "the biological carbon pump",
+                "B": "the deep ocean",
+                "C": "marine snow",
+                "D": "phytoplankton"
+              },
+              "correctOption": "A",
+              "explanation": "The preceding sentence describes the biological carbon pump."
+            },
+            {
+              "id": "tfull-s3-q45",
+              "questionType": "inference",
+              "prompt": "Why is iron fertilization controversial?",
+              "options": {
+                "A": "It could have unpredictable ecological consequences.",
+                "B": "It is known to increase atmospheric carbon dioxide.",
+                "C": "It has never been tested in any form.",
+                "D": "It is prohibited by all national governments."
+              },
+              "correctOption": "A",
+              "explanation": "The passage lists possible ecosystem changes and uncertain carbon export."
+            },
+            {
+              "id": "tfull-s3-q46",
+              "questionType": "negative_detail",
+              "prompt": "Which method of measuring the carbon pump is NOT mentioned?",
+              "options": {
+                "A": "Sediment traps",
+                "B": "Satellites",
+                "C": "Autonomous floats",
+                "D": "DNA sequencing of seawater"
+              },
+              "correctOption": "D",
+              "explanation": "DNA sequencing is not mentioned; the other three methods are listed."
+            },
+            {
+              "id": "tfull-s3-q47",
+              "questionType": "detail",
+              "prompt": "What is marine snow?",
+              "options": {
+                "A": "Particles containing carbon that sink toward the deep ocean",
+                "B": "Ice that forms on the ocean surface",
+                "C": "A type of phytoplankton",
+                "D": "Salt crystals left by evaporation"
+              },
+              "correctOption": "A",
+              "explanation": "The passage defines marine snow as sinking particles containing carbon."
+            },
+            {
+              "id": "tfull-s3-q48",
+              "questionType": "inference",
+              "prompt": "Why does the biological pump matter for climate?",
+              "options": {
+                "A": "It keeps carbon out of the atmosphere for long periods.",
+                "B": "It warms the deep ocean rapidly.",
+                "C": "It removes all carbon dioxide from the atmosphere.",
+                "D": "It prevents phytoplankton from growing."
+              },
+              "correctOption": "A",
+              "explanation": "The pump removes carbon from contact with the atmosphere for centuries or longer."
+            },
+            {
+              "id": "tfull-s3-q49",
+              "questionType": "vocabulary",
+              "prompt": "The word 'sensitive' in the final paragraph means that climate models:",
+              "options": {
+                "A": "respond strongly to assumptions about carbon export",
+                "B": "cannot be used by scientists",
+                "C": "are unaffected by new data",
+                "D": "measure temperature directly"
+              },
+              "correctOption": "A",
+              "explanation": "If models are sensitive to assumptions, their outputs change substantially when those assumptions change."
+            },
+            {
+              "id": "tfull-s3-q50",
+              "questionType": "tone",
+              "prompt": "The author's attitude toward the biological carbon pump is best described as:",
+              "options": {
+                "A": "informative and appropriately cautious",
+                "B": "dismissive and skeptical",
+                "C": "alarmist",
+                "D": "humorous"
+              },
+              "correctOption": "A",
+              "explanation": "The passage explains the science while stressing uncertainty and measurement limits."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

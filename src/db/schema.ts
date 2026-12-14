@@ -1,0 +1,185 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Users: RBAC, account status, placement + level-guard state and gamification.
+ */
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    username: varchar("username", { length: 32 }).notNull(),
+    displayName: varchar("display_name", { length: 64 }).notNull(),
+    passwordHash: text("password_hash").notNull(),
+    recoveryCodeHash: text("recovery_code_hash").notNull(),
+    role: varchar("role", { length: 16 }).notNull().default("user"),
+    isActive: boolean("is_active").notNull().default(true),
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
+    placementCompleted: boolean("placement_completed").notNull().default(false),
+    placedLevel: varchar("placed_level", { length: 4 }),
+    maxUnlockedLevel: varchar("max_unlocked_level", { length: 4 }).notNull().default("A1"),
+    currentLevel: varchar("current_level", { length: 4 }).notNull().default("A1"),
+    dailyGoalXp: integer("daily_goal_xp").notNull().default(40),
+    preferredAccent: varchar("preferred_accent", { length: 8 }).notNull().default("en-US"),
+    sfxEnabled: boolean("sfx_enabled").notNull().default(true),
+    totalXp: integer("total_xp").notNull().default(0),
+    currentStreak: integer("current_streak").notNull().default(0),
+    longestStreak: integer("longest_streak").notNull().default(0),
+    streakFreezes: integer("streak_freezes").notNull().default(1),
+    streakFreezeRefilledAt: date("streak_freeze_refilled_at", { mode: "string" }),
+    lastActiveDate: date("last_active_date", { mode: "string" }),
+    lastReviewDate: date("last_review_date", { mode: "string" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("users_username_unique").on(table.username),
+    index("users_role_idx").on(table.role),
+    check("users_role_check", sql`${table.role} in ('admin', 'user')`),
+    check("users_daily_goal_check", sql`${table.dailyGoalXp} > 0`),
+  ],
+);
+
+/** Per-lesson completion and best score. */
+export const lessonProgress = pgTable(
+  "lesson_progress",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    levelCode: varchar("level_code", { length: 4 }).notNull(),
+    unitId: varchar("unit_id", { length: 32 }).notNull(),
+    lessonId: varchar("lesson_id", { length: 32 }).notNull(),
+    status: varchar("status", { length: 16 }).notNull().default("completed"),
+    bestScore: integer("best_score").notNull().default(0),
+    attempts: integer("attempts").notNull().default(1),
+    completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("lesson_progress_user_lesson_unique").on(table.userId, table.lessonId),
+    index("lesson_progress_user_unit_idx").on(table.userId, table.unitId),
+  ],
+);
+
+/** Unit mastery exam attempts (exam gate + level promotion). */
+export const unitExamAttempts = pgTable(
+  "unit_exam_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    levelCode: varchar("level_code", { length: 4 }).notNull(),
+    unitId: varchar("unit_id", { length: 32 }).notNull(),
+    scorePercent: integer("score_percent").notNull(),
+    passed: boolean("passed").notNull(),
+    totalQuestions: integer("total_questions").notNull(),
+    correctAnswers: integer("correct_answers").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("unit_exam_user_unit_idx").on(table.userId, table.unitId),
+    index("unit_exam_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+/** Mistake bank (simple spaced repetition). */
+export const mistakeBank = pgTable(
+  "mistake_bank",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    exerciseId: varchar("exercise_id", { length: 64 }).notNull(),
+    levelCode: varchar("level_code", { length: 4 }).notNull(),
+    unitId: varchar("unit_id", { length: 32 }).notNull(),
+    wrongCount: integer("wrong_count").notNull().default(1),
+    consecutiveCorrect: integer("consecutive_correct").notNull().default(0),
+    isMastered: boolean("is_mastered").notNull().default(false),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("mistake_bank_user_exercise_unique").on(table.userId, table.exerciseId),
+    index("mistake_bank_user_mastered_idx").on(table.userId, table.isMastered),
+  ],
+);
+
+/** Daily activity ledger for goals, streaks and charts. */
+export const dailyActivity = pgTable(
+  "daily_activity",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    activityDate: date("activity_date", { mode: "string" }).notNull(),
+    xpEarned: integer("xp_earned").notNull().default(0),
+    lessonsCompleted: integer("lessons_completed").notNull().default(0),
+    goalMet: boolean("goal_met").notNull().default(false),
+  },
+  (table) => [uniqueIndex("daily_activity_user_date_unique").on(table.userId, table.activityDate)],
+);
+
+/** TOEFL ITP simulation history. */
+export const toeflAttempts = pgTable(
+  "toefl_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    packageId: varchar("package_id", { length: 32 }).notNull(),
+    mode: varchar("mode", { length: 24 }).notNull(),
+    section: varchar("section", { length: 16 }),
+    s1Raw: integer("s1_raw").notNull().default(0),
+    s2Raw: integer("s2_raw").notNull().default(0),
+    s3Raw: integer("s3_raw").notNull().default(0),
+    s1Scaled: integer("s1_scaled").notNull().default(31),
+    s2Scaled: integer("s2_scaled").notNull().default(31),
+    s3Scaled: integer("s3_scaled").notNull().default(31),
+    totalScore: integer("total_score").notNull(),
+    durationSeconds: integer("duration_seconds").notNull(),
+    answers: jsonb("answers").$type<Record<string, "A" | "B" | "C" | "D" | null>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("toefl_attempts_user_created_idx").on(table.userId, table.createdAt)],
+);
+
+/** Earned badges (unit badges + C2 mastery). */
+export const userBadges = pgTable(
+  "user_badges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    badgeCode: varchar("badge_code", { length: 64 }).notNull(),
+    title: varchar("title", { length: 128 }).notNull(),
+    earnedAt: timestamp("earned_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("user_badges_user_code_unique").on(table.userId, table.badgeCode)],
+);
+
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+export type LessonProgressRow = typeof lessonProgress.$inferSelect;
+export type UnitExamAttemptRow = typeof unitExamAttempts.$inferSelect;
+export type MistakeBankRow = typeof mistakeBank.$inferSelect;
+export type DailyActivityRow = typeof dailyActivity.$inferSelect;
+export type ToeflAttemptRow = typeof toeflAttempts.$inferSelect;
+export type UserBadgeRow = typeof userBadges.$inferSelect;

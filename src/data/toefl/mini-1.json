@@ -1,0 +1,905 @@
+{
+  "packageId": "toefl-mini-1",
+  "title": "TOEFL ITP Mini Diagnostic Test #1",
+  "mode": "mini",
+  "sections": {
+    "listening": {
+      "durationMinutes": 9,
+      "items": [
+        {
+          "id": "tmini-s1-q1",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Have you had a chance to look over the physics notes I lent you?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I meant to, but my history paper took way longer than I expected."
+            }
+          ],
+          "prompt": "What does the woman mean?",
+          "options": {
+            "A": "She has already returned the physics notes.",
+            "B": "She has not read the physics notes yet.",
+            "C": "She finished her history paper ahead of schedule.",
+            "D": "She prefers physics to history."
+          },
+          "correctOption": "B",
+          "explanation": "'I meant to, but...' indicates an intention that was not carried out."
+        },
+        {
+          "id": "tmini-s1-q2",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Could you help me move some furniture on Saturday?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I wish I could, but I'm working a double shift this weekend."
+            }
+          ],
+          "prompt": "What will the man probably do on Saturday?",
+          "options": {
+            "A": "Help the woman move furniture.",
+            "B": "Work at his job.",
+            "C": "Attend a double lecture.",
+            "D": "Stay at home and rest."
+          },
+          "correctOption": "B",
+          "explanation": "He says he is working a double shift, which means he cannot help."
+        },
+        {
+          "id": "tmini-s1-q3",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "How was the chemistry test?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Easier than I expected, actually."
+            }
+          ],
+          "prompt": "What does the man imply about the test?",
+          "options": {
+            "A": "It was harder than he expected.",
+            "B": "He did better than he had anticipated.",
+            "C": "He missed the test entirely.",
+            "D": "It was moved to another day."
+          },
+          "correctOption": "B",
+          "explanation": "Finding the test easier than expected suggests he performed better than anticipated."
+        },
+        {
+          "id": "tmini-s1-q4",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Did you register for the advanced chemistry course?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "I'm still on the waiting list."
+            }
+          ],
+          "prompt": "What is the woman's situation?",
+          "options": {
+            "A": "She has dropped the course.",
+            "B": "She is not officially enrolled yet.",
+            "C": "She is teaching the course.",
+            "D": "She has already completed it."
+          },
+          "correctOption": "B",
+          "explanation": "Being on the waiting list means she is not officially enrolled yet."
+        },
+        {
+          "id": "tmini-s1-q5",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Should we take the bus to the museum?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "The subway is much faster at this hour."
+            }
+          ],
+          "prompt": "What does the man suggest?",
+          "options": {
+            "A": "Taking the subway instead of the bus.",
+            "B": "Waiting until the museum closes.",
+            "C": "Walking to the museum.",
+            "D": "Taking the bus because it is faster."
+          },
+          "correctOption": "A",
+          "explanation": "He points out that the subway is faster at this hour."
+        },
+        {
+          "id": "tmini-s1-q6",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "I thought the lecture was incredibly boring."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "You must have missed the last twenty minutes."
+            }
+          ],
+          "prompt": "What can be inferred about the lecture?",
+          "options": {
+            "A": "It ended twenty minutes early.",
+            "B": "It became more interesting near the end.",
+            "C": "It was canceled after twenty minutes.",
+            "D": "The woman did not attend it."
+          },
+          "correctOption": "B",
+          "explanation": "If the man missed the last twenty minutes, he missed the part that made it interesting."
+        },
+        {
+          "id": "tmini-s1-q7",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "male",
+              "text": "Is Professor Lee available to discuss my paper?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "female",
+              "text": "She's holding office hours until four."
+            }
+          ],
+          "prompt": "What does the woman suggest?",
+          "options": {
+            "A": "The student should call the professor at home.",
+            "B": "The professor can be seen before four.",
+            "C": "The professor has left for the day.",
+            "D": "The student should submit the paper by four."
+          },
+          "correctOption": "B",
+          "explanation": "Holding office hours until four means the professor is available until that time."
+        },
+        {
+          "id": "tmini-s1-q8",
+          "part": "A",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "I can't find my student ID anywhere."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Did you check the copy machine? You were using it this morning."
+            }
+          ],
+          "prompt": "What does the woman suggest?",
+          "options": {
+            "A": "The man should get a new ID.",
+            "B": "The man may have left his ID near the copy machine.",
+            "C": "The copy machine is out of order.",
+            "D": "The man should report the loss to security."
+          },
+          "correctOption": "B",
+          "explanation": "She directs him to the last place he used it."
+        },
+        {
+          "id": "tmini-s1-group1-q1",
+          "part": "B",
+          "groupId": "tmini-s1-g1",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Excuse me, Professor Alvarez. Do you have a moment to talk about the internship requirement?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Of course. Come in. You're in the marketing program, right?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Yes. I'm planning to intern at a startup this summer, but I'm not sure it will count for academic credit."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The internship has to involve at least one hundred and twenty hours of supervised work and a final reflection paper."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The startup has offered me a paid position, but the supervisor is not a faculty member."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "That's fine, as long as the supervisor submits an evaluation form. Many of our students work with industry mentors."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Great. Should I submit the proposal before I start?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Yes. Send it to the internship office by the end of this month so we can approve it in advance."
+            }
+          ],
+          "prompt": "What is the main topic of the conversation?",
+          "options": {
+            "A": "Requirements for an internship for academic credit",
+            "B": "How to apply for a graduate program",
+            "C": "The professor's research project",
+            "D": "A paid position at the university"
+          },
+          "correctOption": "A",
+          "explanation": "The student asks about the internship requirement and whether her position will count for credit."
+        },
+        {
+          "id": "tmini-s1-group1-q2",
+          "part": "B",
+          "groupId": "tmini-s1-g1",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Excuse me, Professor Alvarez. Do you have a moment to talk about the internship requirement?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Of course. Come in. You're in the marketing program, right?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Yes. I'm planning to intern at a startup this summer, but I'm not sure it will count for academic credit."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The internship has to involve at least one hundred and twenty hours of supervised work and a final reflection paper."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The startup has offered me a paid position, but the supervisor is not a faculty member."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "That's fine, as long as the supervisor submits an evaluation form. Many of our students work with industry mentors."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Great. Should I submit the proposal before I start?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Yes. Send it to the internship office by the end of this month so we can approve it in advance."
+            }
+          ],
+          "prompt": "What does the professor say about the internship supervisor?",
+          "options": {
+            "A": "The supervisor must be a faculty member.",
+            "B": "An industry supervisor is acceptable.",
+            "C": "The supervisor must be paid by the university.",
+            "D": "The supervisor cannot evaluate the student."
+          },
+          "correctOption": "B",
+          "explanation": "He says an industry mentor is acceptable as long as an evaluation form is submitted."
+        },
+        {
+          "id": "tmini-s1-group1-q3",
+          "part": "B",
+          "groupId": "tmini-s1-g1",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Excuse me, Professor Alvarez. Do you have a moment to talk about the internship requirement?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Of course. Come in. You're in the marketing program, right?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Yes. I'm planning to intern at a startup this summer, but I'm not sure it will count for academic credit."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The internship has to involve at least one hundred and twenty hours of supervised work and a final reflection paper."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The startup has offered me a paid position, but the supervisor is not a faculty member."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "That's fine, as long as the supervisor submits an evaluation form. Many of our students work with industry mentors."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Great. Should I submit the proposal before I start?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Yes. Send it to the internship office by the end of this month so we can approve it in advance."
+            }
+          ],
+          "prompt": "What is required in addition to the internship hours?",
+          "options": {
+            "A": "A final reflection paper",
+            "B": "A written exam",
+            "C": "A presentation to the department",
+            "D": "A second internship"
+          },
+          "correctOption": "A",
+          "explanation": "The professor mentions 120 supervised hours and a final reflection paper."
+        },
+        {
+          "id": "tmini-s1-group1-q4",
+          "part": "B",
+          "groupId": "tmini-s1-g1",
+          "dialogue": [
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Excuse me, Professor Alvarez. Do you have a moment to talk about the internship requirement?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Of course. Come in. You're in the marketing program, right?"
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Yes. I'm planning to intern at a startup this summer, but I'm not sure it will count for academic credit."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "The internship has to involve at least one hundred and twenty hours of supervised work and a final reflection paper."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "The startup has offered me a paid position, but the supervisor is not a faculty member."
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "That's fine, as long as the supervisor submits an evaluation form. Many of our students work with industry mentors."
+            },
+            {
+              "speaker": "A",
+              "genderHint": "female",
+              "text": "Great. Should I submit the proposal before I start?"
+            },
+            {
+              "speaker": "B",
+              "genderHint": "male",
+              "text": "Yes. Send it to the internship office by the end of this month so we can approve it in advance."
+            }
+          ],
+          "prompt": "What will the student probably do next?",
+          "options": {
+            "A": "Submit the proposal to the internship office",
+            "B": "Change her major",
+            "C": "Find a faculty supervisor",
+            "D": "Start the internship immediately"
+          },
+          "correctOption": "A",
+          "explanation": "The professor tells her to send the proposal by the end of the month."
+        }
+      ]
+    },
+    "structure": {
+      "durationMinutes": 8,
+      "items": [
+        {
+          "part": "A",
+          "prompt": "___ of the Earth's surface is covered by water.",
+          "options": {
+            "A": "Approximately seventy percent",
+            "B": "There is approximately seventy percent",
+            "C": "It is approximately seventy percent",
+            "D": "That approximately seventy percent"
+          },
+          "correctOption": "A",
+          "explanation": "The sentence already has a main verb ('is covered'), so it needs a noun phrase as the subject, not a clause.",
+          "id": "tmini-s2-q1"
+        },
+        {
+          "part": "A",
+          "prompt": "The professor, along with her research assistants, ___ attending the conference in Vienna.",
+          "options": {
+            "A": "is",
+            "B": "are",
+            "C": "were",
+            "D": "have been"
+          },
+          "correctOption": "A",
+          "explanation": "The subject is 'the professor' (singular); 'along with her research assistants' is a parenthetical phrase.",
+          "id": "tmini-s2-q2"
+        },
+        {
+          "part": "A",
+          "prompt": "Not until the late nineteenth century ___ widely used in surgery.",
+          "options": {
+            "A": "anesthesia was",
+            "B": "was anesthesia",
+            "C": "anesthesia had",
+            "D": "had anesthesia"
+          },
+          "correctOption": "B",
+          "explanation": "A negative expression at the beginning ('Not until...') triggers inversion of the auxiliary and subject: was anesthesia.",
+          "id": "tmini-s2-q3"
+        },
+        {
+          "part": "A",
+          "prompt": "The committee recommended that the proposal ___ before the final vote.",
+          "options": {
+            "A": "be revised",
+            "B": "is revised",
+            "C": "was revised",
+            "D": "will be revised"
+          },
+          "correctOption": "A",
+          "explanation": "The mandative subjunctive after 'recommended that' uses the base form: be revised.",
+          "id": "tmini-s2-q4"
+        },
+        {
+          "part": "A",
+          "prompt": "___ the severe weather, the excavation continued without interruption.",
+          "options": {
+            "A": "Despite",
+            "B": "Although",
+            "C": "Because",
+            "D": "However"
+          },
+          "correctOption": "A",
+          "explanation": "'Despite' is followed by a noun phrase ('the severe weather'); 'although' would require a clause.",
+          "id": "tmini-s2-q5"
+        },
+        {
+          "part": "A",
+          "prompt": "The more carefully you proofread your essay, ___ mistakes you will make.",
+          "options": {
+            "A": "the fewer",
+            "B": "fewer",
+            "C": "the fewest",
+            "D": "less"
+          },
+          "correctOption": "A",
+          "explanation": "The double comparative construction requires 'the more..., the fewer...'.",
+          "id": "tmini-s2-q6"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The museum's latest exhibition ",
+              "underlined": false
+            },
+            {
+              "text": "features",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": " rare manuscripts that ",
+              "underlined": false
+            },
+            {
+              "text": "was",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": " carefully ",
+              "underlined": false
+            },
+            {
+              "text": "preserved",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": " for ",
+              "underlined": false
+            },
+            {
+              "text": "centuries",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(features)",
+            "B": "(was)",
+            "C": "(preserved)",
+            "D": "(centuries)"
+          },
+          "correctOption": "B",
+          "correction": "were",
+          "explanation": "The antecedent of 'that' is 'rare manuscripts' (plural), so the verb must be 'were', not 'was'.",
+          "id": "tmini-s2-q7"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Each of the students ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "have submitted",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": " their assignments ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "before the deadline",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Each of the students )",
+            "B": "(have submitted)",
+            "C": "( their assignments )",
+            "D": "(before the deadline)"
+          },
+          "correctOption": "B",
+          "correction": "has submitted",
+          "explanation": "'Each' is singular and takes a singular verb: has submitted.",
+          "id": "tmini-s2-q8"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The report ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "which was published last week",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": " describe ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "a significant change in policy",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The report )",
+            "B": "(which was published last week)",
+            "C": "( describe )",
+            "D": "(a significant change in policy)"
+          },
+          "correctOption": "C",
+          "correction": "describes",
+          "explanation": "The subject 'The report' is singular, so the present-tense verb must be 'describes'.",
+          "id": "tmini-s2-q9"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "Despite ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "the weather was cold",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": ", the team continued ",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "the excavation",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(Despite )",
+            "B": "(the weather was cold)",
+            "C": "(, the team continued )",
+            "D": "(the excavation)"
+          },
+          "correctOption": "B",
+          "correction": "the cold weather",
+          "explanation": "'Despite' must be followed by a noun phrase, not a clause. Use 'the cold weather' or change to 'Although the weather was cold'.",
+          "id": "tmini-s2-q10"
+        },
+        {
+          "part": "B",
+          "sentenceSegments": [
+            {
+              "text": "The professor suggested ",
+              "label": "A",
+              "underlined": true
+            },
+            {
+              "text": "that the student ",
+              "label": "B",
+              "underlined": true
+            },
+            {
+              "text": "rewrites the introduction",
+              "label": "C",
+              "underlined": true
+            },
+            {
+              "text": "and submits it by Friday",
+              "label": "D",
+              "underlined": true
+            },
+            {
+              "text": ".",
+              "underlined": false
+            }
+          ],
+          "options": {
+            "A": "(The professor suggested )",
+            "B": "(that the student )",
+            "C": "(rewrites the introduction)",
+            "D": "(and submits it by Friday)"
+          },
+          "correctOption": "C",
+          "correction": "rewrite the introduction",
+          "explanation": "The mandative subjunctive after 'suggested that' uses the base form 'rewrite'.",
+          "id": "tmini-s2-q11"
+        }
+      ]
+    },
+    "reading": {
+      "durationMinutes": 13,
+      "passages": [
+        {
+          "id": "tmini-s3-p1",
+          "title": "Urban Heat Islands",
+          "text": "Metropolitan areas are frequently several degrees warmer than their surrounding rural landscapes, a phenomenon known as the urban heat island effect. This temperature disparity arises primarily because dark surfaces such as asphalt roads and concrete rooftops absorb solar radiation throughout the day and release it slowly after sunset. In rural regions, by contrast, abundant vegetation and soil moisture cool the air through evapotranspiration, a process by which water evaporates from plants and soil. A city has far less of both.\n\nThe consequences are not evenly distributed. Neighborhoods with fewer trees and more pavement often experience the highest temperatures. In many cities, these are also the neighborhoods where residents are least able to afford air conditioning. Researchers therefore describe heat as an environmental justice issue as well as a physical one.\n\nUrban planners increasingly mitigate the effect by installing reflective cool roofs, planting shade trees along streets, and expanding green corridors. Such measures can lower surface temperatures by several degrees. However, critics note that tree-planting programs are sometimes announced with great publicity and then abandoned when maintenance budgets are cut. A newly planted tree provides little shade until it matures, and it requires years of watering and care. The most effective strategy, several specialists argue, is not simply to plant more trees but to protect the mature canopy that already exists. Preservation is less visible than innovation, but it is often cheaper and more reliable.\n\nSome cities now require new commercial buildings to include vegetated roofs, which reduce heat absorption and manage stormwater. Such mandates remain controversial because they raise construction costs, yet supporters argue that the long-term savings in energy and health outweigh the initial expense. The debate is likely to intensify as summers grow hotter.",
+          "questions": [
+            {
+              "id": "tmini-s3-q1",
+              "questionType": "main_idea",
+              "prompt": "What is the passage mainly about?",
+              "options": {
+                "A": "The causes, unequal effects, and possible responses to urban heat islands",
+                "B": "The history of urban planning in the twentieth century",
+                "C": "Why rural areas are becoming warmer than cities",
+                "D": "How air conditioning contributes to climate change"
+              },
+              "correctOption": "A",
+              "explanation": "The passage explains the causes of the urban heat island effect, its unequal impact, and strategies to mitigate it."
+            },
+            {
+              "id": "tmini-s3-q2",
+              "questionType": "detail",
+              "prompt": "According to the passage, why do dark surfaces raise urban temperatures?",
+              "options": {
+                "A": "They absorb solar radiation and release it slowly after sunset.",
+                "B": "They prevent rainwater from reaching the soil.",
+                "C": "They reflect sunlight onto surrounding buildings.",
+                "D": "They produce heat through chemical reactions."
+              },
+              "correctOption": "A",
+              "explanation": "The passage says asphalt and concrete absorb solar radiation and release it slowly after sunset."
+            },
+            {
+              "id": "tmini-s3-q3",
+              "questionType": "vocabulary",
+              "prompt": "The word 'disparity' in the first paragraph is closest in meaning to:",
+              "options": {
+                "A": "similarity",
+                "B": "difference",
+                "C": "forecast",
+                "D": "benefit"
+              },
+              "correctOption": "B",
+              "explanation": "'Disparity' means a noticeable difference or gap."
+            },
+            {
+              "id": "tmini-s3-q4",
+              "questionType": "reference",
+              "prompt": "In the first paragraph, 'both' in 'A city has far less of both' refers to:",
+              "options": {
+                "A": "dark surfaces and solar radiation",
+                "B": "vegetation and soil moisture",
+                "C": "asphalt and concrete",
+                "D": "plants and cities"
+              },
+              "correctOption": "B",
+              "explanation": "The preceding sentence discusses abundant vegetation and soil moisture, which cities lack."
+            },
+            {
+              "id": "tmini-s3-q5",
+              "questionType": "inference",
+              "prompt": "What can be inferred about low-income neighborhoods from the second paragraph?",
+              "options": {
+                "A": "They face greater heat exposure and have fewer resources to cope with it.",
+                "B": "They are always located near parks.",
+                "C": "They receive more government funding for air conditioning.",
+                "D": "They produce less heat than wealthy neighborhoods."
+              },
+              "correctOption": "A",
+              "explanation": "The passage states that these neighborhoods are hotter and that residents are least able to afford air conditioning."
+            },
+            {
+              "id": "tmini-s3-q6",
+              "questionType": "negative_detail",
+              "prompt": "Which of the following is NOT mentioned as a way to mitigate the heat island effect?",
+              "options": {
+                "A": "Installing reflective roofs",
+                "B": "Planting shade trees",
+                "C": "Expanding green corridors",
+                "D": "Banning private cars downtown"
+              },
+              "correctOption": "D",
+              "explanation": "Banning cars is not mentioned; the other three strategies are listed."
+            }
+          ]
+        },
+        {
+          "id": "tmini-s3-p2",
+          "title": "Sleep, Memory, and the Adolescent Brain",
+          "text": "For much of the twentieth century, sleep was regarded as a passive state in which the brain simply rested. Research over the past three decades has overturned that view. The brain remains highly active during sleep, and one of its most important tasks is consolidating memory.\n\nDuring deep sleep, the hippocampus, a structure essential for forming new memories, replays patterns of activity from the day. This replay transfers information to the cortex, where it can be stored for the long term. The process, known as consolidation, helps explain why students who sleep after studying often remember more than those who stay awake. In one experiment, participants who slept after learning a list of words recalled twenty to forty percent more than participants who remained awake for the same period.\n\nSleep also supports the removal of metabolic waste from the brain. During deep sleep, the spaces between brain cells expand, allowing cerebrospinal fluid to flush away waste products that accumulate during waking hours. This cleaning process may help explain the connection between chronic sleep loss and cognitive decline.\n\nYet sleep cannot compensate for poor study habits. Material that was never encoded in the first place cannot be consolidated. Moreover, the benefits of sleep are greatest when study is spaced over time rather than crammed into a single session. For adolescents, the challenge is compounded by a biological shift in circadian rhythms that makes it difficult to fall asleep before eleven o'clock at night, while school often begins before eight in the morning. A growing number of researchers argue that later start times would improve both sleep and academic performance.\n\nNaps may also play a role. Short naps of ten to twenty minutes have been shown to improve alertness without the grogginess that sometimes follows longer sleep. For adolescents, however, the most reliable intervention remains a consistent sleep schedule combined with later school start times.",
+          "questions": [
+            {
+              "id": "tmini-s3-q7",
+              "questionType": "main_idea",
+              "prompt": "What is the main idea of the passage?",
+              "options": {
+                "A": "Sleep actively supports memory and brain health, especially when combined with effective study habits.",
+                "B": "Students should study all night before important examinations.",
+                "C": "The brain is completely inactive during sleep.",
+                "D": "Adolescents need less sleep than adults."
+              },
+              "correctOption": "A",
+              "explanation": "The passage explains consolidation and waste clearance during sleep, while cautioning that sleep cannot replace good study habits."
+            },
+            {
+              "id": "tmini-s3-q8",
+              "questionType": "detail",
+              "prompt": "What happens in the hippocampus during deep sleep?",
+              "options": {
+                "A": "It replays patterns of activity from the day.",
+                "B": "It shuts down to conserve energy.",
+                "C": "It produces cerebrospinal fluid.",
+                "D": "It stops forming new memories permanently."
+              },
+              "correctOption": "A",
+              "explanation": "The passage says the hippocampus replays patterns of activity from the day."
+            },
+            {
+              "id": "tmini-s3-q9",
+              "questionType": "vocabulary",
+              "prompt": "The word 'consolidation' in the second paragraph is closest in meaning to:",
+              "options": {
+                "A": "deletion",
+                "B": "stabilization",
+                "C": "interruption",
+                "D": "measurement"
+              },
+              "correctOption": "B",
+              "explanation": "Consolidation is the process by which memories become stable and durable."
+            },
+            {
+              "id": "tmini-s3-q10",
+              "questionType": "reference",
+              "prompt": "In the second paragraph, 'This replay' refers to:",
+              "options": {
+                "A": "the hippocampus replaying patterns of activity",
+                "B": "students recalling a list of words",
+                "C": "the cortex storing information permanently",
+                "D": "participants remaining awake"
+              },
+              "correctOption": "A",
+              "explanation": "The phrase refers directly to the hippocampus replaying patterns of activity."
+            },
+            {
+              "id": "tmini-s3-q11",
+              "questionType": "inference",
+              "prompt": "What can be inferred about students who stay up all night studying?",
+              "options": {
+                "A": "They may remember less because consolidation is reduced.",
+                "B": "They will always perform better than students who sleep.",
+                "C": "They have larger hippocampi.",
+                "D": "They need no sleep the following night."
+              },
+              "correctOption": "A",
+              "explanation": "The passage indicates that sleep improves recall, so staying awake may reduce consolidation."
+            },
+            {
+              "id": "tmini-s3-q12",
+              "questionType": "negative_detail",
+              "prompt": "Which of the following is NOT mentioned as a benefit of sleep in the passage?",
+              "options": {
+                "A": "Consolidating memory",
+                "B": "Removing metabolic waste",
+                "C": "Improving athletic performance",
+                "D": "Supporting cognitive health"
+              },
+              "correctOption": "C",
+              "explanation": "Athletic performance is not discussed; the other three are described."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

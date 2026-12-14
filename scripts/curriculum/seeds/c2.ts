@@ -1,0 +1,275 @@
+import { fib, l, mc, q, v, type LevelSeed } from "../types";
+
+export const c2: LevelSeed = {
+  level: "C2",
+  title: "C2 Proficiency",
+  cefrSummary:
+    "Near-native mastery: subtext and irony, lexical nuance, syntactic ellipsis, cross-accent listening, literary metaphor, and comprehensive synthesis.",
+  units: [
+    {
+      id: "c2-u1",
+      title: "Subtext, Irony & Register Shifting",
+      description: "Decode understatement, euphemism, and register shifts in diplomatic and literary exchange.",
+      themeColor: "#58CC02",
+      grammarFocus: ["Register Appropriateness", "Pragmatic Implication", "Hedging vs Assertion"],
+      vocab: [
+        v("understatement", "/ˌʌn.dərˈsteɪt.mənt/", "AN-der-STEIT-ment", "Deliberate restraint for rhetorical effect", "noun", "To call the loss disappointing would be an understatement.", "Menyebut kerugian itu mengecewakan adalah pernyataan yang terlalu meremehkan."),
+        v("euphemism", "/ˈjuː.fə.mɪ.zəm/", "YU-fe-mi-zem", "A mild term for something harsh", "noun", "The company described the layoffs as a 'workforce adjustment', a familiar euphemism.", "Perusahaan menyebut PHK sebagai 'penyesuaian tenaga kerja', sebuah eufemisme yang lazim."),
+        v("diplomatic", "/ˌdɪp.ləˈmæt.ɪk/", "dip-le-ME-tik", "Tactful in dealing with others", "adjective", "Her criticism was diplomatic but unmistakable.", "Kritiknya bersifat diplomatis tetapi tidak bisa disalahartikan."),
+        v("implication", "/ˌɪm.plɪˈkeɪ.ʃən/", "im-pli-KEI-syen", "An indirect suggestion", "noun", "The implication was that the proposal had no chance of approval.", "Implikasinya adalah proposal itu tidak punya peluang disetujui."),
+        v("facetious", "/fəˈsiː.ʃəs/", "fe-SI-syes", "Treating serious matters with inappropriate humor", "adjective", "His facetious remark was poorly received at the memorial.", "Ucapannya yang bersenda gurau diterima dengan buruk di acara peringatan itu."),
+        v("deadpan", "/ˈded.pæn/", "DED-pen", "Deliberately expressionless", "adjective", "She delivered the joke in a deadpan tone.", "Dia menyampaikan lelucon itu dengan nada datar."),
+      ],
+      grammar: [
+        mc("The manager's remark that the deadline was 'ambitious' was a polite way of saying it was ___.", ["unrealistic", "generous", "flexible", "inspiring"], "unrealistic", "The understatement implies that the deadline cannot realistically be met."),
+        mc("Had the board been less ___ in its response, the negotiations might have collapsed.", ["diplomatic", "diplomatically", "diplomacy", "diplomat"], "diplomatic", "The adjective 'diplomatic' follows 'less' and describes 'the board'."),
+        mc("The phrase 'a slight correction in the market' is best described as a(n) ___.", ["euphemism", "simile", "hyperbole", "oxymoron"], "euphemism", "It softens a severe market decline, which is the function of euphemism."),
+        fib("Her praise was so faint that the ___ was clearly negative.", ["implication", "implicate", "implicit", "implied"], "implication", "The noun 'implication' names the indirect suggestion."),
+        fib("He made a ___ comment during the ceremony, which offended several guests.", ["facetious", "facetiously", "facetiousness", "facet"], "facetious", "The adjective modifies 'comment'."),
+        fib("The comedian's ___ delivery made the absurd line even funnier.", ["deadpan", "deadpanned", "deadpanning", "deadpans"], "deadpan", "The adjective modifies 'delivery'."),
+      ],
+      dialogue: {
+        lines: [
+          l("A", "male", "So, what did you think of Marcus's new marketing proposal?"),
+          l("B", "female", "Well, it certainly doesn't lack ambition—though whether our budget exists in the same universe is another matter entirely."),
+          l("A", "male", "That bad?"),
+          l("B", "female", "Let's just say that if enthusiasm were a currency, we'd be able to fund it twice over."),
+        ],
+        questions: [
+          q("What is the woman's true opinion of the proposal?", ["It is overly ambitious and financially unrealistic", "It is realistic and well-budgeted", "It should be expanded further", "She has not read it"], "It is overly ambitious and financially unrealistic", "Her ironic understatement implies that the proposal is far too expensive to execute."),
+          q("What does her final remark suggest?", ["The proposal relies on enthusiasm rather than money", "The budget is more than sufficient", "She wants to fund it twice", "She supports the proposal"], "The proposal relies on enthusiasm rather than money", "Saying enthusiasm could fund it 'twice over' implies that money is the missing element, not passion."),
+        ],
+      },
+      reading: {
+        title: "A Model of Restraint",
+        text: "The minister's statement was a masterpiece of diplomatic understatement. She described the collapse of the negotiations as 'a pause for reflection', the failure to reach an agreement as 'a difference in emphasis', and the withdrawal of two delegations as 'a temporary realignment'. None of these phrases was factually false, yet each was carefully chosen to avoid the appearance of defeat. The implication was clear to anyone familiar with the negotiations: the process had stalled, perhaps irreparably. What made the statement remarkable was not its content but its tone. By refusing to assert failure directly, she left room for a future resumption of talks. Critics called the language evasive; supporters called it prudent. Both were right. The episode illustrates how diplomatic language can preserve options precisely by refusing to name the obvious.",
+        questions: [
+          q("What is the overall tone of the minister's statement?", ["Diplomatically evasive", "Openly hostile", "Casually humorous", "Factually inaccurate"], "Diplomatically evasive", "The text describes it as diplomatic understatement that avoids naming failure directly."),
+          q("Why did the minister avoid asserting failure?", ["To leave room for future talks", "To mislead the public", "To criticize her opponents", "To end the negotiations"], "To leave room for future talks", "The text says she 'left room for a future resumption of talks'."),
+          q("How does the author evaluate the critics and supporters?", ["Both were right", "The critics were right", "The supporters were right", "Neither understood the statement"], "Both were right", "The text says: 'Critics called the language evasive; supporters called it prudent. Both were right.'."),
+        ],
+      },
+    },
+    {
+      id: "c2-u2",
+      title: "Nuance & Lexical Precision",
+      description: "Distinguish shades of meaning, connotation, collocation, and register at proficiency level.",
+      themeColor: "#FFC800",
+      grammarFocus: ["Connotation", "Collocation", "Register Precision"],
+      vocab: [
+        v("Pyrrhic victory", "/ˌpɪr.ɪk ˈvɪk.tər.i/", "PI-rik VIK-te-ri", "A victory won at ruinous cost", "phrase", "Winning the price war proved to be a Pyrrhic victory.", "Memenangkan perang harga terbukti menjadi kemenangan semu."),
+        v("tenacious", "/təˈneɪ.ʃəs/", "te-NEI-syes", "Persistently determined (approving)", "adjective", "The founder remained tenacious despite repeated failures.", "Pendiri itu tetap gigih meskipun gagal berulang kali."),
+        v("obstinate", "/ˈɑːb.stə.nət/", "OB-ste-net", "Stubbornly unwilling to change (disapproving)", "adjective", "His obstinate refusal to compromise delayed the deal.", "Penolakannya yang keras kepala untuk berkompromi menunda kesepakatan."),
+        v("frugal", "/ˈfruː.ɡəl/", "FRU-gel", "Economical (neutral or approving)", "adjective", "Her frugal habits allowed her to save for a house.", "Kebiasaan hematnya memungkinkannya menabung untuk rumah."),
+        v("stingy", "/ˈstɪn.dʒi/", "STIN-ji", "Unwilling to spend (disapproving)", "adjective", "The company was stingy with training budgets.", "Perusahaan itu pelit dalam anggaran pelatihan."),
+        v("renowned", "/rɪˈnaʊnd/", "ri-NAUND", "Widely admired", "adjective", "She is renowned for her work in renewable energy.", "Dia terkenal karena karyanya di bidang energi terbarukan."),
+      ],
+      grammar: [
+        mc("Despite three failed prototypes, the founder remained remarkably ___ in pursuing a viable design.", ["tenacious", "obstinate", "pedantic", "complacent"], "tenacious", "'Tenacious' carries a positive, admiring connotation, whereas 'obstinate' implies unreasonable stubbornness."),
+        mc("The company was criticized for being ___ with employee benefits.", ["stingy", "frugal", "prudent", "economical"], "stingy", "'Stingy' has a disapproving connotation that fits the criticism; 'frugal' would be neutral or approving."),
+        mc("The scientist is ___ for her pioneering research on batteries.", ["renowned", "notorious", "infamous", "suspect"], "renowned", "'Renowned' is positive; 'notorious' and 'infamous' imply a negative reputation."),
+        fib("His ___ refusal to consider new evidence frustrated the entire team.", ["obstinate", "tenacious", "resilient", "persistent"], "obstinate", "The context is negative, so 'obstinate' (stubborn) is the precise choice."),
+        fib("The family lived in a ___ but comfortable apartment.", ["frugal", "stingy", "miserly", "cheap"], "frugal", "'Frugal' is neutral or approving and collocates with a modest lifestyle."),
+        fib("The negotiation ended in a ___ victory: they gained the contract but lost their best staff.", ["Pyrrhic", "resounding", "decisive", "hollow"], "Pyrrhic", "A Pyrrhic victory is won at a cost that nearly equals defeat."),
+      ],
+      dialogue: {
+        lines: [
+          l("A", "male", "The reviewer called the novel 'ambitious but uneven'. Do you agree?"),
+          l("B", "female", "Partly. 'Ambitious' is fair, but 'uneven' is too kind. The second half is frankly incoherent."),
+          l("A", "male", "So you would call it a failure?"),
+          l("B", "female", "Not a failure—more a Pyrrhic success. It achieves something remarkable at the cost of alienating most of its readers."),
+        ],
+        questions: [
+          q("How does the woman evaluate the novel?", ["Ambitious but ultimately alienating", "Completely successful", "Uniformly incoherent", "Commercially flawless"], "Ambitious but ultimately alienating", "She calls it 'a Pyrrhic success' that achieves something 'at the cost of alienating most of its readers'."),
+          q("Why does she disagree with 'uneven'?", ["She thinks the second half is outright incoherent", "She thinks the novel is too short", "She has not read it", "She dislikes the reviewer"], "She thinks the second half is outright incoherent", "She says: 'The second half is frankly incoherent'."),
+        ],
+      },
+      reading: {
+        title: "The Words We Choose",
+        text: "A single adjective can reveal an entire attitude. Describe a colleague as 'tenacious' and you signal admiration; describe the same person as 'obstinate' and you signal exasperation. Call a household 'frugal' and you imply sensible restraint; call it 'stingy' and you imply meanness. These distinctions are not merely stylistic. They shape how readers judge characters, institutions, and arguments. Skilled writers exploit this precisely: they choose the word whose connotation matches their intended stance, knowing that a synonym is rarely neutral. The most common error in advanced writing is not grammatical but evaluative—using a word with the wrong emotional temperature. Precision, in this sense, is an ethical as well as a stylistic virtue.",
+        questions: [
+          q("What does the contrast between 'frugal' and 'stingy' illustrate?", ["The same behavior can carry different evaluative meanings", "Synonyms are always interchangeable", "Economy is always negative", "Households cannot be described"], "The same behavior can carry different evaluative meanings", "The text says 'frugal' implies sensible restraint, while 'stingy' implies meanness."),
+          q("What is the most common error in advanced writing according to the text?", ["Using a word with the wrong emotional temperature", "Spelling mistakes", "Overusing semicolons", "Writing short sentences"], "Using a word with the wrong emotional temperature", "The text says the most common error is 'evaluative—using a word with the wrong emotional temperature'."),
+          q("Why does the author call precision an ethical virtue?", ["Because word choice shapes judgment of people and institutions", "Because grammar rules are moral laws", "Because editors require it", "Because synonyms are dangerous"], "Because word choice shapes judgment of people and institutions", "The text says these distinctions 'shape how readers judge characters, institutions, and arguments'."),
+        ],
+      },
+    },
+    {
+      id: "c2-u3",
+      title: "Syntactic Mastery & Ellipsis",
+      description: "Resolve syntactic ambiguity, ellipsis, substitution, and fronting in complex prose.",
+      themeColor: "#1CB0F6",
+      grammarFocus: ["Ellipsis & Substitution", "Fronting", "Syntactic Ambiguity"],
+      vocab: [
+        v("ellipsis", "/ɪˈlɪp.sɪs/", "i-LIP-sis", "Omission of words understood from context", "noun", "The ellipsis in 'She can swim and he can too' avoids repetition.", "Elipsis dalam 'She can swim and he can too' menghindari pengulangan."),
+        v("substitution", "/ˌsʌb.stɪˈtuː.ʃən/", "sab-sti-TYU-syen", "Replacing a word with another form", "noun", "The substitution of 'one' for 'a solution' keeps the sentence concise.", "Substitusi 'one' untuk 'a solution' membuat kalimat ringkas."),
+        v("ambiguous", "/æmˈbɪɡ.ju.əs/", "em-BI-gyu-es", "Open to more than one interpretation", "adjective", "The clause was ambiguous and required clarification.", "Klausa itu ambigu dan memerlukan penjelasan."),
+        v("fronting", "/ˈfrʌn.tɪŋ/", "FRAN-ting", "Moving an element to the start for emphasis", "noun", "Fronting the object gives the sentence a dramatic tone.", "Mengedepankan objek memberi kalimat itu nada dramatis."),
+        v("antecedent", "/ˌæn.tɪˈsiː.dənt/", "en-ti-SI-dent", "The word a pronoun refers to", "noun", "The antecedent of 'it' is unclear in this paragraph.", "Antecedent dari 'it' tidak jelas dalam paragraf ini."),
+        v("clause", "/klɔːz/", "kloz", "A group of words with a subject and verb", "noun", "The sentence contains three subordinate clauses.", "Kalimat itu mengandung tiga klausa bawahan."),
+      ],
+      grammar: [
+        mc("She can play the piano, and her brother can ___ too.", ["(nothing)", "play", "does", "can"], "(nothing)", "Ellipsis after 'can' omits the repeated verb: 'her brother can too'."),
+        mc("I prefer the blue design to the red ___.", ["one", "ones", "it", "that"], "one", "'One' substitutes for the singular noun 'design'."),
+        mc("___ the committee, the proposal seemed reasonable.", ["To", "For", "With", "At"], "To", "Fronting 'To the committee' emphasizes their perspective."),
+        fib("The report was longer than ___ expected.", ["(nothing)", "it", "was", "they"], "(nothing)", "Ellipsis is natural after 'than': 'than expected'."),
+        fib("Some of the results were convincing; ___ were not.", ["others", "other", "the other", "another"], "others", "'Others' substitutes for 'other results' in a plural context."),
+        fib("The pronoun 'they' has no clear ___ in the final paragraph.", ["antecedent", "ellipsis", "substitution", "fronting"], "antecedent", "An antecedent is the noun a pronoun refers back to."),
+      ],
+      dialogue: {
+        lines: [
+          l("A", "female", "Did you understand the final clause of the contract?"),
+          l("B", "male", "Not entirely. 'The obligations shall continue until such time as the parties agree otherwise'—the antecedent of 'such time' is unclear."),
+          l("A", "female", "Could it mean indefinitely?"),
+          l("B", "male", "Possibly. That ambiguity is precisely why legal drafters avoid ellipsis."),
+        ],
+        questions: [
+          q("What is the man's concern about the clause?", ["The antecedent of 'such time' is unclear", "The contract is too short", "The parties disagree", "The obligations have ended"], "The antecedent of 'such time' is unclear", "He says: 'the antecedent of such time is unclear'."),
+          q("Why do legal drafters avoid ellipsis?", ["To prevent ambiguity", "To save space", "To sound formal", "To confuse readers"], "To prevent ambiguity", "He says the ambiguity is 'precisely why legal drafters avoid ellipsis'."),
+        ],
+      },
+      reading: {
+        title: "What Grammar Hides",
+        text: "Ellipsis is one of the most efficient devices in English. It allows speakers to omit words that are recoverable from context, as in 'She can swim and he can too', where the second 'swim' is understood. Substitution performs a similar function: 'I prefer the blue design to the red one' replaces 'design' with 'one'. Both devices keep prose concise. Yet both can generate ambiguity when the omitted element is not truly recoverable. In legal and technical writing, where precision matters more than elegance, drafters often avoid ellipsis altogether. The same caution applies to pronouns: an unclear antecedent can make an entire clause ambiguous. The lesson is not that ellipsis is dangerous, but that its use depends on the reader's ability to reconstruct what has been left out.",
+        questions: [
+          q("What is the function of ellipsis according to the text?", ["Omitting words recoverable from context", "Replacing nouns with pronouns", "Adding emphasis to verbs", "Creating formal tone"], "Omitting words recoverable from context", "The text says ellipsis allows speakers 'to omit words that are recoverable from context'."),
+          q("Why do legal drafters avoid ellipsis?", ["Precision matters more than elegance", "They dislike concise prose", "Ellipsis is grammatically incorrect", "Readers cannot understand it"], "Precision matters more than elegance", "The text says legal drafters avoid ellipsis where 'precision matters more than elegance'."),
+          q("What determines whether ellipsis is appropriate?", ["The reader's ability to reconstruct the omitted element", "The length of the sentence", "The writer's style", "The number of clauses"], "The reader's ability to reconstruct the omitted element", "The final sentence says its use 'depends on the reader's ability to reconstruct what has been left out'."),
+        ],
+      },
+    },
+    {
+      id: "c2-u4",
+      title: "Cross-Accent & Rapid Listening",
+      description: "Follow fast connected speech and lexical differences between US and UK English.",
+      themeColor: "#CE82FF",
+      grammarFocus: ["Connected Speech", "US vs UK Lexis", "Pragmatic Inference"],
+      vocab: [
+        v("boot", "/buːt/", "but", "UK: car trunk", "noun", "Put the luggage in the boot, please.", "Taruh bagasi di bagasi mobil, tolong."),
+        v("trunk", "/trʌŋk/", "trank", "US: car boot", "noun", "The suitcase is in the trunk.", "Koper itu ada di bagasi mobil."),
+        v("CV", "/ˌsiːˈviː/", "si-VI", "UK: résumé", "noun", "Please attach your CV to the application.", "Mohon lampirkan CV Anda pada lamaran."),
+        v("résumé", "/ˈrez.ə.meɪ/", "RE-ze-mei", "US: CV", "noun", "Her résumé lists five years of experience.", "Resumenya mencantumkan lima tahun pengalaman."),
+        v("queue", "/kjuː/", "kyu", "UK: line of people", "noun", "We waited in the queue for twenty minutes.", "Kami menunggu dalam antrean selama dua puluh menit."),
+        v("lift", "/lɪft/", "lift", "UK: elevator", "noun", "Take the lift to the fifth floor.", "Naik lift ke lantai lima."),
+      ],
+      grammar: [
+        mc("In British English, the storage area at the back of a car is called the ___.", ["boot", "trunk", "hood", "fender"], "boot", "British English uses 'boot'; American English uses 'trunk'."),
+        mc("In American English, a line of people waiting is called a ___.", ["line", "queue", "row", "file"], "line", "American English commonly uses 'line'; British English uses 'queue'."),
+        mc("'I'm going to the loo' is a British way of saying ___.", ["I'm going to the bathroom", "I'm going to the kitchen", "I'm going to bed", "I'm going to work"], "I'm going to the bathroom", "'Loo' is a common British term for the bathroom."),
+        fib("In the UK, you take the ___ to the top floor, not the elevator.", ["lift", "elevator", "escalator", "stairs"], "lift", "British English uses 'lift' where American English uses 'elevator'."),
+        fib("She submitted her ___ to the London office, which asked for a CV.", ["CV", "resume", "résumé", "portfolio"], "CV", "British English uses 'CV' for a résumé."),
+        fib("The word 'schedule' is often pronounced with a ___ sound in British English.", ["/ʃ/", "/sk/", "/s/", "/tʃ/"], "/ʃ/", "British English often pronounces 'schedule' as /ˈʃedjuːl/, while American English uses /ˈskedʒuːl/."),
+      ],
+      dialogue: {
+        lines: [
+          l("A", "male", "I'll put your bags in the boot and then we can head off."),
+          l("B", "female", "Sorry, the what? I'm American—do you mean the trunk?"),
+          l("A", "male", "Ah, yes, the trunk. And when we get there, we'll have to queue for tickets."),
+          l("B", "female", "Queue? You mean wait in line. Your English is going to confuse me all week."),
+        ],
+        questions: [
+          q("What does the British speaker mean by 'boot'?", ["The trunk of a car", "A type of shoe", "A luggage cart", "The car's engine"], "The trunk of a car", "The dialogue clarifies that 'boot' is the British word for the car's trunk."),
+          q("What does 'queue' mean in the conversation?", ["Wait in line", "Buy tickets online", "Leave the station", "Ask for directions"], "Wait in line", "The American speaker says: 'Queue? You mean wait in line'."),
+        ],
+      },
+      reading: {
+        title: "Divided by a Common Language",
+        text: "British and American English share a grammar but not always a vocabulary. A British driver puts luggage in the boot; an American puts it in the trunk. A British applicant submits a CV; an American submits a résumé. These differences rarely cause serious misunderstanding, but they can create moments of confusion in professional settings. More subtle are differences in pronunciation and connected speech. In rapid British speech, 'Did you eat?' may sound like 'Djeat?', and 'I'm going to' may become 'I'm gonna'. American speakers, meanwhile, often flap the 't' in words like 'better', producing a sound closer to 'bedder'. Neither variety is more correct. For advanced learners, the goal is not to imitate one accent perfectly but to develop flexibility: the ability to understand both and to adapt one's own register to the audience.",
+        questions: [
+          q("What is the main point of the passage?", ["British and American English differ in vocabulary and pronunciation but not grammar", "American English is more correct", "British English is harder to understand", "The two varieties are completely different languages"], "British and American English differ in vocabulary and pronunciation but not grammar", "The text says they 'share a grammar but not always a vocabulary' and discusses pronunciation differences."),
+          q("What does 'Djeat?' represent?", ["Rapid British pronunciation of 'Did you eat?'", "An American slang term", "A British greeting", "A type of food"], "Rapid British pronunciation of 'Did you eat?'", "The text says 'Did you eat?' may sound like 'Djeat?' in rapid British speech."),
+          q("What is the goal for advanced learners?", ["Flexibility in understanding and adapting", "Perfect imitation of one accent", "Rejecting both varieties", "Speaking only formal English"], "Flexibility in understanding and adapting", "The text says the goal is 'to develop flexibility: the ability to understand both and to adapt one's own register'."),
+        ],
+      },
+    },
+    {
+      id: "c2-u5",
+      title: "Metaphors, Idioms & Literary Prose",
+      description: "Interpret figurative language, cultural allusion, and rhetorical effect in literary texts.",
+      themeColor: "#FF9600",
+      grammarFocus: ["Figurative Language", "Cultural Allusion", "Tone Shifts"],
+      vocab: [
+        v("Achilles' heel", "/əˈkɪl.iːz hiːl/", "e-KI-liz hil", "A fatal weakness", "phrase", "Complacency became the company's Achilles' heel.", "Kepuasan diri menjadi kelemahan fatal perusahaan itu."),
+        v("Pyrrhic victory", "/ˌpɪr.ɪk ˈvɪk.tər.i/", "PI-rik VIK-te-ri", "A victory won at ruinous cost", "phrase", "The lawsuit was a Pyrrhic victory.", "Gugatan itu adalah kemenangan semu."),
+        v("Pandora's box", "/pænˈdɔːr.əz bɑːks/", "pen-DO-rez boks", "A source of unforeseen troubles", "phrase", "Releasing the documents opened a Pandora's box.", "Merilis dokumen itu membuka kotak Pandora."),
+        v("metaphor", "/ˈmet.ə.fɔːr/", "ME-te-for", "A figure of speech implying comparison", "noun", "The author uses the sea as a metaphor for memory.", "Penulis menggunakan laut sebagai metafora ingatan."),
+        v("allusion", "/əˈluː.ʒən/", "e-LU-zyen", "An indirect reference", "noun", "The title contains an allusion to a Greek myth.", "Judul itu mengandung alusi terhadap mitos Yunani."),
+        v("irony", "/ˈaɪ.rə.ni/", "AI-re-ni", "A gap between appearance and reality", "noun", "The irony is that the safety app itself crashed.", "Ironinya adalah aplikasi keselamatan itu sendiri yang mogok."),
+      ],
+      grammar: [
+        mc("The phrase 'a Pandora's box' refers to ___.", ["a source of unexpected problems", "a valuable gift", "a simple solution", "a legal document"], "a source of unexpected problems", "Opening Pandora's box released unforeseen troubles."),
+        mc("The sentence 'The safety app crashed' is an example of ___.", ["irony", "simile", "alliteration", "hyperbole"], "irony", "The contrast between the app's purpose and its failure creates irony."),
+        mc("'The city was a sleeping giant' is an example of ___.", ["metaphor", "simile", "personification", "hyperbole"], "metaphor", "It directly states that the city was a giant, without 'like' or 'as'."),
+        fib("The novel's title is an ___ to a Greek myth.", ["allusion", "illusion", "elusion", "allusive"], "allusion", "'Allusion' means an indirect reference."),
+        fib("His greatest ___ was his inability to accept criticism.", ["Achilles' heel", "Pandora's box", "Pyrrhic victory", "irony"], "Achilles' heel", "An Achilles' heel is a fatal weakness."),
+        fib("Winning the contract at such a cost was a ___ victory.", ["Pyrrhic", "pyrrhic", "Pyrrhus", "Pyrrhonism"], "Pyrrhic", "'Pyrrhic victory' is the fixed expression."),
+      ],
+      dialogue: {
+        lines: [
+          l("A", "female", "What did you make of the closing line of the novel?"),
+          l("B", "male", "The narrator says the house 'had finally learned to breathe'. It's a strange metaphor for recovery."),
+          l("A", "female", "Or for something less hopeful. Earlier, the house is described as holding its breath."),
+          l("B", "male", "That's true. The shift from holding to breathing could be relief—or just the beginning of another kind of anxiety."),
+        ],
+        questions: [
+          q("What does the house metaphor suggest?", ["A change in the emotional state of the household", "The house is literally alive", "The narrator is unreliable", "The novel is about architecture"], "A change in the emotional state of the household", "The metaphor of the house holding its breath and then learning to breathe reflects the household's emotional state."),
+          q("How does the woman interpret the shift?", ["It could signal relief or new anxiety", "It proves the ending is happy", "It shows the narrator is lying", "It has no meaning"], "It could signal relief or new anxiety", "She says it could be relief 'or just the beginning of another kind of anxiety'."),
+        ],
+      },
+      reading: {
+        title: "The House That Held Its Breath",
+        text: "For years, the house on the hill had held its breath. Its windows were shut against the dust, its curtains drawn, its rooms arranged as though waiting for a guest who never arrived. The narrator, returning after a long absence, finds the silence almost unbearable. Yet the silence is not empty; it is dense with everything that was never said. The novel's central metaphor is architectural: the house is a mind, and its locked rooms are memories the family has refused to examine. When the narrator finally opens the attic, the gesture is both an act of courage and an opening of Pandora's box. What follows is not a neat resolution but a slow acknowledgment that some things, once seen, cannot be returned to darkness. The novel's irony is that the house begins to breathe only after it has been forced to remember.",
+        questions: [
+          q("What does the house metaphor represent?", ["The family's mind and unexamined memories", "The passage of time", "The beauty of architecture", "The narrator's childhood home only"], "The family's mind and unexamined memories", "The text says 'the house is a mind, and its locked rooms are memories the family has refused to examine'."),
+          q("What does opening the attic symbolize?", ["Courage and the release of hidden troubles", "A simple renovation", "The end of the novel", "A family celebration"], "Courage and the release of hidden troubles", "The text calls it 'an act of courage and an opening of Pandora's box'."),
+          q("What is the novel's irony?", ["The house begins to breathe only after being forced to remember", "The narrator never returns", "The house is destroyed", "The family forgets everything"], "The house begins to breathe only after being forced to remember", "The final sentence states the irony explicitly."),
+        ],
+      },
+    },
+    {
+      id: "c2-u6",
+      title: "C2 Capstone & Near-Native Mastery",
+      description: "Synthesize advanced syntax, lexis, and pragmatics across global issues to earn the C2 Master badge.",
+      themeColor: "#FF4B4B",
+      isCapstone: true,
+      grammarFocus: ["Advanced Syntax Integration", "Pragmatic Precision", "Stylistic Control"],
+      vocab: [
+        v("zeitgeist", "/ˈtsaɪt.ɡaɪst/", "TSAIT-gaist", "The spirit of an era", "noun", "The film captured the zeitgeist of the early internet age.", "Film itu menangkap semangat zaman awal internet."),
+        v("schadenfreude", "/ˈʃɑː.dən.frɔɪ.də/", "SHA-den-FROI-de", "Pleasure at another's misfortune", "noun", "His failure provoked a quiet schadenfreude among rivals.", "Kegagalannya memancing rasa senang tersembunyi di antara para pesaing."),
+        v("faux pas", "/ˌfoʊ ˈpɑː/", "fou PA", "A social blunder", "noun", "Mentioning the merger at dinner was a serious faux pas.", "Menyebut merger saat makan malam adalah kesalahan sosial yang serius."),
+        v("ennui", "/ɑːnˈwiː/", "on-WI", "A feeling of listlessness", "noun", "A sense of ennui settled over the office after the project ended.", "Rasa bosan menyelimuti kantor setelah proyek berakhir."),
+        v("paradigm", "/ˈper.ə.daɪm/", "PE-re-daim", "A dominant model or framework", "noun", "The discovery challenged the dominant scientific paradigm.", "Penemuan itu menantang paradigma ilmiah yang dominan."),
+        v("ubiquitous", "/juːˈbɪk.wɪ.təs/", "yu-BIK-wi-tes", "Present everywhere", "adjective", "Algorithmic recommendation has become ubiquitous.", "Rekomendasi algoritmik telah menjadi ada di mana-mana."),
+      ],
+      grammar: [
+        mc("Rarely ___ a technology so quickly reshaped the way societies communicate.", ["has", "have", "did", "was"], "has", "Inversion with the singular subject 'a technology' requires 'has'."),
+        mc("Were the regulators to intervene now, they ___ the entire market.", ["could destabilize", "can destabilized", "could destabilized", "will destabilizing"], "could destabilize", "Formal inverted conditional 'Were they to intervene' pairs with 'could + base verb'."),
+        mc("The report, ___ conclusions were widely disputed, nevertheless shaped public debate.", ["whose", "which", "who", "that"], "whose", "'Whose conclusions' expresses possession in a non-defining relative clause."),
+        fib("Not until the data were published ___ the public understand the scale of the problem.", ["did", "does", "was", "has"], "did", "'Not until...' triggers inversion in the main clause."),
+        fib("The author's tone shifts from irony to ___ in the final chapter.", ["earnestness", "earnest", "earnestly", "earn"], "earnestness", "The noun form is required after 'to'."),
+        fib("___ the risks, the technology has become pervasive.", ["Notwithstanding", "Although", "Because", "Whereas"], "Notwithstanding", "'Notwithstanding' precedes a noun phrase."),
+      ],
+      dialogue: {
+        lines: [
+          l("A", "male", "Do you think the new regulations will actually change how platforms operate?"),
+          l("B", "female", "Not unless enforcement keeps pace with the technology. The rules are elegant on paper, but they assume a pace of change that no longer exists."),
+          l("A", "male", "So the paradigm itself is outdated?"),
+          l("B", "female", "Precisely. And until policymakers acknowledge that, we will keep writing rules for a world that has already moved on."),
+        ],
+        questions: [
+          q("What is the woman's view of the new regulations?", ["They are well designed but assume an outdated pace of change", "They are entirely ineffective", "They are too strict", "They will definitely solve the problem"], "They are well designed but assume an outdated pace of change", "She calls the rules 'elegant on paper' but says they assume a pace of change 'that no longer exists'."),
+          q("What does she think policymakers must acknowledge?", ["That the paradigm itself is outdated", "That platforms should be banned", "That enforcement is unnecessary", "That technology never changes"], "That the paradigm itself is outdated", "She agrees the paradigm is outdated and says policymakers must acknowledge that."),
+        ],
+      },
+      reading: {
+        title: "The Age of Algorithms",
+        text: "Algorithmic recommendation has become ubiquitous, shaping what we read, watch, and believe. Its defenders argue that personalization empowers users, freeing them from the tyranny of mass media. Its critics contend that it creates echo chambers, amplifies outrage, and rewards engagement over accuracy. Neither account is complete. The more interesting question is not whether algorithms influence us—they plainly do—but whether we retain the capacity to recognize that influence. A paradigm that treats users as passive recipients of content underestimates both human agency and algorithmic complexity. Were regulators to focus solely on transparency, they might miss the deeper issue: the business models that make outrage profitable. Not until those incentives change will the quality of public discourse improve. The challenge, in short, is not to reject the technology but to redesign the conditions under which it operates.",
+        questions: [
+          q("What do critics say about algorithmic recommendation?", ["It creates echo chambers and rewards engagement over accuracy", "It empowers all users equally", "It is too expensive", "It has no influence"], "It creates echo chambers and rewards engagement over accuracy", "The text says critics contend it 'creates echo chambers, amplifies outrage, and rewards engagement over accuracy'."),
+          q("What deeper issue might regulators miss?", ["The business models that make outrage profitable", "The cost of technology", "The speed of the internet", "The number of users"], "The business models that make outrage profitable", "The text says they might miss 'the business models that make outrage profitable'."),
+          q("What is the author's final recommendation?", ["Redesign the conditions under which technology operates", "Reject the technology entirely", "Ban personalization", "Ignore the problem"], "Redesign the conditions under which technology operates", "The final sentence says the challenge is 'to redesign the conditions under which it operates'."),
+        ],
+      },
+    },
+  ],
+};

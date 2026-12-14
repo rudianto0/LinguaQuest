@@ -1,0 +1,566 @@
+import type { ToeflOptionKey } from "../../../src/lib/toefl/types";
+import { q, type QuestionSeed } from "./helpers";
+
+export interface ReadingQuestionSeed extends QuestionSeed {
+  questionType: string;
+}
+
+export interface ReadingPassageSeed {
+  id: string;
+  title: string;
+  text: string;
+  questions: ReadingQuestionSeed[];
+}
+
+function rq(
+  questionType: string,
+  prompt: string,
+  opts: [string, string, string, string],
+  correctOption: ToeflOptionKey,
+  explanation: string,
+): ReadingQuestionSeed {
+  return { ...q(prompt, opts, correctOption, explanation), questionType };
+}
+
+export const readingPassages: ReadingPassageSeed[] = [
+  {
+    id: "p1",
+    title: "Urban Heat Islands",
+    text: "Metropolitan areas are frequently several degrees warmer than their surrounding rural landscapes, a phenomenon known as the urban heat island effect. This temperature disparity arises primarily because dark surfaces such as asphalt roads and concrete rooftops absorb solar radiation throughout the day and release it slowly after sunset. In rural regions, by contrast, abundant vegetation and soil moisture cool the air through evapotranspiration, a process by which water evaporates from plants and soil. A city has far less of both.\n\nThe consequences are not evenly distributed. Neighborhoods with fewer trees and more pavement often experience the highest temperatures. In many cities, these are also the neighborhoods where residents are least able to afford air conditioning. Researchers therefore describe heat as an environmental justice issue as well as a physical one.\n\nUrban planners increasingly mitigate the effect by installing reflective cool roofs, planting shade trees along streets, and expanding green corridors. Such measures can lower surface temperatures by several degrees. However, critics note that tree-planting programs are sometimes announced with great publicity and then abandoned when maintenance budgets are cut. A newly planted tree provides little shade until it matures, and it requires years of watering and care. The most effective strategy, several specialists argue, is not simply to plant more trees but to protect the mature canopy that already exists. Preservation is less visible than innovation, but it is often cheaper and more reliable.\n\nSome cities now require new commercial buildings to include vegetated roofs, which reduce heat absorption and manage stormwater. Such mandates remain controversial because they raise construction costs, yet supporters argue that the long-term savings in energy and health outweigh the initial expense. The debate is likely to intensify as summers grow hotter.",
+    questions: [
+      rq(
+        "main_idea",
+        "What is the passage mainly about?",
+        [
+          "The causes, unequal effects, and possible responses to urban heat islands",
+          "The history of urban planning in the twentieth century",
+          "Why rural areas are becoming warmer than cities",
+          "How air conditioning contributes to climate change",
+        ],
+        "A",
+        "The passage explains the causes of the urban heat island effect, its unequal impact, and strategies to mitigate it.",
+      ),
+      rq(
+        "detail",
+        "According to the passage, why do dark surfaces raise urban temperatures?",
+        [
+          "They absorb solar radiation and release it slowly after sunset.",
+          "They prevent rainwater from reaching the soil.",
+          "They reflect sunlight onto surrounding buildings.",
+          "They produce heat through chemical reactions.",
+        ],
+        "A",
+        "The passage says asphalt and concrete absorb solar radiation and release it slowly after sunset.",
+      ),
+      rq(
+        "vocabulary",
+        "The word 'disparity' in the first paragraph is closest in meaning to:",
+        ["similarity", "difference", "forecast", "benefit"],
+        "B",
+        "'Disparity' means a noticeable difference or gap.",
+      ),
+      rq(
+        "reference",
+        "In the first paragraph, 'both' in 'A city has far less of both' refers to:",
+        ["dark surfaces and solar radiation", "vegetation and soil moisture", "asphalt and concrete", "plants and cities"],
+        "B",
+        "The preceding sentence discusses abundant vegetation and soil moisture, which cities lack.",
+      ),
+      rq(
+        "inference",
+        "What can be inferred about low-income neighborhoods from the second paragraph?",
+        [
+          "They face greater heat exposure and have fewer resources to cope with it.",
+          "They are always located near parks.",
+          "They receive more government funding for air conditioning.",
+          "They produce less heat than wealthy neighborhoods.",
+        ],
+        "A",
+        "The passage states that these neighborhoods are hotter and that residents are least able to afford air conditioning.",
+      ),
+      rq(
+        "negative_detail",
+        "Which of the following is NOT mentioned as a way to mitigate the heat island effect?",
+        ["Installing reflective roofs", "Planting shade trees", "Expanding green corridors", "Banning private cars downtown"],
+        "D",
+        "Banning cars is not mentioned; the other three strategies are listed.",
+      ),
+      rq(
+        "vocabulary",
+        "The word 'mitigate' in the third paragraph is closest in meaning to:",
+        ["measure", "reduce", "predict", "ignore"],
+        "B",
+        "To mitigate an effect is to reduce its severity.",
+      ),
+      rq(
+        "purpose",
+        "Why does the author mention maintenance budgets in the third paragraph?",
+        [
+          "To explain why some tree-planting programs fail",
+          "To show that trees are too expensive to buy",
+          "To criticize reflective roofs",
+          "To argue that cities should plant more trees immediately",
+        ],
+        "A",
+        "The author notes that programs are abandoned when maintenance budgets are cut, which undermines their effect.",
+      ),
+      rq(
+        "inference",
+        "What does the author imply about protecting existing mature trees?",
+        [
+          "It may be more effective than planting new ones.",
+          "It is always more expensive than new planting.",
+          "It has no effect on surface temperature.",
+          "It is universally popular with politicians.",
+        ],
+        "A",
+        "The passage calls preservation cheaper and more reliable, even if less visible than innovation.",
+      ),
+      rq(
+        "tone",
+        "The author's attitude toward tree-planting programs can best be described as:",
+        ["enthusiastically supportive", "cautiously analytical", "openly hostile", "completely indifferent"],
+        "B",
+        "The author acknowledges the benefits of planting but emphasizes maintenance and preservation, a balanced and analytical stance.",
+      ),
+    ],
+  },
+  {
+    id: "p2",
+    title: "Sleep, Memory, and the Adolescent Brain",
+    text: "For much of the twentieth century, sleep was regarded as a passive state in which the brain simply rested. Research over the past three decades has overturned that view. The brain remains highly active during sleep, and one of its most important tasks is consolidating memory.\n\nDuring deep sleep, the hippocampus, a structure essential for forming new memories, replays patterns of activity from the day. This replay transfers information to the cortex, where it can be stored for the long term. The process, known as consolidation, helps explain why students who sleep after studying often remember more than those who stay awake. In one experiment, participants who slept after learning a list of words recalled twenty to forty percent more than participants who remained awake for the same period.\n\nSleep also supports the removal of metabolic waste from the brain. During deep sleep, the spaces between brain cells expand, allowing cerebrospinal fluid to flush away waste products that accumulate during waking hours. This cleaning process may help explain the connection between chronic sleep loss and cognitive decline.\n\nYet sleep cannot compensate for poor study habits. Material that was never encoded in the first place cannot be consolidated. Moreover, the benefits of sleep are greatest when study is spaced over time rather than crammed into a single session. For adolescents, the challenge is compounded by a biological shift in circadian rhythms that makes it difficult to fall asleep before eleven o'clock at night, while school often begins before eight in the morning. A growing number of researchers argue that later start times would improve both sleep and academic performance.\n\nNaps may also play a role. Short naps of ten to twenty minutes have been shown to improve alertness without the grogginess that sometimes follows longer sleep. For adolescents, however, the most reliable intervention remains a consistent sleep schedule combined with later school start times.",
+    questions: [
+      rq(
+        "main_idea",
+        "What is the main idea of the passage?",
+        [
+          "Sleep actively supports memory and brain health, especially when combined with effective study habits.",
+          "Students should study all night before important examinations.",
+          "The brain is completely inactive during sleep.",
+          "Adolescents need less sleep than adults.",
+        ],
+        "A",
+        "The passage explains consolidation and waste clearance during sleep, while cautioning that sleep cannot replace good study habits.",
+      ),
+      rq(
+        "detail",
+        "What happens in the hippocampus during deep sleep?",
+        [
+          "It replays patterns of activity from the day.",
+          "It shuts down to conserve energy.",
+          "It produces cerebrospinal fluid.",
+          "It stops forming new memories permanently.",
+        ],
+        "A",
+        "The passage says the hippocampus replays patterns of activity from the day.",
+      ),
+      rq(
+        "vocabulary",
+        "The word 'consolidation' in the second paragraph is closest in meaning to:",
+        ["deletion", "stabilization", "interruption", "measurement"],
+        "B",
+        "Consolidation is the process by which memories become stable and durable.",
+      ),
+      rq(
+        "reference",
+        "In the second paragraph, 'This replay' refers to:",
+        [
+          "the hippocampus replaying patterns of activity",
+          "students recalling a list of words",
+          "the cortex storing information permanently",
+          "participants remaining awake",
+        ],
+        "A",
+        "The phrase refers directly to the hippocampus replaying patterns of activity.",
+      ),
+      rq(
+        "inference",
+        "What can be inferred about students who stay up all night studying?",
+        [
+          "They may remember less because consolidation is reduced.",
+          "They will always perform better than students who sleep.",
+          "They have larger hippocampi.",
+          "They need no sleep the following night.",
+        ],
+        "A",
+        "The passage indicates that sleep improves recall, so staying awake may reduce consolidation.",
+      ),
+      rq(
+        "negative_detail",
+        "Which of the following is NOT mentioned as a benefit of sleep in the passage?",
+        ["Consolidating memory", "Removing metabolic waste", "Improving athletic performance", "Supporting cognitive health"],
+        "C",
+        "Athletic performance is not discussed; the other three are described.",
+      ),
+      rq(
+        "inference",
+        "Why do adolescents struggle to fall asleep before eleven o'clock?",
+        [
+          "Their circadian rhythms shift biologically during adolescence.",
+          "They drink too much coffee in the evening.",
+          "They are required to study late at school.",
+          "Their bedrooms are usually too warm.",
+        ],
+        "A",
+        "The passage attributes the difficulty to a biological shift in circadian rhythms.",
+      ),
+      rq(
+        "vocabulary",
+        "The word 'compounded' in the final paragraph is closest in meaning to:",
+        ["reduced", "made more difficult", "explained", "ignored"],
+        "B",
+        "The challenge is compounded, meaning it is made worse or more complex.",
+      ),
+      rq(
+        "detail",
+        "What do a growing number of researchers recommend?",
+        [
+          "Later school start times",
+          "Shorter school days",
+          "Fewer examinations",
+          "More homework in the evening",
+        ],
+        "A",
+        "The final sentence says researchers argue that later start times would improve sleep and performance.",
+      ),
+      rq(
+        "purpose",
+        "What is the author's main purpose in writing this passage?",
+        [
+          "To explain the role of sleep in memory and discuss its implications for students",
+          "To argue that schools should abolish homework",
+          "To describe the anatomy of the hippocampus only",
+          "To criticize adolescents for staying up late",
+        ],
+        "A",
+        "The passage explains sleep's role in memory and connects it to study habits and school schedules.",
+      ),
+    ],
+  },
+  {
+    id: "p3",
+    title: "The Container Revolution",
+    text: "Before 1956, loading a cargo ship was a labor-intensive process. Goods arrived at the dock in sacks, barrels, and crates, and gangs of dockworkers carried or hoisted each item into the hold. A large vessel might spend a week or more in port, and theft and damage were common. The cost of handling freight often exceeded the cost of transporting it across the ocean.\n\nThe American trucking entrepreneur Malcom McLean proposed a different system: pack goods into standardized steel containers that could be lifted directly from a truck or train onto a ship. The first container ship sailed from Newark to Houston in 1956. Because cranes could move containers in minutes rather than hours, turnaround times fell dramatically. Shipping costs dropped, and goods that had once been too expensive to trade internationally became viable exports.\n\nStandardization was essential. Without agreement on container dimensions, a container loaded in one country might not fit the cranes, trucks, or ships of another. International standards, eventually formalized by the International Organization for Standardization, allowed containers to move seamlessly across modes of transport.\n\nThe consequences extended beyond shipping. Ports that failed to invest in container terminals lost traffic, while others became major hubs. Employment on the docks fell sharply, devastating some port communities. Manufacturing also shifted, as companies could now locate production far from their customers. Containerization thus contributed to globalization, but its benefits and costs were distributed unevenly.\n\nSecurity concerns also shaped the industry. After the attacks of September 11, 2001, governments required shippers to submit cargo manifests in advance, and scanners were installed at major ports. These measures added costs but made containerized trade more predictable. Ultimately, the container became the physical unit of globalization.",
+    questions: [
+      rq(
+        "main_idea",
+        "What is the passage mainly about?",
+        [
+          "How containerization transformed shipping and produced broad economic consequences",
+          "The biography of Malcom McLean",
+          "Why dockworkers opposed labor unions",
+          "The history of the International Organization for Standardization",
+        ],
+        "A",
+        "The passage explains the container system, standardization, and its wide-ranging effects.",
+      ),
+      rq(
+        "detail",
+        "Before containerization, how was cargo typically loaded?",
+        [
+          "Individual items were carried or hoisted into the ship.",
+          "Goods were placed in standardized steel boxes.",
+          "Cranes lifted entire trucks onto vessels.",
+          "Cargo was pumped into the hold as liquid.",
+        ],
+        "A",
+        "Goods arrived in sacks, barrels, and crates and were handled item by item.",
+      ),
+      rq(
+        "vocabulary",
+        "The word 'turnaround' in the second paragraph refers to:",
+        ["the time a ship spends in port", "the direction a ship turns", "the cost of fuel", "the size of a container"],
+        "A",
+        "Turnaround time is the time needed to unload and reload a ship in port.",
+      ),
+      rq(
+        "inference",
+        "Why did some port cities decline?",
+        [
+          "They did not invest in container terminals.",
+          "They were located too close to factories.",
+          "They refused to join the United Nations.",
+          "Their workers demanded shorter hours.",
+        ],
+        "A",
+        "The passage says ports that failed to invest in container terminals lost traffic.",
+      ),
+      rq(
+        "negative_detail",
+        "Which of the following is NOT mentioned as a consequence of containerization?",
+        ["A decline in dock employment", "A shift in manufacturing locations", "An increase in shipping costs", "The growth of major hub ports"],
+        "C",
+        "Shipping costs fell, not rose. The other effects are mentioned.",
+      ),
+      rq(
+        "reference",
+        "In the third paragraph, 'this standardization' refers to:",
+        [
+          "agreement on container dimensions",
+          "the use of steel rather than wood",
+          "the construction of larger ships",
+          "the creation of the trucking industry",
+        ],
+        "A",
+        "The preceding sentences discuss agreement on container dimensions.",
+      ),
+      rq(
+        "detail",
+        "According to the passage, what was Malcom McLean's background?",
+        ["Trucking", "Naval engineering", "International law", "Dock labor organizing"],
+        "A",
+        "He is described as a trucking entrepreneur.",
+      ),
+      rq(
+        "inference",
+        "What likely happened to demand for dockworkers after containerization?",
+        [
+          "It fell because fewer workers were needed to handle cargo.",
+          "It rose because more ships were built.",
+          "It remained exactly the same.",
+          "It shifted to office work.",
+        ],
+        "A",
+        "The passage says employment on the docks fell sharply.",
+      ),
+      rq(
+        "purpose",
+        "Why does the author discuss International Organization for Standardization?",
+        [
+          "To show why common container dimensions were necessary",
+          "To criticize international bureaucracy",
+          "To explain how steel is manufactured",
+          "To prove that McLean invented the crane",
+        ],
+        "A",
+        "Standard dimensions allowed containers to move across ships, trucks, and cranes.",
+      ),
+      rq(
+        "tone",
+        "The author's treatment of containerization can best be described as:",
+        ["balanced, noting both benefits and costs", "purely celebratory", "strongly condemnatory", "satirical"],
+        "A",
+        "The final paragraph acknowledges globalization's benefits and their uneven distribution.",
+      ),
+    ],
+  },
+  {
+    id: "p4",
+    title: "Nudges and the Limits of Behavioral Policy",
+    text: "Behavioral economics has changed the way governments think about policy design. Its central insight—that people do not always act rationally—has inspired a family of interventions known as nudges. A nudge alters the presentation of choices without restricting them. Automatically enrolling employees in a retirement savings plan, for example, dramatically increases participation, while still allowing workers to opt out.\n\nSupporters argue that nudges are inexpensive, preserve freedom of choice, and can improve outcomes in areas from organ donation to energy conservation. Critics raise three objections. First, nudges can be manipulative: they influence behavior without the person's explicit awareness. Second, they may be paternalistic, treating citizens as incapable of making their own decisions. Third, their effects may be smaller and less durable than early studies suggested.\n\nThe third objection has gained force. When researchers pooled results across many trials, average effects were modest, and some interventions produced no measurable change. Publication bias—the tendency to publish successful experiments and shelve unsuccessful ones—likely inflated early estimates. Replications have also shown that effects often fade once an intervention ends.\n\nNone of this means that nudges are useless. Defaults plainly influence behavior, and transparently designed choice architecture can help people act on their own stated goals. The real debate is not whether influence occurs, but whether it is legitimate. A nudge that is disclosed, easy to resist, and aligned with the individual's interests is easier to defend than one that exploits inattention. The field's future therefore depends less on clever tricks than on democratic accountability and careful evaluation.\n\nSome governments have created behavioral insights teams to test interventions before adopting them. These teams typically run randomized trials and publish their results, a practice that has improved both the credibility and the accountability of nudging.",
+    questions: [
+      rq(
+        "main_idea",
+        "What is the passage mainly about?",
+        [
+          "The promise and limitations of nudges as a policy tool",
+          "Why retirement savings are unnecessary",
+          "The history of behavioral economics before 1950",
+          "How to design a survey experiment",
+        ],
+        "A",
+        "The passage presents the case for nudges, criticisms, evidence on limited effects, and conditions for legitimate use.",
+      ),
+      rq(
+        "detail",
+        "What example of a nudge is given in the first paragraph?",
+        [
+          "Automatically enrolling employees in a savings plan",
+          "Banning unhealthy foods in schools",
+          "Raising taxes on gasoline",
+          "Requiring citizens to vote",
+        ],
+        "A",
+        "The passage describes automatic enrollment in a retirement plan with the option to opt out.",
+      ),
+      rq(
+        "vocabulary",
+        "The word 'paternalistic' in the second paragraph is closest in meaning to:",
+        [
+          "treating people as unable to make their own decisions",
+          "related to fathers and families",
+          "financially generous",
+          "scientifically rigorous",
+        ],
+        "A",
+        "Paternalism involves limiting or shaping choices for someone's supposed good.",
+      ),
+      rq(
+        "detail",
+        "According to the passage, what did pooled research find about nudge effects?",
+        [
+          "Average effects were modest.",
+          "Effects were uniformly enormous.",
+          "No study had ever been conducted.",
+          "Effects increased over time.",
+        ],
+        "A",
+        "The passage says average effects were modest and some interventions produced no measurable change.",
+      ),
+      rq(
+        "inference",
+        "Why does publication bias matter?",
+        [
+          "It can make interventions appear more effective than they are.",
+          "It prevents researchers from publishing any results.",
+          "It increases the cost of randomized trials.",
+          "It eliminates the need for replication.",
+        ],
+        "A",
+        "Publishing only successful experiments inflates apparent effectiveness.",
+      ),
+      rq(
+        "negative_detail",
+        "Which of the following is NOT one of the three criticisms mentioned?",
+        ["Nudges can be manipulative", "Nudges can be paternalistic", "Nudges may have weak effects", "Nudges are always too expensive"],
+        "D",
+        "Expense is not one of the three criticisms; supporters actually call nudges inexpensive.",
+      ),
+      rq(
+        "reference",
+        "In the fourth paragraph, 'it' in 'whether it is legitimate' refers to:",
+        ["influence", "the debate", "a nudge", "democratic accountability"],
+        "A",
+        "The sentence contrasts whether influence occurs with whether that influence is legitimate.",
+      ),
+      rq(
+        "inference",
+        "Which nudge would the author probably consider most defensible?",
+        [
+          "A disclosed default that is easy to opt out of",
+          "A hidden fee that consumers do not notice",
+          "A policy that removes all choices",
+          "A campaign based on misleading statistics",
+        ],
+        "A",
+        "The passage says a disclosed, easy-to-resist nudge aligned with the person's interests is easier to defend.",
+      ),
+      rq(
+        "detail",
+        "What does the author say the field's future depends on?",
+        [
+          "Democratic accountability and careful evaluation",
+          "More clever psychological tricks",
+          "Abandoning all default options",
+          "Removing choice architecture entirely",
+        ],
+        "A",
+        "The final sentence names democratic accountability and careful evaluation.",
+      ),
+      rq(
+        "tone",
+        "The author's attitude toward nudges is best described as:",
+        ["cautiously supportive", "unreservedly enthusiastic", "entirely dismissive", "openly sarcastic"],
+        "A",
+        "The author acknowledges benefits and limits, defending legitimate nudges while demanding scrutiny.",
+      ),
+    ],
+  },
+  {
+    id: "p5",
+    title: "The Biological Carbon Pump",
+    text: "The ocean plays a central role in regulating Earth's climate. Each year, microscopic marine plants called phytoplankton convert enormous quantities of carbon dioxide into organic matter through photosynthesis. Although phytoplankton account for less than one percent of the planet's photosynthetic biomass, they are responsible for roughly half of global primary production.\n\nWhen phytoplankton die or are consumed, some of the carbon they contain sinks toward the deep ocean as particles known as marine snow. This downward transfer, called the biological carbon pump, removes carbon from contact with the atmosphere for centuries or longer. Without it, atmospheric carbon dioxide concentrations would be substantially higher than they are today.\n\nThe pump is not perfectly efficient. Most carbon is recycled in the upper ocean, where it can be returned to the atmosphere. Only a small fraction reaches the seafloor. Scientists therefore distinguish between carbon that is produced, carbon that is exported, and carbon that is sequestered—three quantities that are difficult to measure and often confused in public discussion.\n\nSome researchers have proposed enhancing the pump by adding iron to ocean regions where phytoplankton growth is limited by its scarcity. Small-scale experiments have produced blooms, but the consequences are uncertain. Iron fertilization could alter ecosystems, create oxygen-poor zones, or simply fail to export carbon to depth. International agreements now restrict large-scale deployments.\n\nMeasuring the pump is itself a challenge. Sediment traps collect sinking particles, satellites estimate surface productivity, and autonomous floats track carbon in the water column. Each method has limitations, and climate models remain sensitive to assumptions about how efficiently carbon reaches the deep ocean. The uncertainty does not make the pump unimportant; it makes understanding it more urgent.\n\nSatellite observations can also estimate surface chlorophyll, but they cannot reveal how much carbon actually reaches the deep ocean. Combining multiple methods, scientists argue, is the only way to reduce uncertainty.",
+    questions: [
+      rq(
+        "main_idea",
+        "What is the passage mainly about?",
+        [
+          "The ocean's biological carbon pump, how it works, and the challenges of measuring and modifying it",
+          "Why phytoplankton are dangerous to marine ecosystems",
+          "The history of international climate agreements",
+          "How satellites are built for ocean research",
+        ],
+        "A",
+        "The passage explains the pump, its efficiency, proposals to enhance it, and measurement difficulties.",
+      ),
+      rq(
+        "detail",
+        "What role do phytoplankton play in the carbon cycle?",
+        [
+          "They convert carbon dioxide into organic matter through photosynthesis.",
+          "They release carbon directly into the deep ocean.",
+          "They prevent marine snow from forming.",
+          "They increase atmospheric carbon dioxide.",
+        ],
+        "A",
+        "The passage says phytoplankton convert carbon dioxide into organic matter.",
+      ),
+      rq(
+        "vocabulary",
+        "The word 'sequestered' in the third paragraph is closest in meaning to:",
+        ["released", "stored away", "measured", "consumed"],
+        "B",
+        "To sequester carbon is to store it away from the atmosphere.",
+      ),
+      rq(
+        "reference",
+        "In the second paragraph, 'it' in 'Without it' refers to:",
+        ["the biological carbon pump", "the deep ocean", "marine snow", "phytoplankton"],
+        "A",
+        "The preceding sentence describes the biological carbon pump.",
+      ),
+      rq(
+        "inference",
+        "Why is iron fertilization controversial?",
+        [
+          "It could have unpredictable ecological consequences.",
+          "It is known to increase atmospheric carbon dioxide.",
+          "It has never been tested in any form.",
+          "It is prohibited by all national governments.",
+        ],
+        "A",
+        "The passage lists possible ecosystem changes and uncertain carbon export.",
+      ),
+      rq(
+        "negative_detail",
+        "Which method of measuring the carbon pump is NOT mentioned?",
+        ["Sediment traps", "Satellites", "Autonomous floats", "DNA sequencing of seawater"],
+        "D",
+        "DNA sequencing is not mentioned; the other three methods are listed.",
+      ),
+      rq(
+        "detail",
+        "What is marine snow?",
+        [
+          "Particles containing carbon that sink toward the deep ocean",
+          "Ice that forms on the ocean surface",
+          "A type of phytoplankton",
+          "Salt crystals left by evaporation",
+        ],
+        "A",
+        "The passage defines marine snow as sinking particles containing carbon.",
+      ),
+      rq(
+        "inference",
+        "Why does the biological pump matter for climate?",
+        [
+          "It keeps carbon out of the atmosphere for long periods.",
+          "It warms the deep ocean rapidly.",
+          "It removes all carbon dioxide from the atmosphere.",
+          "It prevents phytoplankton from growing.",
+        ],
+        "A",
+        "The pump removes carbon from contact with the atmosphere for centuries or longer.",
+      ),
+      rq(
+        "vocabulary",
+        "The word 'sensitive' in the final paragraph means that climate models:",
+        [
+          "respond strongly to assumptions about carbon export",
+          "cannot be used by scientists",
+          "are unaffected by new data",
+          "measure temperature directly",
+        ],
+        "A",
+        "If models are sensitive to assumptions, their outputs change substantially when those assumptions change.",
+      ),
+      rq(
+        "tone",
+        "The author's attitude toward the biological carbon pump is best described as:",
+        ["informative and appropriately cautious", "dismissive and skeptical", "alarmist", "humorous"],
+        "A",
+        "The passage explains the science while stressing uncertainty and measurement limits.",
+      ),
+    ],
+  },
+];

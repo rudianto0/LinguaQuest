@@ -1,0 +1,1 @@
+ALTER TABLE "toefl_attempts" ADD COLUMN "section" varchar(16);

@@ -1,0 +1,215 @@
+{
+  "questions": [
+    {
+      "id": "pl-q01",
+      "level": "A1",
+      "type": "audio_match",
+      "prompt": "Dengarkan audio, lalu pilih arti yang tepat.",
+      "audioText": "Good morning",
+      "options": ["Selamat malam", "Selamat pagi", "Sampai jumpa", "Terima kasih"],
+      "correctAnswer": "Selamat pagi",
+      "explanation": "'Good morning' berarti Selamat pagi.",
+      "skillTag": "listening"
+    },
+    {
+      "id": "pl-q02",
+      "level": "A1",
+      "type": "multiple_choice",
+      "prompt": "Lengkapi kalimat: She ___ a student.",
+      "options": ["is", "am", "are", "be"],
+      "correctAnswer": "is",
+      "explanation": "Subjek She (orang ketiga tunggal) memakai 'is'.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q03",
+      "level": "A1",
+      "type": "fill_in_blank",
+      "prompt": "Lengkapi kalimat: I ___ from Indonesia.",
+      "options": ["am", "is", "are", "be"],
+      "correctAnswer": "am",
+      "explanation": "Subjek 'I' selalu berpasangan dengan 'am'.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q04",
+      "level": "A1",
+      "type": "reading_passage",
+      "prompt": "Baca teks singkat ini, lalu jawab: Apa pekerjaan Rina?",
+      "passage": "Hello! My name is Rina. I am from Jakarta. I am a teacher. I work at a small school in Bandung. I teach English every day.",
+      "passageTitle": "Rina's Job",
+      "options": ["Teacher", "Doctor", "Designer", "Student"],
+      "correctAnswer": "Teacher",
+      "explanation": "Teks menyebut 'I am a teacher'.",
+      "skillTag": "reading"
+    },
+    {
+      "id": "pl-q05",
+      "level": "A2",
+      "type": "multiple_choice",
+      "prompt": "We ___ to the beach last weekend.",
+      "options": ["went", "go", "going", "gone"],
+      "correctAnswer": "went",
+      "explanation": "'Last weekend' menandakan Simple Past; bentuk lampau 'go' adalah 'went'.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q06",
+      "level": "A2",
+      "type": "fill_in_blank",
+      "prompt": "She has ___ finished her homework, so she can play now.",
+      "options": ["already", "yet", "ever", "never"],
+      "correctAnswer": "already",
+      "explanation": "'Already' menunjukkan sesuatu yang sudah selesai.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q07",
+      "level": "A2",
+      "type": "multiple_choice",
+      "prompt": "If it rains tomorrow, we ___ at home.",
+      "options": ["will stay", "stayed", "would stay", "stay"],
+      "correctAnswer": "will stay",
+      "explanation": "First Conditional memakai pola if + present, will + verb.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q08",
+      "level": "A2",
+      "type": "reading_passage",
+      "prompt": "Baca teks ini, lalu jawab: Mengapa Dina menunggu cukup lama?",
+      "passage": "Last Saturday, Dina visited a new cafe near her office. She ordered iced tea and a chicken sandwich. The food was delicious, but the cafe was very crowded. Dina waited twenty-five minutes for her order. She said she would come back on a weekday, when it is quieter.",
+      "passageTitle": "A Busy Cafe",
+      "options": ["Because the cafe was very crowded", "Because the food was cold", "Because she forgot her order", "Because she arrived too early"],
+      "correctAnswer": "Because the cafe was very crowded",
+      "explanation": "Teks menyebut 'the cafe was very crowded' dan Dina menunggu 25 menit.",
+      "skillTag": "reading"
+    },
+    {
+      "id": "pl-q09",
+      "level": "B1",
+      "type": "multiple_choice",
+      "prompt": "The report ___ by the team yesterday.",
+      "options": ["was written", "wrote", "has written", "writing"],
+      "correctAnswer": "was written",
+      "explanation": "Passive past memakai was + past participle: was written.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q10",
+      "level": "B1",
+      "type": "fill_in_blank",
+      "prompt": "You won't pass the exam ___ you study harder.",
+      "options": ["unless", "if", "although", "because"],
+      "correctAnswer": "unless",
+      "explanation": "'Unless' berarti 'if not'; kalimat menjadi 'if you do not study harder'.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q11",
+      "level": "B1",
+      "type": "multiple_choice",
+      "prompt": "She said that she ___ the movie already.",
+      "options": ["had seen", "has seen", "saw", "seen"],
+      "correctAnswer": "had seen",
+      "explanation": "Dalam reported speech, Present Perfect berubah menjadi Past Perfect: had seen.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q12",
+      "level": "B1",
+      "type": "reading_passage",
+      "prompt": "Baca teks ini, lalu jawab: Apa kelemahan remote work yang disebutkan?",
+      "passage": "Many companies now allow employees to work from home. Supporters say remote work saves commuting time and gives people more control over their schedules. However, some managers worry that collaboration suffers when teams are not in the same room. A recent survey found that productivity remained stable, but junior employees reported feeling isolated. The survey suggests that companies should combine remote work with regular in-person meetings.",
+      "passageTitle": "The Reality of Remote Work",
+      "options": ["Junior employees feel isolated", "Productivity always falls", "Commuting time increases", "Employees lose control of their schedules"],
+      "correctAnswer": "Junior employees feel isolated",
+      "explanation": "Teks menyebut 'junior employees reported feeling isolated'.",
+      "skillTag": "reading"
+    },
+    {
+      "id": "pl-q13",
+      "level": "B2",
+      "type": "multiple_choice",
+      "prompt": "The artifacts ___ during the excavation are now displayed in the museum.",
+      "options": ["discovered", "discovering", "were discovered", "which discovering"],
+      "correctAnswer": "discovered",
+      "explanation": "Ini reduced passive relative clause dari 'which were discovered'.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q14",
+      "level": "B2",
+      "type": "fill_in_blank",
+      "prompt": "Had I known about the delay, I ___ have taken another route.",
+      "options": ["would", "will", "should", "must"],
+      "correctAnswer": "would",
+      "explanation": "Inverted third conditional: Had I known..., I would have taken...",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q15",
+      "level": "B2",
+      "type": "multiple_choice",
+      "prompt": "The lights are off and the door is locked. They ___ have left.",
+      "options": ["must", "can't", "should", "might not"],
+      "correctAnswer": "must",
+      "explanation": "'Must have + V3' menyatakan deduksi kuat tentang masa lalu.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q16",
+      "level": "B2",
+      "type": "reading_passage",
+      "prompt": "Baca teks ini, lalu jawab: Mengapa wilayah pedesaan tetap lebih sejuk?",
+      "passage": "Metropolitan areas are frequently several degrees warmer than their surrounding rural landscapes, a phenomenon known as the urban heat island effect. This temperature disparity arises primarily because dark surfaces such as asphalt roads and concrete rooftops absorb solar radiation throughout the day and release it slowly after sunset. In contrast, rural regions contain abundant vegetation and soil moisture, which cool the air through evapotranspiration. Urban planners increasingly mitigate this effect by installing reflective cool roofs and expanding shaded green corridors.",
+      "passageTitle": "Urban Heat Islands",
+      "options": ["Vegetation and soil moisture cool the air", "They receive less direct sunlight", "They rely on reflective rooftops", "Wind speeds are always lower there"],
+      "correctAnswer": "Vegetation and soil moisture cool the air",
+      "explanation": "Teks menyatakan rural regions memiliki vegetasi dan kelembapan tanah yang mendinginkan udara melalui evapotranspirasi.",
+      "skillTag": "reading"
+    },
+    {
+      "id": "pl-q17",
+      "level": "C1",
+      "type": "multiple_choice",
+      "prompt": "Seldom ___ such a dramatic shift in consumer behavior within a single quarter.",
+      "options": ["have economists observed", "economists have observed", "did economists observed", "observed economists"],
+      "correctAnswer": "have economists observed",
+      "explanation": "Negative adverb 'Seldom' di awal kalimat memicu inversi auxiliary + subject.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q18",
+      "level": "C1",
+      "type": "fill_in_blank",
+      "prompt": "The committee recommends that the policy ___ revised before implementation.",
+      "options": ["be", "is", "was", "will be"],
+      "correctAnswer": "be",
+      "explanation": "Mandative subjunctive setelah 'recommend that' memakai base form 'be'.",
+      "skillTag": "grammar"
+    },
+    {
+      "id": "pl-q19",
+      "level": "C1",
+      "type": "multiple_choice",
+      "prompt": "The company introduced new measures to ___ the financial risk.",
+      "options": ["mitigate", "exacerbate", "aggravate", "deteriorate"],
+      "correctAnswer": "mitigate",
+      "explanation": "'Mitigate risk' adalah kolokasi yang berarti mengurangi risiko.",
+      "skillTag": "vocab"
+    },
+    {
+      "id": "pl-q20",
+      "level": "C1",
+      "type": "reading_passage",
+      "prompt": "Baca teks ini, lalu jawab: Bagaimana sikap penulis terhadap penerapan temuan behavioral economics secara seragam?",
+      "passage": "Behavioral economics has transformed how policymakers think about human decision-making. Its central insight, that people are not perfectly rational, is now widely accepted. Yet some critics contend that the field has overreached. They argue that many behavioral studies rely on small samples and artificial settings, and that the discrepancy between laboratory results and real-world outcomes is often substantial. Defenders respond that such criticism, while plausible, ignores the field's methodological progress. The debate is not about whether biases exist, but about how reliably they can be measured and manipulated. What is no longer tenable is the claim that behavioral insights can be applied uniformly across all contexts. The more defensible position is that interventions must be tested locally before they are scaled.",
+      "passageTitle": "The Limits of Behavioral Economics",
+      "options": ["Skeptis terhadap penerapan seragam", "Mendukung penuh penerapan seragam", "Acuh tak acuh terhadap topik", "Menolak keberadaan bias kognitif"],
+      "correctAnswer": "Skeptis terhadap penerapan seragam",
+      "explanation": "Penulis menyatakan klaim penerapan seragam 'no longer tenable' dan menyarankan pengujian lokal sebelum diperluas.",
+      "skillTag": "reading"
+    }
+  ]
+}

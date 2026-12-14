@@ -1,0 +1,601 @@
+import "dotenv/config";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Client } from "pg";
+
+const BASE = process.env.SMOKE_BASE_URL ?? "http://127.0.0.1:3000";
+
+class Jar {
+  cookie = "";
+
+  capture(response: Response) {
+    const setCookies =
+      typeof response.headers.getSetCookie === "function"
+        ? response.headers.getSetCookie()
+        : [response.headers.get("set-cookie") ?? ""].filter(Boolean);
+    for (const setCookie of setCookies) {
+      const pair = setCookie.split(";")[0];
+      if (pair) this.cookie = pair;
+    }
+  }
+
+  async fetch(path: string, options: { method?: string; body?: unknown; follow?: boolean } = {}) {
+    const response = await fetch(`${BASE}${path}`, {
+      method: options.method ?? "GET",
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(this.cookie ? { Cookie: this.cookie } : {}),
+        Origin: BASE,
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      redirect: options.follow === false ? "manual" : "follow",
+    });
+    this.capture(response);
+    return response;
+  }
+}
+
+async function json<T = Record<string, unknown>>(response: Response): Promise<T> {
+  const text = await response.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(`Expected JSON, got ${response.status}: ${text.slice(0, 200)}`);
+  }
+}
+
+function assert(condition: boolean, message: string): asserts condition {
+  if (!condition) throw new Error(`ASSERTION FAILED: ${message}`);
+}
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      const response = await fetch(BASE, { redirect: "manual" });
+      if (response.status < 500) return;
+    } catch {
+      // not ready
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  throw new Error("Dev server did not become ready.");
+}
+
+type Curriculum = {
+  units: Array<{
+    id: string;
+    lessons: Array<{
+      id: string;
+      exercises: Array<{
+        id: string;
+        type: string;
+        correctAnswer: string | string[];
+      }>;
+    }>;
+    exam: {
+      questionPool: Array<{ id: string; correctAnswer: string | string[] }>;
+    };
+  }>;
+};
+
+type Placement = { questions: Array<{ id: string; correctAnswer: string }> };
+
+type ToeflPackage = {
+  packageId: string;
+  sections: {
+    listening: { items: Array<{ id: string; correctOption: string; options: Record<string, string> }> };
+    structure: { items: Array<{ id: string; correctOption: string }> };
+    reading: { passages: Array<{ questions: Array<{ id: string; correctOption: string }> }> };
+  };
+};
+
+const username = `smoke_${Date.now()}`;
+const initialPassword = "TestPass123";
+let currentPassword = initialPassword;
+let recoveryCode = "";
+
+async function cleanup() {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  await client.query("delete from users where username like 'smoke_%'");
+  await client.end();
+}
+
+async function withDb<T>(callback: (client: Client) => Promise<T>): Promise<T> {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    return await callback(client);
+  } finally {
+    await client.end();
+  }
+}
+
+async function main() {
+  await waitForServer();
+  const jar = new Jar();
+  const results: string[] = [];
+  const pass = (label: string) => {
+    results.push(label);
+    console.log(`✓ ${label}`);
+  };
+
+  await cleanup();
+
+  const landing = await fetch(BASE);
+  assert(landing.status === 200, `landing status ${landing.status}`);
+  pass("landing page renders");
+
+  const registerResponse = await jar.fetch("/api/auth/register", {
+    method: "POST",
+    body: { displayName: "Smoke Tester", username, password: initialPassword },
+  });
+  assert(registerResponse.status === 200, `register ${registerResponse.status}`);
+  const register = await json<{ recoveryCode: string }>(registerResponse);
+  recoveryCode = register.recoveryCode;
+  assert(Boolean(recoveryCode), "recovery code returned");
+  pass("register creates active user + recovery code");
+
+  const placementPage = await jar.fetch("/placement", { follow: false });
+  assert(placementPage.status === 200, `placement page ${placementPage.status}`);
+  pass("placement page accessible after register");
+
+  const learnBefore = await jar.fetch("/learn", { follow: false });
+  assert(learnBefore.status === 307 || learnBefore.status === 308, "learn redirects before placement");
+  pass("learn blocked until placement is complete");
+
+  const placement = JSON.parse(
+    readFileSync(join(process.cwd(), "src", "data", "placement.json"), "utf8"),
+  ) as Placement;
+  const placementAnswers = Object.fromEntries(
+    placement.questions.slice(0, 8).map((question) => [question.id, question.correctAnswer]),
+  );
+  const placementResponse = await jar.fetch("/api/placement/submit", {
+    method: "POST",
+    body: { answers: placementAnswers },
+  });
+  assert(placementResponse.status === 200, `placement submit ${placementResponse.status}`);
+  const placementResult = await json<{ level: string; score: number }>(placementResponse);
+  assert(placementResult.level === "A2", `expected A2, got ${placementResult.level}`);
+  assert(placementResult.score === 8, `expected score 8, got ${placementResult.score}`);
+  pass("placement scores 8/20 and places user at A2");
+
+  const learnAfter = await jar.fetch("/learn");
+  assert(learnAfter.status === 200, `learn after placement ${learnAfter.status}`);
+  const learnHtml = await learnAfter.text();
+  assert(learnHtml.includes("Jalur belajar"), "learn page shows learning path heading");
+  assert(learnHtml.includes("A2"), "learn page shows A2 level");
+  pass("learning path renders for A2");
+
+  const switchDown = await jar.fetch("/api/progress/level", {
+    method: "PATCH",
+    body: { level: "A1" },
+  });
+  assert(switchDown.status === 200, `switch to A1 ${switchDown.status}`);
+  const a1Lesson = await jar.fetch("/lesson/a1-u1-l1", { follow: false });
+  assert(a1Lesson.status === 200, "lower-level lesson accessible for review");
+  const switchUpLocked = await jar.fetch("/api/progress/level", {
+    method: "PATCH",
+    body: { level: "B1" },
+  });
+  assert(switchUpLocked.status === 403, "switching above max level is blocked");
+  const switchBack = await jar.fetch("/api/progress/level", {
+    method: "PATCH",
+    body: { level: "A2" },
+  });
+  assert(switchBack.status === 200, "switch back to A2");
+  pass("level switcher allows review and blocks locked levels");
+
+  const duplicateRegister = await new Jar().fetch("/api/auth/register", {
+    method: "POST",
+    body: { displayName: "Duplicate User", username, password: initialPassword },
+  });
+  assert(duplicateRegister.status === 409, "duplicate username rejected");
+  const repeatPlacement = await jar.fetch("/api/placement/submit", {
+    method: "POST",
+    body: { answers: {} },
+  });
+  assert(repeatPlacement.status === 409, "placement cannot be retaken");
+  pass("duplicate username and placement retake are rejected");
+
+  const lockedLesson = await jar.fetch("/api/lessons/c1-u1-l1/answer", {
+    method: "POST",
+    body: { exerciseId: "c1-u1-l1-ex1", answer: "acknowledged" },
+  });
+  assert(lockedLesson.status === 403, `C1 lesson API should be blocked, got ${lockedLesson.status}`);
+  pass("level guard blocks locked C1 lesson API");
+
+  const a2 = JSON.parse(
+    readFileSync(join(process.cwd(), "src", "data", "curriculum", "a2.json"), "utf8"),
+  ) as Curriculum;
+  const unit = a2.units.find((candidate) => candidate.id === "a2-u1");
+  if (!unit) throw new Error("a2-u1 not found");
+
+  let mistakeExerciseId = "";
+  let mistakeCorrectAnswer: string | string[] = "";
+  let firstLessonScore = 0;
+
+  for (const [lessonIndex, lesson] of unit.lessons.entries()) {
+    const scored = lesson.exercises.filter((exercise) => exercise.type !== "vocab_intro");
+    const answers: Record<string, string | string[]> = {};
+    for (const exercise of scored) {
+      answers[exercise.id] = exercise.correctAnswer;
+    }
+    if (lessonIndex === 0 && scored[1]) {
+      mistakeExerciseId = scored[1].id;
+      mistakeCorrectAnswer = scored[1].correctAnswer;
+      answers[scored[1].id] = Array.isArray(scored[1].correctAnswer) ? ["wrong word"] : "__wrong__";
+    }
+    const completeResponse = await jar.fetch(`/api/lessons/${lesson.id}/complete`, {
+      method: "POST",
+      body: { answers, durationSeconds: 120 },
+    });
+    assert(completeResponse.status === 200, `complete ${lesson.id} -> ${completeResponse.status}`);
+    const complete = await json<{ score: number; xpEarned: number }>(completeResponse);
+    if (lessonIndex === 0) firstLessonScore = complete.score;
+    assert(lessonIndex > 0 || complete.score < 100, "deliberate mistake lowers lesson score");
+    if (lessonIndex === 0) assert(complete.xpEarned >= 20, "lesson XP awarded");
+  }
+  assert(firstLessonScore < 100, "first lesson score recorded with mistake");
+  pass("4 lessons complete, XP + mistake recorded");
+
+  const examPage = await jar.fetch("/exam/a2-u1");
+  assert(examPage.status === 200, `exam page ${examPage.status}`);
+  pass("unit exam accessible after all lessons");
+
+  const examQuestions = unit.exam.questionPool.slice(0, 10);
+  const examAnswers = Object.fromEntries(examQuestions.map((question) => [question.id, question.correctAnswer]));
+  const examResponse = await jar.fetch("/api/exams/a2-u1", {
+    method: "POST",
+    body: {
+      questionIds: examQuestions.map((question) => question.id),
+      answers: examAnswers,
+      durationSeconds: 180,
+    },
+  });
+  assert(examResponse.status === 200, `exam submit ${examResponse.status}`);
+  const examResult = await json<{ passed: boolean; score: number; xpEarned: number }>(examResponse);
+  assert(examResult.passed && examResult.score === 100, "exam passed with 100");
+  assert(examResult.xpEarned === 50, "exam awards 50 XP");
+  pass("unit exam passes and awards XP");
+
+  const unlockedUnit = await jar.fetch("/lesson/a2-u2-l1", { follow: false });
+  assert(unlockedUnit.status === 200, `unit 2 lesson should be accessible, got ${unlockedUnit.status}`);
+  pass("passing exam unlocks next unit");
+
+  const opposite: Record<string, string> = { A: "B", B: "A", C: "D", D: "C" };
+  const completeUnitLessons = async (unitId: string) => {
+    const targetUnit = a2.units.find((candidate) => candidate.id === unitId);
+    if (!targetUnit) throw new Error(`${unitId} not found`);
+    for (const lesson of targetUnit.lessons) {
+      const answers: Record<string, string | string[]> = {};
+      for (const exercise of lesson.exercises) {
+        if (exercise.type !== "vocab_intro") answers[exercise.id] = exercise.correctAnswer;
+      }
+      const response = await jar.fetch(`/api/lessons/${lesson.id}/complete`, {
+        method: "POST",
+        body: { answers, durationSeconds: 90 },
+      });
+      assert(response.status === 200, `complete ${lesson.id} ${response.status}`);
+    }
+    return targetUnit;
+  };
+
+  const unit2 = await completeUnitLessons("a2-u2");
+  const unit2Questions = unit2.exam.questionPool.slice(0, 10);
+  const unit2Wrong = Object.fromEntries(
+    unit2Questions.map((question) => [
+      question.id,
+      Array.isArray(question.correctAnswer) ? "wrong" : opposite[question.correctAnswer] ?? "A",
+    ]),
+  );
+  const failedExam = await jar.fetch("/api/exams/a2-u2", {
+    method: "POST",
+    body: {
+      questionIds: unit2Questions.map((question) => question.id),
+      answers: unit2Wrong,
+      durationSeconds: 120,
+    },
+  });
+  assert(failedExam.status === 200, `failed exam request ${failedExam.status}`);
+  const failedResult = await json<{ passed: boolean; xpEarned: number }>(failedExam);
+  assert(!failedResult.passed, "deliberately wrong exam fails");
+  assert(failedResult.xpEarned === 0, "failed exam awards no XP");
+  const stillLocked = await jar.fetch("/api/lessons/a2-u3-l1/answer", {
+    method: "POST",
+    body: { exerciseId: "a2-u3-l1-ex1", answer: "acknowledged" },
+  });
+  assert(stillLocked.status === 403, `failed exam should keep unit 3 locked, got ${stillLocked.status}`);
+  pass("failing an exam keeps the next unit locked");
+
+  const unit2Answers = Object.fromEntries(
+    unit2Questions.map((question) => [question.id, question.correctAnswer]),
+  );
+  const retakeExam = await jar.fetch("/api/exams/a2-u2", {
+    method: "POST",
+    body: {
+      questionIds: unit2Questions.map((question) => question.id),
+      answers: unit2Answers,
+      durationSeconds: 120,
+    },
+  });
+  assert(retakeExam.status === 200, `retake exam ${retakeExam.status}`);
+  const retakeResult = await json<{ passed: boolean; xpEarned: number }>(retakeExam);
+  assert(retakeResult.passed && retakeResult.xpEarned === 50, "retake passes and earns first-pass XP");
+  pass("exam retake unlocks the next unit");
+
+  const userId = await withDb(async (client) => {
+    const result = await client.query<{ id: string }>("select id from users where username = $1", [username]);
+    const id = result.rows[0]?.id;
+    if (!id) throw new Error("smoke user id not found");
+    return id;
+  });
+
+  for (const seededUnit of ["a2-u3", "a2-u4", "a2-u5", "a2-u6", "a2-u7"]) {
+    await withDb(async (client) => {
+      await client.query(
+        `insert into unit_exam_attempts (user_id, level_code, unit_id, score_percent, passed, total_questions, correct_answers)
+         values ($1, 'A2', $2, 90, true, 10, 9)`,
+        [userId, seededUnit],
+      );
+    });
+  }
+
+  const unit8 = await completeUnitLessons("a2-u8");
+  const unit8Questions = unit8.exam.questionPool.slice(0, 10);
+  const unit8Answers = Object.fromEntries(
+    unit8Questions.map((question) => [question.id, question.correctAnswer]),
+  );
+  const capstoneResponse = await jar.fetch("/api/exams/a2-u8", {
+    method: "POST",
+    body: {
+      questionIds: unit8Questions.map((question) => question.id),
+      answers: unit8Answers,
+      durationSeconds: 180,
+    },
+  });
+  assert(capstoneResponse.status === 200, `capstone exam ${capstoneResponse.status}`);
+  const capstone = await json<{ passed: boolean; promoted: boolean; newLevel: string | null }>(capstoneResponse);
+  assert(capstone.passed, "capstone passed");
+  assert(capstone.promoted && capstone.newLevel === "B1", "capstone promotes A2 to B1");
+  const b1Lesson = await jar.fetch("/lesson/b1-u1-l1", { follow: false });
+  assert(b1Lesson.status === 200, "B1 lesson is accessible after promotion");
+  pass("capstone exam promotes max level A2 → B1");
+
+  const reviewPage = await jar.fetch("/review");
+  assert(reviewPage.status === 200, `review page ${reviewPage.status}`);
+  pass("mistake bank page renders");
+
+  const reviewAnswer = Array.isArray(mistakeCorrectAnswer) ? mistakeCorrectAnswer : mistakeCorrectAnswer;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const reviewResponse = await jar.fetch("/api/review/submit", {
+      method: "POST",
+      body: { answers: { [mistakeExerciseId]: reviewAnswer } },
+    });
+    assert(reviewResponse.status === 200, `review submit ${reviewResponse.status}`);
+    if (attempt === 1) {
+      const review = await json<{ mastered: number }>(reviewResponse);
+      assert(review.mastered >= 1, "mistake mastered after two correct answers");
+    }
+  }
+  pass("review marks a mistake mastered after two correct answers");
+
+  const guardResponse = await jar.fetch("/api/lessons/c1-u1-l1/complete", {
+    method: "POST",
+    body: { answers: {}, durationSeconds: 1 },
+  });
+  assert(guardResponse.status === 403, `locked lesson API expected 403, got ${guardResponse.status}`);
+  pass("server-side level guard returns 403");
+
+  const mini = JSON.parse(
+    readFileSync(join(process.cwd(), "src", "data", "toefl", "mini-1.json"), "utf8"),
+  ) as ToeflPackage;
+  const toeflAnswers: Record<string, string> = {};
+  for (const item of mini.sections.listening.items) toeflAnswers[item.id] = item.correctOption;
+  for (const item of mini.sections.structure.items) toeflAnswers[item.id] = item.correctOption;
+  for (const passage of mini.sections.reading.passages) {
+    for (const question of passage.questions) toeflAnswers[question.id] = question.correctOption;
+  }
+  const toeflResponse = await jar.fetch("/api/toefl/submit", {
+    method: "POST",
+    body: { packageId: mini.packageId, mode: "mini", answers: toeflAnswers, durationSeconds: 600 },
+  });
+  assert(toeflResponse.status === 200, `toefl submit ${toeflResponse.status}`);
+  const toeflResult = await json<{ attemptId: string; totalScore: number; xpEarned: number }>(toeflResponse);
+  assert(toeflResult.totalScore === 677, `expected 677, got ${toeflResult.totalScore}`);
+  assert(toeflResult.xpEarned === 40, "TOEFL mini awards 40 XP");
+  pass("TOEFL mini scores 677 and records attempt");
+
+  const toeflReviewPage = await jar.fetch(`/toefl/review/${toeflResult.attemptId}`);
+  assert(toeflReviewPage.status === 200, `toefl review page ${toeflReviewPage.status}`);
+  const toeflDashboard = await jar.fetch("/toefl");
+  assert(toeflDashboard.status === 200, "toefl dashboard renders");
+  pass("TOEFL dashboard and review render");
+
+  const full = JSON.parse(
+    readFileSync(join(process.cwd(), "src", "data", "toefl", "full-1.json"), "utf8"),
+  ) as ToeflPackage;
+  const fullAnswers: Record<string, string> = {};
+  for (const item of full.sections.listening.items) fullAnswers[item.id] = item.correctOption;
+  for (const item of full.sections.structure.items) fullAnswers[item.id] = item.correctOption;
+  for (const passage of full.sections.reading.passages) {
+    for (const question of passage.questions) fullAnswers[question.id] = question.correctOption;
+  }
+  const fullResponse = await jar.fetch("/api/toefl/submit", {
+    method: "POST",
+    body: { packageId: full.packageId, mode: "full", answers: fullAnswers, durationSeconds: 6900 },
+  });
+  assert(fullResponse.status === 200, `full toefl ${fullResponse.status}`);
+  const fullResult = await json<{ totalScore: number; xpEarned: number }>(fullResponse);
+  assert(fullResult.totalScore === 677, `full expected 677, got ${fullResult.totalScore}`);
+  assert(fullResult.xpEarned === 100, "full simulation awards 100 XP");
+  pass("TOEFL full simulation scores 677");
+
+  const structureAnswers = Object.fromEntries(
+    full.sections.structure.items.map((item) => [item.id, item.correctOption]),
+  );
+  const practiceResponse = await jar.fetch("/api/toefl/submit", {
+    method: "POST",
+    body: {
+      packageId: full.packageId,
+      mode: "practice",
+      section: "structure",
+      answers: structureAnswers,
+      durationSeconds: 900,
+    },
+  });
+  assert(practiceResponse.status === 200, `practice toefl ${practiceResponse.status}`);
+  const practiceResult = await json<{ totalScore: number }>(practiceResponse);
+  assert(practiceResult.totalScore === 677, "section practice uses previous scaled scores");
+  pass("TOEFL section practice submits and scores");
+
+  const listeningAnswers: Record<string, string> = {};
+  for (const item of full.sections.listening.items) listeningAnswers[item.id] = item.correctOption;
+  const firstListening = full.sections.listening.items[0];
+  listeningAnswers[firstListening.id] = firstListening.correctOption === "A" ? "B" : "A";
+  const wrongPractice = await jar.fetch("/api/toefl/submit", {
+    method: "POST",
+    body: {
+      packageId: full.packageId,
+      mode: "practice",
+      section: "listening",
+      answers: listeningAnswers,
+      durationSeconds: 600,
+    },
+  });
+  assert(wrongPractice.status === 200, "wrong practice attempt recorded");
+  const wrongPracticeResult = await json<{ attemptId: string }>(wrongPractice);
+  const addMistake = await jar.fetch(`/api/toefl/review/${wrongPracticeResult.attemptId}/mistakes`, {
+    method: "POST",
+    body: { questionIds: [firstListening.id] },
+  });
+  assert(addMistake.status === 200, `add TOEFL mistake ${addMistake.status}`);
+  const toeflReview = await jar.fetch("/review");
+  assert(toeflReview.status === 200, "review page renders with TOEFL mistake");
+  const toeflCorrectText = firstListening.options[firstListening.correctOption];
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const response = await jar.fetch("/api/review/submit", {
+      method: "POST",
+      body: { answers: { [firstListening.id]: toeflCorrectText } },
+    });
+    assert(response.status === 200, `TOEFL mistake review ${response.status}`);
+    if (attempt === 1) {
+      const data = await json<{ mastered: number }>(response);
+      assert(data.mastered >= 1, "TOEFL mistake mastered");
+    }
+  }
+  pass("TOEFL wrong answers can be added to and cleared from Mistake Bank");
+
+  const profilePage = await jar.fetch("/profile");
+  assert(profilePage.status === 200, "profile renders");
+  pass("profile renders");
+
+  // Admin flow
+  const admin = new Jar();
+  const adminLogin = await admin.fetch("/api/auth/login", {
+    method: "POST",
+    body: {
+      username: process.env.ADMIN_USERNAME ?? "admin",
+      password: process.env.ADMIN_PASSWORD ?? "Admin123!",
+    },
+  });
+  assert(adminLogin.status === 200, `admin login ${adminLogin.status}`);
+  const adminLoginData = await json<{ redirectTo: string }>(adminLogin);
+  assert(adminLoginData.redirectTo === "/admin", "admin redirects to /admin");
+  pass("admin login redirects to /admin");
+
+  const adminId = await withDb(async (client) => {
+    const result = await client.query<{ id: string }>("select id from users where role = 'admin' limit 1");
+    const id = result.rows[0]?.id;
+    if (!id) throw new Error("admin id not found");
+    return id;
+  });
+  const selfDisable = await admin.fetch(`/api/admin/users/${adminId}/status`, {
+    method: "PATCH",
+    body: { isActive: false },
+  });
+  assert(selfDisable.status === 403, "admin cannot disable itself");
+  const selfReset = await admin.fetch(`/api/admin/users/${adminId}/reset-password`, {
+    method: "POST",
+    body: {},
+  });
+  assert(selfReset.status === 403, "admin cannot reset its own password from panel");
+  pass("admin self-protection guards work");
+
+  const adminUsers = await admin.fetch(`/api/admin/users?q=${username}`);
+  assert(adminUsers.status === 200, `admin users ${adminUsers.status}`);
+  const adminUsersData = await json<{ users: Array<{ id: string; username: string }>; stats: { total: number } }>(
+    adminUsers,
+  );
+  const target = adminUsersData.users.find((user) => user.username === username);
+  if (!target) throw new Error("admin cannot find the smoke user");
+  pass("admin user search works");
+
+  const resetResponse = await admin.fetch(`/api/admin/users/${target.id}/reset-password`, {
+    method: "POST",
+    body: {},
+  });
+  assert(resetResponse.status === 200, `reset password ${resetResponse.status}`);
+  const resetData = await json<{ temporaryPassword: string; recoveryCode: string }>(resetResponse);
+  currentPassword = resetData.temporaryPassword;
+  recoveryCode = resetData.recoveryCode;
+  pass("admin resets password and rotates recovery code");
+
+  const disabledResponse = await admin.fetch(`/api/admin/users/${target.id}/status`, {
+    method: "PATCH",
+    body: { isActive: false },
+  });
+  assert(disabledResponse.status === 200, "admin disables user");
+  const loginDisabled = await jar.fetch("/api/auth/login", {
+    method: "POST",
+    body: { username, password: currentPassword },
+  });
+  assert(loginDisabled.status === 403, `disabled login expected 403, got ${loginDisabled.status}`);
+  pass("deactivated user is blocked with 403");
+
+  await admin.fetch(`/api/admin/users/${target.id}/status`, {
+    method: "PATCH",
+    body: { isActive: true },
+  });
+  const loginEnabled = await jar.fetch("/api/auth/login", {
+    method: "POST",
+    body: { username, password: currentPassword },
+  });
+  assert(loginEnabled.status === 200, "reactivated user can log in");
+  const loginEnabledData = await json<{ redirectTo: string }>(loginEnabled);
+  assert(
+    loginEnabledData.redirectTo.includes("forceChange=1"),
+    `expected forced password change, got ${loginEnabledData.redirectTo}`,
+  );
+  pass("reactivated user logs in with forced password change");
+
+  const recoverResponse = await jar.fetch("/api/auth/recover", {
+    method: "POST",
+    body: { username, recoveryCode, newPassword: "NewPass456" },
+  });
+  assert(recoverResponse.status === 200, `recover ${recoverResponse.status}`);
+  const recoverData = await json<{ recoveryCode: string }>(recoverResponse);
+  assert(recoverData.recoveryCode !== recoveryCode, "recovery code rotates");
+  recoveryCode = recoverData.recoveryCode;
+  pass("recovery code resets password and rotates");
+
+  const loginNew = await jar.fetch("/api/auth/login", {
+    method: "POST",
+    body: { username, password: "NewPass456" },
+  });
+  assert(loginNew.status === 200, "login with new password");
+  pass("login works with new password");
+
+  console.log(`\nAll ${results.length} smoke checks passed.`);
+}
+
+main()
+  .then(async () => {
+    await cleanup().catch(() => undefined);
+    process.exit(0);
+  })
+  .catch(async (error) => {
+    console.error(error);
+    await cleanup().catch(() => undefined);
+    process.exit(1);
+  });
