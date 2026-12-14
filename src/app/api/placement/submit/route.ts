@@ -16,17 +16,17 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     const user = await getApiUser();
-    if (user.role === "admin") throw new ApiError("Akun admin tidak mengikuti placement test.", 403);
-    if (user.placementCompleted) throw new ApiError("Placement Test sudah pernah diselesaikan.", 409);
+    if (user.role === "admin") throw new ApiError("Admin accounts do not take the placement test.", 403);
+    if (user.placementCompleted) throw new ApiError("You have already completed the Placement Test.", 409);
     if (!user.onboardingPath) {
-      throw new ApiError("Pilih cara memulai belajarmu terlebih dahulu.", 403, {
+      throw new ApiError("Choose how you want to start learning first.", 403, {
         redirectTo: "/onboarding",
       });
     }
 
     const body = await request.json();
     const parsed = schema.safeParse(body);
-    if (!parsed.success) throw new ApiError("Data jawaban tidak valid.", 422);
+    if (!parsed.success) throw new ApiError("Invalid answer data.", 422);
 
     const grade = gradeExercises(PLACEMENT_QUESTIONS, parsed.data.answers);
     const level = levelFromPlacementScore(grade.correctCount) as LevelCode;

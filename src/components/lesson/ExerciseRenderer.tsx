@@ -9,6 +9,41 @@ import { AudioButton } from "./AudioButton";
 import { cn } from "@/lib/cn";
 import type { AnswerValue } from "@/lib/grading";
 
+type UiLocale = "id" | "en";
+
+const EXERCISE_TEXT = {
+  id: {
+    listen: "Dengarkan",
+    slow: "Lambat 0.68x",
+    listenWord: "Dengarkan kata",
+    listenExample: "Putar contoh kalimat",
+    howToRead: "cara baca:",
+    playDialogue: "Putar dialog",
+    playing: "Memutar...",
+    stop: "Berhenti",
+    voices: "2 suara",
+    composeHint: "Ketuk kata di bawah untuk menyusun kalimat",
+    removeWord: "Ketuk untuk menghapus",
+    clearAll: "Hapus semua",
+    typeAnswer: "Ketik jawabanmu...",
+  },
+  en: {
+    listen: "Listen",
+    slow: "Slow 0.68x",
+    listenWord: "Listen to the word",
+    listenExample: "Play example sentence",
+    howToRead: "how to read:",
+    playDialogue: "Play dialogue",
+    playing: "Playing...",
+    stop: "Stop",
+    voices: "2 voices",
+    composeHint: "Tap the words below to build the sentence",
+    removeWord: "Tap to remove",
+    clearAll: "Clear all",
+    typeAnswer: "Type your answer...",
+  },
+} as const;
+
 function Letter({ index, active }: { index: number; active: boolean }) {
   return (
     <span
@@ -69,8 +104,17 @@ function ChoiceList({
   );
 }
 
-function VocabFlashcard({ exercise, accent }: { exercise: PublicExercise; accent: string }) {
+function VocabFlashcard({
+  exercise,
+  accent,
+  uiLocale,
+}: {
+  exercise: PublicExercise;
+  accent: string;
+  uiLocale: UiLocale;
+}) {
   const card = exercise.vocabCard;
+  const copy = EXERCISE_TEXT[uiLocale];
   if (!card) return null;
   return (
     <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
@@ -83,7 +127,7 @@ function VocabFlashcard({ exercise, accent }: { exercise: PublicExercise; accent
               <span className="text-ink">{card.ipa}</span>
               <span className="hidden text-slate-300 sm:inline">•</span>
               <span>
-                cara baca: <span className="text-sky-shadow">{card.indoGuide}</span>
+                {copy.howToRead} <span className="text-sky-shadow">{card.indoGuide}</span>
               </span>
             </p>
           </div>
@@ -93,14 +137,22 @@ function VocabFlashcard({ exercise, accent }: { exercise: PublicExercise; accent
         </div>
         <p className="mt-4 text-lg font-black text-ink">{card.meaningId}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <AudioButton text={card.word} audioUrl={card.audioUrl} accent={accent} label="Dengarkan kata" variant="sky" />
+          <AudioButton
+            text={card.word}
+            audioUrl={card.audioUrl}
+            accent={accent}
+            label={copy.listenWord}
+            variant="sky"
+            uiLocale={uiLocale}
+          />
           <AudioButton
             text={card.word}
             audioUrl={card.audioUrl}
             accent={accent}
             speed="slow"
-            label="Lambat 0.68x"
+            label={copy.slow}
             variant="white"
+            uiLocale={uiLocale}
           />
         </div>
       </div>
@@ -111,7 +163,14 @@ function VocabFlashcard({ exercise, accent }: { exercise: PublicExercise; accent
               <p className="text-sm font-black text-ink">{card.exampleEn}</p>
               <p className="mt-1 text-sm font-semibold text-muted">{card.exampleId}</p>
             </div>
-            <AudioButton text={card.exampleEn} accent={accent} iconOnly variant="white" label="Putar contoh kalimat" />
+            <AudioButton
+              text={card.exampleEn}
+              accent={accent}
+              iconOnly
+              variant="white"
+              label={copy.listenExample}
+              uiLocale={uiLocale}
+            />
           </div>
         </div>
         <p className="mt-4 flex items-start gap-2 text-sm font-semibold leading-relaxed text-muted">
@@ -127,12 +186,15 @@ function DialoguePlayer({
   exercise,
   accent,
   revealed,
+  uiLocale,
 }: {
   exercise: PublicExercise;
   accent: string;
   revealed?: boolean;
+  uiLocale: UiLocale;
 }) {
   const { speakSequence, speaking, activeIndex, cancel } = useSpeechEngine(accent);
+  const copy = EXERCISE_TEXT[uiLocale];
   const lines = exercise.dialogue ?? [];
   const segments: SpeechSegment[] = lines.map((line) => ({
     text: line.text,
@@ -157,7 +219,7 @@ function DialoguePlayer({
           className="btn-3d btn-sky !min-h-11 !px-4 !text-xs"
         >
           {speaking ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          {speaking ? "Memutar..." : "Putar dialog"}
+          {speaking ? copy.playing : copy.playDialogue}
         </button>
         <button
           type="button"
@@ -167,15 +229,15 @@ function DialoguePlayer({
           }}
           className="btn-3d btn-white !min-h-11 !px-3 !text-xs"
         >
-          <Headphones className="h-4 w-4" /> Lambat 0.68x
+          <Headphones className="h-4 w-4" /> {copy.slow}
         </button>
         {speaking ? (
           <button type="button" onClick={cancel} className="btn-3d btn-white !min-h-11 !px-3 !text-xs">
-            Berhenti
+            {copy.stop}
           </button>
         ) : null}
         <span className="ml-auto chip bg-white text-[10px] text-sky-shadow">
-          <Volume2 className="h-3 w-3" /> 2 suara
+          <Volume2 className="h-3 w-3" /> {copy.voices}
         </span>
       </div>
 
@@ -229,13 +291,16 @@ function SentenceBuilder({
   onChange,
   disabled,
   revealed,
+  uiLocale,
 }: {
   exercise: PublicExercise;
   value: string[];
   onChange: (value: string[]) => void;
   disabled?: boolean;
   revealed?: boolean;
+  uiLocale: UiLocale;
 }) {
+  const copy = EXERCISE_TEXT[uiLocale];
   const bank = exercise.wordBank ?? [];
   const bankCount = useMemo(() => {
     const map = new Map<string, number>();
@@ -258,7 +323,7 @@ function SentenceBuilder({
       >
         {value.length === 0 ? (
           <p className="px-2 py-6 text-center text-xs font-bold text-locked-text">
-            Ketuk kata di bawah untuk menyusun kalimat
+            {copy.composeHint}
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">
@@ -269,7 +334,7 @@ function SentenceBuilder({
                 disabled={disabled || revealed}
                 onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}
                 className="rounded-xl border-2 border-sky bg-sky-soft px-3 py-2 text-sm font-black text-ink transition active:translate-y-0.5"
-                title="Ketuk untuk menghapus"
+                title={copy.removeWord}
               >
                 {word}
               </button>
@@ -303,7 +368,7 @@ function SentenceBuilder({
           onClick={() => onChange([])}
           className="mt-3 text-[11px] font-bold text-muted underline underline-offset-2"
         >
-          Hapus semua
+          {copy.clearAll}
         </button>
       ) : null}
     </div>
@@ -319,6 +384,7 @@ export function ExerciseRenderer({
   correctAnswer,
   accent = "en-US",
   hidePrompt = false,
+  uiLocale = "id",
 }: {
   exercise: PublicExercise;
   value: AnswerValue;
@@ -328,12 +394,14 @@ export function ExerciseRenderer({
   correctAnswer?: string | string[];
   accent?: string;
   hidePrompt?: boolean;
+  uiLocale?: UiLocale;
 }) {
+  const copy = EXERCISE_TEXT[uiLocale];
   const stringValue = typeof value === "string" ? value : "";
   const arrayValue = Array.isArray(value) ? value : [];
 
   if (exercise.type === "vocab_intro") {
-    return <VocabFlashcard exercise={exercise} accent={accent} />;
+    return <VocabFlashcard exercise={exercise} accent={accent} uiLocale={uiLocale} />;
   }
 
   const hasAudio = Boolean(exercise.audioText);
@@ -343,21 +411,29 @@ export function ExerciseRenderer({
       {!hidePrompt ? <h2 className="text-lg font-black leading-snug sm:text-xl">{exercise.prompt}</h2> : null}
 
       {exercise.type === "listening_dialogue" ? (
-        <DialoguePlayer exercise={exercise} accent={accent} revealed={revealed} />
+        <DialoguePlayer exercise={exercise} accent={accent} revealed={revealed} uiLocale={uiLocale} />
       ) : null}
 
       {exercise.type === "reading_passage" ? <ReadingPassage exercise={exercise} /> : null}
 
       {hasAudio && exercise.type !== "listening_dialogue" ? (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-sky/20 bg-sky-soft/40 p-3">
-          <AudioButton text={exercise.audioText ?? ""} audioUrl={exercise.audioUrl} accent={accent} label="Dengarkan" variant="sky" />
+          <AudioButton
+            text={exercise.audioText ?? ""}
+            audioUrl={exercise.audioUrl}
+            accent={accent}
+            label={copy.listen}
+            variant="sky"
+            uiLocale={uiLocale}
+          />
           <AudioButton
             text={exercise.audioText ?? ""}
             audioUrl={exercise.audioUrl}
             accent={accent}
             speed="slow"
-            label="Lambat 0.68x"
+            label={copy.slow}
             variant="white"
+            uiLocale={uiLocale}
           />
           <span className="ml-auto hidden text-[10px] font-bold uppercase tracking-wide text-muted sm:block">
             {exercise.type === "audio_match" ? "Listening" : "Audio prompt"}
@@ -372,6 +448,7 @@ export function ExerciseRenderer({
           onChange={(next) => onChange(next)}
           disabled={disabled}
           revealed={revealed}
+          uiLocale={uiLocale}
         />
       ) : null}
 
@@ -391,7 +468,7 @@ export function ExerciseRenderer({
               "input-field text-center text-lg font-black",
               revealed && "border-brand bg-brand-soft",
             )}
-            placeholder="Ketik jawabanmu..."
+            placeholder={copy.typeAnswer}
             value={stringValue}
             onChange={(event) => onChange(event.target.value)}
             disabled={disabled || revealed}

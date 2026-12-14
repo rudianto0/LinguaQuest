@@ -59,22 +59,22 @@ async function main() {
   await page.screenshot({ path: `${shots}/onboarding.png`, fullPage: false });
   await page.getByRole("button", { name: /Cek levelku dulu/i }).click();
   await page.waitForURL("**/placement", { timeout: 15000 });
-  await page.getByText(/Tentukan level awalmu/i).waitFor({ timeout: 30000 });
+  await page.getByText(/Find your starting level/i).waitFor({ timeout: 30000 });
   await page.screenshot({ path: `${shots}/placement.png`, fullPage: false });
 
   for (let index = 0; index < 20; index += 1) {
     await page.getByRole("button", { name: /^A\b/ }).first().click();
     if (index < 19) {
-      await page.getByRole("button", { name: /Soal berikutnya/i }).click();
+      await page.getByRole("button", { name: /Next question/i }).click();
     } else {
-      await page.getByRole("button", { name: /Lihat hasil/i }).click();
+      await page.getByRole("button", { name: /See results/i }).click();
     }
     await page.waitForTimeout(180);
   }
-  await page.getByRole("button", { name: /Kirim jawaban/i }).click();
-  await page.getByText(/Level awalmu:/i).waitFor({ timeout: 20000 });
+  await page.getByRole("button", { name: /Submit answers/i }).click();
+  await page.getByText(/Your starting level:/i).waitFor({ timeout: 20000 });
   await page.screenshot({ path: `${shots}/placement-result.png`, fullPage: false });
-  await page.getByRole("button", { name: /Mulai belajar di level/i }).click();
+  await page.getByRole("button", { name: /Start learning at level/i }).click();
   await page.waitForURL("**/learn", { timeout: 20000 });
   await page.getByText(/Jalur belajar/i).first().waitFor({ timeout: 20000 });
   await page.screenshot({ path: `${shots}/learn.png`, fullPage: true });

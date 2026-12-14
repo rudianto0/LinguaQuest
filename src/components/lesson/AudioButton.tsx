@@ -5,6 +5,27 @@ import { Headphones, Pause, Volume2 } from "lucide-react";
 import { useSpeechEngine, type SpeechSpeed, type VoiceRole } from "@/hooks/useSpeechEngine";
 import { cn } from "@/lib/cn";
 
+const AUDIO_TEXT = {
+  id: {
+    stop: "Berhenti",
+    play: "Putar audio",
+    slow: "Lambat 0.68x",
+    listen: "Dengarkan",
+    unsupported: "Audio tidak didukung",
+    unsupportedTitle: "Browser ini tidak mendukung Web Speech API",
+    slowPlay: "Putar lambat",
+  },
+  en: {
+    stop: "Stop",
+    play: "Play audio",
+    slow: "Slow 0.68x",
+    listen: "Listen",
+    unsupported: "Audio not supported",
+    unsupportedTitle: "This browser does not support the Web Speech API",
+    slowPlay: "Play slowly",
+  },
+} as const;
+
 export function AudioButton({
   text,
   audioUrl,
@@ -16,6 +37,7 @@ export function AudioButton({
   iconOnly = false,
   variant = "sky",
   disabled = false,
+  uiLocale = "id",
   onPlay,
 }: {
   text: string;
@@ -28,12 +50,14 @@ export function AudioButton({
   iconOnly?: boolean;
   variant?: "sky" | "white" | "brand";
   disabled?: boolean;
+  uiLocale?: "id" | "en";
   onPlay?: () => void;
 }) {
   const { speak, speaking, supported, cancel } = useSpeechEngine(accent);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playingFile, setPlayingFile] = useState(false);
   const usesFile = Boolean(audioUrl);
+  const copy = AUDIO_TEXT[uiLocale];
 
   useEffect(() => {
     return () => {
@@ -59,8 +83,8 @@ export function AudioButton({
 
   if (!supported && !usesFile) {
     return (
-      <span className="chip bg-slate-100 text-muted" title="Browser ini tidak mendukung Web Speech API">
-        <Volume2 className="h-3.5 w-3.5" /> Audio tidak didukung
+      <span className="chip bg-slate-100 text-muted" title={copy.unsupportedTitle}>
+        <Volume2 className="h-3.5 w-3.5" /> {copy.unsupported}
       </span>
     );
   }
@@ -96,8 +120,8 @@ export function AudioButton({
         iconOnly ? "!min-h-11 !w-11 !p-0" : "!min-h-11 !px-3 !text-xs",
         active && "animate-pulse",
       )}
-      aria-label={label ?? (speed === "slow" ? slowLabel ?? "Putar lambat" : "Putar audio")}
-      title={label ?? "Putar audio"}
+      aria-label={label ?? (speed === "slow" ? slowLabel ?? copy.slowPlay : copy.play)}
+      title={label ?? copy.play}
     >
       {active ? (
         <Pause className="h-4 w-4" />
@@ -107,7 +131,7 @@ export function AudioButton({
         <Volume2 className="h-4 w-4" />
       )}
       {iconOnly ? null : (
-        <span>{active ? "Berhenti" : label ?? (speed === "slow" ? slowLabel ?? "Lambat 0.68x" : "Dengarkan")}</span>
+        <span>{active ? copy.stop : label ?? (speed === "slow" ? slowLabel ?? copy.slow : copy.listen)}</span>
       )}
     </button>
   );

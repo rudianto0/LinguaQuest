@@ -23,32 +23,32 @@ export function placementLevelSummary(level: LevelCode): { title: string; descri
     A1: {
       title: "Beginner",
       description:
-        "Kamu akan membangun fondasi dari awal: sapaan, kata benda dasar, kalimat sederhana, dan pelafalan.",
+        "You will build the foundations from scratch: greetings, basic nouns, simple sentences, and pronunciation.",
     },
     A2: {
       title: "Elementary",
       description:
-        "Kamu sudah nyaman dengan kalimat sehari-hari. Fokus berikutnya adalah cerita lampau, rencana, dan perbandingan.",
+        "You are comfortable with everyday sentences. Up next: past stories, plans, and comparisons.",
     },
     B1: {
       title: "Intermediate",
       description:
-        "Kamu siap masuk ke narrative tenses, conditionals, passive voice, dan bacaan yang lebih panjang.",
+        "You are ready for narrative tenses, conditionals, passive voice, and longer readings.",
     },
     B2: {
       title: "Upper-Intermediate",
       description:
-        "Kemampuanmu sudah kuat. Kamu akan mengasah struktur ala TOEFL dan teks akademik kompleks.",
+        "Your skills are already strong. You will sharpen TOEFL-style structure and complex academic texts.",
     },
     C1: {
       title: "Advanced",
       description:
-        "Level tertinggi dari Placement Test. Kamu akan mendalami inversion, subjunctive, dan critical reading.",
+        "The highest level in the Placement Test. You will explore inversion, the subjunctive, and critical reading.",
     },
     C2: {
       title: "Proficiency",
       description:
-        "Level C2 hanya terbuka setelah menyelesaikan seluruh ujian C1.",
+        "C2 is only unlocked after completing every C1 exam.",
     },
   };
   return map[level];

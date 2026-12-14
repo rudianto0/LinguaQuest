@@ -84,14 +84,14 @@ export function PlacementRunner({
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(data.error ?? "Gagal mengirim hasil placement test.");
+        setError(data.error ?? "Failed to submit your placement test.");
         return;
       }
       setResult(data as PlacementResult);
       setConfirmOpen(false);
       playFanfare();
     } catch {
-      setError("Tidak dapat terhubung ke server.");
+      setError("Unable to reach the server.");
     } finally {
       setSubmitting(false);
     }
@@ -138,9 +138,9 @@ export function PlacementRunner({
             <span className="text-3xl font-black">{result.level}</span>
           </span>
           <p className="mt-5 flex items-center justify-center gap-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-muted">
-            <Target className="h-3.5 w-3.5" /> Hasil Placement Test
+            <Target className="h-3.5 w-3.5" /> Placement Test Result
           </p>
-          <h1 className="mt-1 text-3xl font-black">Level awalmu: {result.level}</h1>
+          <h1 className="mt-1 text-3xl font-black">Your starting level: {result.level}</h1>
           <p className="mt-1 text-sm font-bold text-brand-shadow">{result.levelTitle}</p>
           <p className="mx-auto mt-3 max-w-md text-sm font-semibold leading-relaxed text-muted">{result.levelSummary}</p>
 
@@ -149,7 +149,7 @@ export function PlacementRunner({
               {result.score}
               <span className="text-lg text-muted">/{result.total}</span>
             </p>
-            <p className="text-[11px] font-black uppercase tracking-wider text-muted">jawaban benar · {result.percent}%</p>
+            <p className="text-[11px] font-black uppercase tracking-wider text-muted">correct answers · {result.percent}%</p>
           </div>
 
           <div className="mt-4 space-y-2 text-left">
@@ -179,7 +179,7 @@ export function PlacementRunner({
 
           {strongestSkill ? (
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs font-bold text-muted">
-              <Sparkles className="h-3.5 w-3.5 text-gold-shadow" /> Kekuatan terbesarmu: {SKILL_LABELS[strongestSkill.skill]}
+              <Sparkles className="h-3.5 w-3.5 text-gold-shadow" /> Your strongest skill: {SKILL_LABELS[strongestSkill.skill]}
             </p>
           ) : null}
 
@@ -191,11 +191,11 @@ export function PlacementRunner({
             }}
             className="btn-3d btn-brand mt-6 w-full"
           >
-            Mulai belajar di level {result.level} <ArrowRight className="h-4 w-4" />
+            Start learning at level {result.level} <ArrowRight className="h-4 w-4" />
           </button>
           <p className="mt-3 text-[11px] font-semibold leading-relaxed text-muted">
-            Level di bawah {result.level} tetap terbuka untuk review kapan saja. Kamu bisa berpindah level lewat
-            tombol level di bagian atas.
+            Levels below {result.level} stay open for review at any time. You can switch levels with the level
+            button at the top.
           </p>
         </motion.div>
       </main>
@@ -211,7 +211,7 @@ export function PlacementRunner({
           </span>
           <div>
             <p className="text-[10px] font-black uppercase tracking-wider text-muted">Placement Test</p>
-            <p className="text-sm font-black">Tentukan level awalmu</p>
+            <p className="text-sm font-black">Find your starting level</p>
           </div>
         </div>
         <span className="chip bg-white text-muted ring-1 ring-slate-200">
@@ -223,9 +223,9 @@ export function PlacementRunner({
       <div className="mt-4">
         <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-muted">
           <span>
-            Soal {index + 1} / {total}
+            Question {index + 1} / {total}
           </span>
-          <span>{answeredCount} terjawab</span>
+          <span>{answeredCount} answered</span>
         </div>
         <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-locked">
           <motion.div
@@ -252,6 +252,7 @@ export function PlacementRunner({
               setAnswers((previous) => ({ ...previous, [current.id]: next }))
             }
             accent={accent}
+            uiLocale="en"
           />
         </motion.section>
       </AnimatePresence>
@@ -270,10 +271,10 @@ export function PlacementRunner({
             onClick={() => setIndex((value) => Math.max(0, value - 1))}
             className="btn-3d btn-white !min-h-11 !px-3 !text-xs"
           >
-            <ArrowLeft className="h-4 w-4" /> Kembali
+            <ArrowLeft className="h-4 w-4" /> Back
           </button>
           <p className="hidden flex-1 text-center text-[10px] font-semibold text-muted sm:block">
-            Jawaban bisa diubah sebelum submit. Tidak ada batas waktu ketat.
+            You can change your answers before submitting. There is no strict time limit.
           </p>
           <button
             type="button"
@@ -283,35 +284,37 @@ export function PlacementRunner({
           >
             {index === total - 1 ? (
               <>
-                Lihat hasil <Trophy className="h-4 w-4" />
+                See results <Trophy className="h-4 w-4" />
               </>
             ) : (
               <>
-                Soal berikutnya <ArrowRight className="h-4 w-4" />
+                Next question <ArrowRight className="h-4 w-4" />
               </>
             )}
           </button>
         </div>
       </div>
 
-      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Kirim jawaban placement test?">
+      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Submit your placement answers?">
         <div className="flex items-start gap-3 rounded-xl bg-sky-soft p-3 text-sm font-semibold text-sky-shadow">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            Kamu sudah menjawab {answeredCount} dari {total} soal.
-            {unanswered > 0 ? ` Masih ada ${unanswered} soal kosong yang akan dihitung salah.` : " Semua soal terjawab."}
+            You have answered {answeredCount} of {total} questions.
+            {unanswered > 0
+              ? ` ${unanswered} questions are still blank and will be marked incorrect.`
+              : " All questions are answered."}
           </p>
         </div>
         <p className="mt-3 text-xs font-semibold leading-relaxed text-muted">
-          Hasil placement akan langsung menyimpan level awalmu. Kamu tidak dapat mengulang placement test ini.
+          Your placement result will immediately set your starting level. You cannot retake this placement test.
         </p>
         <div className="mt-5 flex gap-2">
           <button type="button" onClick={() => setConfirmOpen(false)} className="btn-3d btn-white flex-1">
-            Periksa lagi
+            Review answers
           </button>
           <button type="button" onClick={submit} disabled={submitting} className="btn-3d btn-brand flex-1">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {submitting ? "Menilai..." : "Kirim jawaban"}
+            {submitting ? "Scoring..." : "Submit answers"}
           </button>
         </div>
       </Modal>
