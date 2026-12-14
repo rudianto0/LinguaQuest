@@ -2,7 +2,7 @@
 
 Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) built with Next.js 15, TypeScript, Tailwind CSS v4, Drizzle ORM, and PostgreSQL. Mobile-first, 100% free to run, and designed to work without any paid AI or speech API keys.
 
-> **Status:** fully implemented. 46 units, 1,288 lesson exercises, 23-item exam pools per unit, placement test, strict level gate, mistake bank, admin panel, a 140-question TOEFL ITP full simulation, and a 1,000-word vocabulary bank with flashcards, quizzes, and listening practice.
+> **Status:** fully implemented. 46 units, 1,288 lesson exercises, 23-item exam pools per unit, placement test, strict level gate, mistake bank, admin panel, a 140-question TOEFL ITP full simulation, a 1,000-word vocabulary bank with flashcards, quizzes, and listening practice, and the **Quest Arena** multiplayer quiz (100-question bank, 2–4 players per room).
 
 ---
 
@@ -29,6 +29,17 @@ Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) buil
 - **Listening**: hear the word, choose the correct meaning, replay anytime.
 - **SRS progress**: a word becomes `mastered` after 3 consecutive correct answers; wrong answers return after 10 minutes. Progress per word is stored server-side.
 - **XP**: +10 per 20-word flashcard session (max 1/day) and +15 per quiz ≥70% (max 2/day). Badges at 100 / 500 / 1,000 mastered words.
+
+### Mini Games — Quest Arena
+
+- **Create or join a room** with a 6-character code (unambiguous alphabet); 2–4 players per room.
+- **20 unique questions** drawn from a 100-question bank (`src/data/minigames/quiz-bank-100.json`) using the room's **midpoint CEFR level** (12 target + 4 easier + 4 harder).
+- **20-second** server-authoritative timer per question + **3-second reveal**, then auto-advance.
+- **Scoring**: correct answer +10; absolute-first correct submission gets **+1** (total 11). If the first submission is wrong, the bonus is gone for that question.
+- **Blind scores**: scores, correct counts, and bonus counts are hidden until the game finishes; only then the leaderboard with a **crown** for the top scorer is shown.
+- **Host controls**: start (minimum 2 players), close room. **Guest**: leave lobby. Lobby expires after 2 hours.
+- **XP**: +25 for participants, +40 for the champion (awarded once per game).
+- Real-time sync uses **1.5s polling** (no WebSocket) so it runs on Vercel serverless + Neon.
 
 ### TOEFL ITP simulation
 
@@ -179,8 +190,10 @@ Default admin (from `.env`):
 | `npx tsx scripts/validate-content.ts` | Validate curriculum structure, IDs, options, pools |
 | `npx tsx scripts/validate-toefl.ts` | Validate TOEFL packages |
 | `npm run vocab:validate` | Validate the 1,000-word bank (IDs, groups, categories) |
+| `npm run minigame:validate` | Validate the 100-question mini game bank, level selection, scoring, and room codes |
 | `npx tsx scripts/smoke-test.ts` | End-to-end API smoke test against `localhost:3000` |
 | `node scripts/browser-test.mjs` | Headless Chrome UI test + screenshots in `.screenshots/` (requires a running server) |
+| `node scripts/games-browser-test.mjs` | Two-player Quest Arena browser test (create/join/start/answer/reveal/podium) |
 
 ---
 
@@ -203,6 +216,8 @@ Default admin (from `.env`):
 | `/placement` | 20-question placement test + result screen |
 | `/learn` | Learning path, unit gate, daily goal, streak calendar |
 | `/vocab` | Bank Kata dashboard: progress, categories, search, 20-word groups |
+| `/games` | Quest Arena hub: create/join room + last 5 finished matches |
+| `/games/[code]` | Room lobby, live quiz arena, and final leaderboard |
 | `/vocab/practice?mode=flashcard\|quiz\|listening&group=N` | Focus-mode memorisation and tests |
 | `/lesson/[lessonId]` | Focus-mode lesson player, instant server-checked feedback |
 | `/exam/[unitId]` | Unit Mastery Exam, random 10 questions, 80% gate |
@@ -226,6 +241,8 @@ Default admin (from `.env`):
 - `POST /api/onboarding/beginner`, `/api/onboarding/placement`
 - `GET /api/vocab/due`, `POST /api/vocab/review`, `POST /api/vocab/quiz`
 - `POST /api/placement/submit`
+- `POST /api/games/rooms`, `/api/games/rooms/[code]/join`, `/start`, `/answer`, `/close`, `/leave`
+- `GET /api/games/rooms/[code]/state` (polling, hides scores/correct answers while playing)
 - `PATCH /api/progress/level`
 - `POST /api/lessons/[id]/answer`, `/complete`
 - `POST /api/exams/[unitId]`
@@ -264,6 +281,8 @@ A1 = 1, A2 = 2, B1 = 3, B2 = 4, C1 = 5, C2 = 6
 | TOEFL mini | +40 |
 | TOEFL full | +100 |
 | TOEFL section practice | +15 |
+| Quest Arena participant | +25 |
+| Quest Arena champion | +40 |
 
 Repeat lessons/exams still update best scores but do not farm XP.
 
@@ -306,6 +325,14 @@ Vocabulary content:
 src/data/vocab/bank-1000.json
 ```
 
+Mini game content:
+
+```text
+src/data/minigames/quiz-bank-100.json
+```
+
+100 multiple-choice questions (A1: 16, A2: 17, B1: 17, B2: 17, C1: 17, C2: 16), each with four options and an explanation. `npm run minigame:validate` checks the distribution, options, level selection, scoring, and room-code format.
+
 1,000 words extracted from **"Bank 1.000 Kosakata Bahasa Inggris Sehari-hari & Kalimat Praktis" (Bagian 1)**, stored as a derived JSON dataset with IDs `v0001`–`v1000`, 5 categories, and 50 groups of 20 words. The source PDF is not committed; run `npm run vocab:validate` to verify the dataset.
 
 ---
@@ -334,7 +361,7 @@ src/data/vocab/bank-1000.json
    DATABASE_URL="postgresql://..." ADMIN_USERNAME=admin ADMIN_PASSWORD='...' ADMIN_DISPLAY_NAME='Administrator' npm run db:seed:admin
    ```
 
-   Migration `0002` backfills existing accounts to the placement path so nothing changes for them; brand-new accounts see `/onboarding`. Migration `0003` adds the vocabulary progress and quiz tables. Existing JWTs (pre-`sessions`) are rejected, so everyone signs in once after deploying this version.
+   Migration `0002` backfills existing accounts to the placement path so nothing changes for them; brand-new accounts see `/onboarding`. Migration `0003` adds the vocabulary progress and quiz tables. Migration `0004` adds the Quest Arena rooms, players, and answers tables (including the partial unique index for the first-answer bonus). Existing JWTs (pre-`sessions`) are rejected, so everyone signs in once after deploying this version.
 
 4. Deploy. Build command: `npm run build`. No `vercel.json` required.
 5. Change the seeded admin password immediately after first login.
@@ -354,6 +381,7 @@ The `pg` driver is marked as a server external package, so it is not bundled int
 - Registration ignores any client-supplied `role`; all public accounts are `user` and active immediately.
 - Username availability lookups are rate-limited per IP; the unique index remains the source of truth.
 - Vocabulary review and quiz submissions are validated and graded server-side; XP is capped per day to prevent farming.
+- Quest Arena answers are validated server-side; correct answers and scores are withheld while a game is live, one answer per player per question is enforced, and the first-answer bonus uses a partial unique index.
 - Mutation routes validate the `Origin` header against `Host`.
 - Input is validated with Zod; database access is parameterized through Drizzle.
 - `.env` is git-ignored. Never commit real Neon credentials or JWT secrets.
@@ -366,6 +394,7 @@ The `pg` driver is marked as a server external package, so it is not bundled int
 - **TTS quality** depends on the voices installed in the user's browser/OS. The app falls back to any available English voice.
 - **TOEFL scores are estimates** based on the conversion table in the brief, not official ETS scores.
 - **No speaking module** (out of scope in v1), no email delivery, no PWA/service worker.
+- **Quest Arena uses polling** (1.5s) instead of WebSockets, so live updates can lag by up to ~1.5s; the server still decides the first-answer bonus, so scoring stays fair.
 - The local Docker database uses port **5433** to avoid clashing with an existing PostgreSQL on 5432.
 
 ---
@@ -377,8 +406,11 @@ npm run typecheck
 npm run build
 npx tsx scripts/validate-content.ts
 npx tsx scripts/validate-toefl.ts
+npm run vocab:validate
+npm run minigame:validate
 npm run dev            # in another terminal
 npx tsx scripts/smoke-test.ts
+node scripts/games-browser-test.mjs
 ```
 
-The smoke test covers registration, placement scoring, level switching, level guard, lessons, exam pass/fail gates, capstone promotion, Mistake Bank mastery, TOEFL mini/full/practice scoring, TOEFL mistake integration, profile, admin reset/status guards, deactivation, forced password change, and recovery-code rotation.
+The smoke test covers registration, placement scoring, level switching, level guard, lessons, exam pass/fail gates, capstone promotion, Mistake Bank mastery, TOEFL mini/full/practice scoring, TOEFL mistake integration, Quest Arena (create/join/start, first-answer bonus, hidden scores, crown, XP), profile, admin reset/status guards, deactivation, forced password change, and recovery-code rotation.

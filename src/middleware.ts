@@ -9,6 +9,7 @@ const PROTECTED_PREFIXES = [
   "/onboarding",
   "/vocab",
   "/toefl",
+  "/games",
   "/review",
   "/profile",
   "/admin",

@@ -9,6 +9,8 @@ export const XP_REWARDS = {
   placement: 0,
   vocabStudy: 10,
   vocabQuiz: 15,
+  minigameParticipant: 25,
+  minigameChampion: 40,
 } as const;
 
 export function dailyGoalLabel(goalXp: number): string {

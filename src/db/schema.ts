@@ -249,6 +249,110 @@ export const userBadges = pgTable(
   (table) => [uniqueIndex("user_badges_user_code_unique").on(table.userId, table.badgeCode)],
 );
 
+/**
+ * Mini game rooms ("Quest Arena"). State is server-authoritative so multiple
+ * serverless instances stay in sync; clients poll the state endpoint.
+ */
+export const gameRooms = pgTable(
+  "game_rooms",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    roomCode: varchar("room_code", { length: 8 }).notNull(),
+    hostUserId: uuid("host_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: varchar("status", { length: 16 }).notNull().default("waiting"),
+    targetLevel: varchar("target_level", { length: 4 }),
+    questionIds: jsonb("question_ids").$type<string[]>().notNull().default([]),
+    currentQuestionIndex: integer("current_question_index").notNull().default(0),
+    phase: varchar("phase", { length: 16 }).notNull().default("question"),
+    questionStartedAt: timestamp("question_started_at", { withTimezone: true }),
+    phaseEndsAt: timestamp("phase_ends_at", { withTimezone: true }),
+    closedReason: varchar("closed_reason", { length: 32 }),
+    /** Implementation addition: marks the single point where XP is awarded. */
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("game_rooms_room_code_unique").on(table.roomCode),
+    index("game_rooms_status_idx").on(table.status),
+    index("game_rooms_host_idx").on(table.hostUserId),
+    check("game_rooms_status_check", sql`${table.status} in ('waiting', 'playing', 'finished', 'closed')`),
+    check("game_rooms_phase_check", sql`${table.phase} in ('question', 'reveal')`),
+    check(
+      "game_rooms_index_check",
+      sql`${table.currentQuestionIndex} >= 0 and ${table.currentQuestionIndex} < 20`,
+    ),
+  ],
+);
+
+/** One seat per user per room; maximum 4 seats is enforced in the service. */
+export const gamePlayers = pgTable(
+  "game_players",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => gameRooms.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    isHost: boolean("is_host").notNull().default(false),
+    score: integer("score").notNull().default(0),
+    correctCount: integer("correct_count").notNull().default(0),
+    firstBonusCount: integer("first_bonus_count").notNull().default(0),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    leftAt: timestamp("left_at", { withTimezone: true }),
+    xpAwardedAt: timestamp("xp_awarded_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("game_players_room_user_unique").on(table.roomId, table.userId),
+    index("game_players_room_idx").on(table.roomId),
+  ],
+);
+
+/**
+ * Answers. The partial unique index guarantees exactly one "first submission"
+ * per room/question, which makes the +1 speed bonus race-free.
+ */
+export const gameAnswers = pgTable(
+  "game_answers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => gameRooms.id, { onDelete: "cascade" }),
+    questionIndex: integer("question_index").notNull(),
+    questionId: varchar("question_id", { length: 32 }).notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    selectedOption: varchar("selected_option", { length: 1 }).notNull(),
+    isCorrect: boolean("is_correct").notNull(),
+    isFirstSubmission: boolean("is_first_submission").notNull().default(false),
+    pointsAwarded: integer("points_awarded").notNull().default(0),
+    answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("game_answers_room_question_user_unique").on(
+      table.roomId,
+      table.questionIndex,
+      table.userId,
+    ),
+    uniqueIndex("game_answers_one_first_submission")
+      .on(table.roomId, table.questionIndex)
+      .where(sql`${table.isFirstSubmission} = true`),
+    index("game_answers_room_question_idx").on(table.roomId, table.questionIndex),
+    check("game_answers_option_check", sql`${table.selectedOption} in ('A', 'B', 'C', 'D')`),
+    check("game_answers_points_check", sql`${table.pointsAwarded} in (0, 10, 11)`),
+  ],
+);
+
+export type GameRoomRow = typeof gameRooms.$inferSelect;
+export type GamePlayerRow = typeof gamePlayers.$inferSelect;
+export type GameAnswerRow = typeof gameAnswers.$inferSelect;
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type SessionRow = typeof sessions.$inferSelect;

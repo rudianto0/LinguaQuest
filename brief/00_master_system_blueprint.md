@@ -2,12 +2,12 @@
 
 Dokumen ini adalah **spesifikasi induk (Single Source of Truth)** untuk membangun aplikasi belajar bahasa Inggris berbasis web (*mobile-first responsive web app*, tanpa instalasi PWA) yang interaktif, menyenangkan, 100% gratis tanpa API key, dan siap di-deploy di infrastruktur gratisan. Dokumen ini dirancang khusus agar dapat langsung dieksekusi secara bertahap oleh AI Coding Agent.
 
-> **Status dokumen (14 Des 2026):** sudah disinkronkan dengan implementasi aktual di repo `LinguaQuest`. Perubahan utama dibanding versi awal: onboarding dengan pilihan jalur belajar, sesi server-side, modul Bank Kata 1.000 kosakata, TOEFL Section Practice, dan skema database baru. Target pedagogis yang belum terpenuhi (volume kosakata, panjang bacaan, progresi bahasa) **tetap dipertahankan** dan ditandai sebagai *gap* di setiap brief level.
+> **Status dokumen (14 Des 2026):** sudah disinkronkan dengan implementasi aktual di repo `LinguaQuest`. Perubahan utama dibanding versi awal: onboarding dengan pilihan jalur belajar, sesi server-side, modul Bank Kata 1.000 kosakata, TOEFL Section Practice, Mini Games Multiplayer "Quest Arena", dan skema database baru. Target pedagogis yang belum terpenuhi (volume kosakata, panjang bacaan, progresi bahasa) **tetap dipertahankan** dan ditandai sebagai *gap* di setiap brief level.
 
 ## 1. Visi Produk & Ruang Lingkup (Scope)
 
 ### 1.1 Tujuan Utama
-Membangun aplikasi web belajar bahasa Inggris yang terasa seperti **Duolingo / Binguo** (gamifikasi, interaktif, *bite-sized lessons*, responsif di HP dan desktop) dengan kurikulum terstruktur dari **CEFR A1 hingga C2**, **onboarding awal** (pilihan mengikuti Placement Test atau langsung mulai dari A1), **penjagaan progres level ketat**, **Bank Kata 1.000 kosakata**, serta modul **Simulasi TOEFL ITP**.
+Membangun aplikasi web belajar bahasa Inggris yang terasa seperti **Duolingo / Binguo** (gamifikasi, interaktif, *bite-sized lessons*, responsif di HP dan desktop) dengan kurikulum terstruktur dari **CEFR A1 hingga C2**, **onboarding awal** (pilihan mengikuti Placement Test atau langsung mulai dari A1), **penjagaan progres level ketat**, **Bank Kata 1.000 kosakata**, **Mini Games Multiplayer "Quest Arena"**, serta modul **Simulasi TOEFL ITP**.
 
 ### 1.2 Keputusan Arsitektur & Batasan Wajib
 
@@ -19,6 +19,7 @@ Membangun aplikasi web belajar bahasa Inggris yang terasa seperti **Duolingo / B
 | **Fitur Speaking** | **Di luar ruang lingkup (Out of Scope v1)** | Menghindari ketergantungan STT API berbayar dan inkonsistensi browser mobile/iOS. |
 | **Onboarding & Level Guard** | **Onboarding wajib** dengan 2 pilihan: ikut **Placement Test** (menentukan level awal `A1`–`C1`) atau **mulai dari A1** tanpa tes; **Penjagaan Level Ketat** | User **boleh mundur** ke level lebih rendah untuk review, tetapi **diblokir maju** ke level lebih tinggi sebelum lulus `current_level`. Pilihan disimpan di `onboarding_path`; setelah `placement_completed = TRUE`, jalur tidak dapat diubah lagi. |
 | **Simulasi Ujian** | **TOEFL ITP Only** (Listening, Structure, Reading) + mode latihan per seksi | 100% dapat dinilai otomatis (*auto-gradable*) dengan konversi skor resmi 310–677. |
+| **Mini Games Multiplayer** | **Quest Arena**: create/join room dengan kode, 2–4 pemain, 20 soal dari bank 100, timer 20 detik, bonus jawaban benar tercepat | Sinkronisasi **Server-Authoritative Smart Polling** (tanpa WebSocket) agar tetap berjalan di Vercel Free Tier; skor baru dibuka saat game selesai. |
 | **Autentikasi & Role** | Username + Password + Display Name + **Recovery Code**; **2 Role (`admin` & `user`)**; **sesi server-side** | Tanpa email/data sensitif; password & recovery code di-hash (`bcryptjs`). User daftar langsung aktif; admin dibuat lewat **seeder** untuk manajemen status & reset password darurat. JWT dibacking tabel `sessions` sehingga bisa dicabut kapan saja. |
 | **Infrastruktur** | 100% Free Tier tanpa VPS | **Vercel Hobby** (hosting & API) + **Neon PostgreSQL** (production). Untuk pengembangan lokal tersedia **Docker Compose** PostgreSQL 17 pada port 5433. |
 
@@ -43,8 +44,8 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 ### Struktur Folder Proyek (aktual)
 ```text
 /
-├── brief/                     # Dokumen spesifikasi ini (00–07)
-├── drizzle/                   # Migrasi SQL + snapshot (0000–0003)
+├── brief/                     # Dokumen spesifikasi ini (00–09)
+├── drizzle/                   # Migrasi SQL + snapshot (0000–0004)
 ├── public/                    # favicon, aset statis
 ├── scripts/                   # Seed/validate/build/smoke-test/browser-test
 │   ├── curriculum/            # Seed + builder A1–C2
@@ -55,17 +56,19 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 │   ├── validate-content.ts
 │   ├── validate-toefl.ts
 │   ├── validate-vocab.ts
+│   ├── validate-minigames.ts
 │   ├── smoke-test.ts
-│   └── browser-test.mjs
+│   ├── browser-test.mjs
+│   └── games-browser-test.mjs
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/            # /login, /register, /recover
-│   │   ├── (app)/             # /learn, /vocab, /toefl, /profile (memakai AppShell)
+│   │   ├── (app)/             # /learn, /games, /vocab, /toefl, /profile (memakai AppShell)
 │   │   ├── (focus)/           # /onboarding, /placement, /lesson/[id], /exam/[unitId],
 │   │   │                      # /review, /toefl/test/[packageId], /vocab/practice
 │   │   ├── (admin)/           # /admin (role admin)
 │   │   └── api/               # auth, onboarding, placement, lessons, exams,
-│   │                          # progress, review, vocab, toefl, profile, admin
+│   │                          # progress, review, vocab, toefl, games, profile, admin
 │   ├── components/
 │   │   ├── ui/                # Modal, Logo, ProgressBar, dll.
 │   │   ├── lesson/            # ExerciseRenderer, AudioButton
@@ -73,6 +76,7 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 │   │   ├── admin/             # User management
 │   │   ├── toefl/             # ToeflTestRunner, ToeflReviewClient
 │   │   ├── vocab/             # VocabExplorer, VocabPractice
+│   │   ├── games/             # GameHub, GameRoom (Quest Arena)
 │   │   ├── placement/         # PlacementRunner
 │   │   ├── onboarding/        # OnboardingChoice
 │   │   ├── session/           # IdleSessionGuard
@@ -82,6 +86,7 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 │   │   ├── curriculum/        # a1.json … c2.json
 │   │   ├── placement.json     # 20 soal placement (English, 4 opsi)
 │   │   ├── toefl/             # mini-1.json, full-1.json
+│   │   ├── minigames/         # quiz-bank-100.json
 │   │   └── vocab/             # bank-1000.json
 │   ├── db/
 │   │   ├── index.ts           # Pool `pg` + Drizzle client
@@ -99,7 +104,10 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 │       ├── gamification.ts    # XP, streak, badge, mistake bank
 │       ├── progress.ts        # Snapshot progres & path
 │       ├── toefl/             # tipe, scoring, review
-│       └── vocab/             # tipe, progress SRS, util
+│       ├── vocab/             # tipe, progress SRS, util
+│       ├── minigame-engine.ts # Aturan game, midpoint level, pemilihan soal
+│       ├── minigame-service.ts # Query/mutasi room, timer, skor, XP
+│       └── minigame-types.ts  # Kontrak state/leaderboard
 ├── docker-compose.yml
 ├── drizzle.config.ts
 ├── .env.example
@@ -109,7 +117,7 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 ## 3. Sistem Autentikasi, Role (RBAC) & Manajemen Admin
 
 Aplikasi memiliki **2 Role** yang dipisahkan secara tegas:
-- **`user` (Student/Pengguna):** Dapat mendaftar mandiri, langsung aktif, wajib menyelesaikan **onboarding** (Placement Test atau mulai dari A1), mengakses materi sesuai aturan Level Guard, Mistake Bank, Simulasi TOEFL ITP, Bank Kata, dan reset password mandiri lewat Recovery Code.
+- **`user` (Student/Pengguna):** Dapat mendaftar mandiri, langsung aktif, wajib menyelesaikan **onboarding** (Placement Test atau mulai dari A1), mengakses materi sesuai aturan Level Guard, Mistake Bank, Simulasi TOEFL ITP, Bank Kata, Mini Games Arena, dan reset password mandiri lewat Recovery Code.
 - **`admin` (Pengelola User):** Dibuat melalui **script seeder** (tidak bisa didaftarkan dari `/register`), bertugas khusus mengelola status aktif/nonaktif akun `user` serta melakukan reset password darurat bagi `user` yang lupa password sekaligus lupa Recovery Code.
 
 ### 3.1 Alur Registrasi Publik (`/register`)
@@ -248,6 +256,8 @@ Level (A1, A2, B1, B2, C1, C2)
 | TOEFL Section Practice | +15 |
 | Bank Kata — flashcard 20 kata (maks. 1×/hari) | +10 |
 | Bank Kata — quiz ≥70% (maks. 2×/hari) | +15 |
+| Mini Games — peserta | +25 |
+| Mini Games — juara (mahkota) | +40 |
 | Placement Test | 0 |
 - **Anti-farming:** mengulang lesson/exam tetap menyimpan best score tetapi tidak memberi XP lagi; attempt Bank Kata dicatat di `vocab_quiz_attempts` dan dibatasi per hari.
 - **Mistake Bank (Spaced Repetition Sederhana):** Soal salah dari lesson, unit exam, dan TOEFL otomatis tersimpan di `mistake_bank` untuk diulang di tab **Review**; ditandai *mastered* setelah dijawab benar 2 kali berturut-turut.
@@ -259,6 +269,23 @@ Level (A1, A2, B1, B2, C1, C2)
 - **Mode:** flashcard (tandai hafal/belum), quiz `word → meaning` 10 soal, dan listening (dengar kata → pilih arti).
 - **SRS ringan:** status `new → learning → mastered`; benar 3× berturut-turut menjadi `mastered`; jawaban salah mengembalikan kata dalam 10 menit; interval review 1/3/7 hari.
 - Progress tersimpan server-side di `vocab_progress`; attempt tersimpan di `vocab_quiz_attempts`.
+
+### 4.6 Mini Games Multiplayer — "Quest Arena"
+Spesifikasi lengkap ada di `08_mini_games_multiplayer_brief.md` dan bank soal di `09_minigame_quiz_bank_100.md`.
+
+- **Room:** `/games` (hub) dan `/games/[code]` (lobby → arena → podium). Host membuat room (kode 6 karakter tanpa `0/O/1/I/L`), pemain lain join. Minimal **2**, maksimal **4** pemain; game tidak bisa dimulai sendirian.
+- **Soal:** **20 soal** unik diacak dari bank **100 soal** (`src/data/minigames/quiz-bank-100.json`; distribusi A1 16, A2 17, B1 17, B2 17, C1 17, C2 16).
+- **Level tengah room:** `targetRank = round(rata-rata LEVEL_RANK pemain)`; komposisi soal:
+  - rank 2–5: 12 soal level target + 4 lebih mudah + 4 lebih sulit;
+  - rank 1: 14 A1 + 6 A2; rank 6: 14 C2 + 6 C1.
+  - Urutan 20 soal di-shuffle dan disimpan di `game_rooms.question_ids` agar identik untuk semua pemain.
+- **Timer:** **20 detik** per soal, lalu **reveal 3 detik**, otomatis lanjut. Timer dihitung server (`question_started_at` / `phase_ends_at`) dan hanya menampilkan sisa waktu di client.
+- **Skor:** jawaban benar **+10**; bonus **+1** hanya untuk **submission pertama secara absolut** pada soal itu **dan** jawabannya benar (total **11**). Jika submission pertama salah, bonus hangus untuk soal tersebut.
+- **Leaderboard:** skor, `correctCount`, dan `firstBonusCount` **disembunyikan selama `status === 'playing'`**; baru dikirim saat `status === 'finished'`. Peringkat: skor desc, lalu bonus tercepat desc. Pemain dengan skor tertinggi (termasuk seri) mendapat **mahkota**; jika semua skor 0, tidak ada mahkota.
+- **XP:** peserta **+25**, juara **+40**, diberikan sekali saat game selesai (guard `finished_at` + `xp_awarded_at`).
+- **Lifecycle:** `waiting` → `playing` → `finished`, atau `closed` (host menutup / host keluar dari lobby / lobby >2 jam). Pemain non-host boleh keluar; jika pemain aktif tersisa <2 saat bermain, game langsung selesai.
+- **Sinkronisasi:** client polling `GET /api/games/rooms/[code]/state` setiap **1,5 detik** (tanpa WebSocket). Server melakukan *lazy auto-advance* di endpoint state/answer dengan **row lock** pada room, sehingga aman untuk multi-instance/serverless.
+- **Anti-cheat:** `correctOption` dan explanation tidak dikirim saat fase question; skor tidak dikirim saat playing; satu jawaban per pemain per soal (unique index); bonus pertama dijamin **partial unique index** `(room_id, question_index) WHERE is_first_submission`.
 
 ## 5. Spesifikasi Audio & Pelafalan (100% Tanpa API Key)
 
@@ -437,9 +464,64 @@ CREATE TABLE user_badges (
   earned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE(user_id, badge_code)
 );
+
+-- 11. Room Mini Games (Quest Arena)
+CREATE TABLE game_rooms (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  room_code VARCHAR(8) UNIQUE NOT NULL,
+  host_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status VARCHAR(16) NOT NULL DEFAULT 'waiting'
+    CHECK (status IN ('waiting', 'playing', 'finished', 'closed')),
+  target_level VARCHAR(4),                     -- 'A1'..'C2'
+  question_ids JSONB NOT NULL DEFAULT '[]',    -- 20 id soal teracak
+  current_question_index INT NOT NULL DEFAULT 0,
+  phase VARCHAR(16) NOT NULL DEFAULT 'question'
+    CHECK (phase IN ('question', 'reveal')),
+  question_started_at TIMESTAMPTZ,
+  phase_ends_at TIMESTAMPTZ,
+  closed_reason VARCHAR(32),
+  finished_at TIMESTAMPTZ,                     -- tambahan implementasi (guard XP)
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (current_question_index >= 0 AND current_question_index < 20)
+);
+
+-- 12. Pemain dalam room
+CREATE TABLE game_players (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  room_id UUID NOT NULL REFERENCES game_rooms(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  is_host BOOLEAN NOT NULL DEFAULT FALSE,
+  score INT NOT NULL DEFAULT 0,
+  correct_count INT NOT NULL DEFAULT 0,
+  first_bonus_count INT NOT NULL DEFAULT 0,
+  joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  left_at TIMESTAMPTZ,
+  xp_awarded_at TIMESTAMPTZ,                   -- tambahan implementasi (guard XP)
+  UNIQUE(room_id, user_id)
+);
+
+-- 13. Jawaban per soal
+CREATE TABLE game_answers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  room_id UUID NOT NULL REFERENCES game_rooms(id) ON DELETE CASCADE,
+  question_index INT NOT NULL,
+  question_id VARCHAR(32) NOT NULL,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  selected_option VARCHAR(1) NOT NULL CHECK (selected_option IN ('A', 'B', 'C', 'D')),
+  is_correct BOOLEAN NOT NULL,
+  is_first_submission BOOLEAN NOT NULL DEFAULT FALSE,
+  points_awarded INT NOT NULL DEFAULT 0 CHECK (points_awarded IN (0, 10, 11)),
+  answered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(room_id, question_index, user_id)
+);
+
+CREATE UNIQUE INDEX idx_one_first_submission
+  ON game_answers (room_id, question_index)
+  WHERE is_first_submission = TRUE;
 ```
 
-> **Sumber kebenaran skema:** `src/db/schema.ts` (Drizzle). Blok SQL di atas adalah ringkasan; migrasi aktual ada di `drizzle/0000`–`drizzle/0003`, dan `npm run db:generate` dipakai untuk membuat migrasi baru.
+> **Sumber kebenaran skema:** `src/db/schema.ts` (Drizzle). Blok SQL di atas adalah ringkasan; migrasi aktual ada di `drizzle/0000`–`drizzle/0004`, dan `npm run db:generate` dipakai untuk membuat migrasi baru.
 
 ## 8. Kontrak JSON Schema Kurikulum (TypeScript Interfaces)
 
@@ -579,16 +661,16 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 | **Canvas** | `#F7F9FC` | Latar halaman aplikasi. |
 
 ### 9.2 Navigasi Responsif
-- **Mobile (`< 768px`):** Top Header (Logo, Level Switcher, Streak, Daily XP, Logout) + Bottom Bar **5 tab** (**Belajar**, **Bank Kata**, **Review**, **TOEFL**, **Profil**) dengan grid `grid-cols-5`.
+- **Mobile (`< 768px`):** Top Header (Logo, Level Switcher, Streak, Daily XP, Logout) + Bottom Bar **6 tab** (**Belajar**, **Arena**, **Bank Kata**, **Review**, **TOEFL**, **Profil**) dengan grid `grid-cols-6`.
 - **Focus mode (`(focus)` group):** menyembunyikan AppShell sepenuhnya untuk `/onboarding`, `/placement`, `/lesson/[id]`, `/exam/[unitId]`, `/review`, `/toefl/test/[packageId]`, dan `/vocab/practice`.
-- **Desktop (`>= 768px`):** Left Sidebar (5 tab + **Admin Panel** khusus admin), area konten `max-width: 1180px`. Tidak ada panel widget kanan; Daily Goal dan Streak Calendar ditampilkan sebagai kartu di halaman `/learn`.
+- **Desktop (`>= 768px`):** Left Sidebar (6 tab + **Admin Panel** khusus admin), area konten `max-width: 1180px`. Tidak ada panel widget kanan; Daily Goal dan Streak Calendar ditampilkan sebagai kartu di halaman `/learn`.
 - **Halaman `/admin`:** ringkasan jumlah user (Total, Aktif, Nonaktif), pencarian, filter status, dan aksi cepat **Aktif/Nonaktif** serta **Reset Password**.
 - **Warna & komponen:** token Tailwind (`brand`, `sky`, `gold`, `toefl`, `coral`, `ink`, `muted`, `locked`, `canvas`) sesuai §9.1; tombol utama memakai `.btn-3d` dengan border bawah 4px.
 
 ## 10. Roadmap Eksekusi & Status Implementasi
 
 1. **Phase 1 — Foundation, Auth, RBAC, Admin Seeder & Database — SELESAI**
-   - Next.js 15 (App Router, TS), Tailwind v4, Framer Motion, Drizzle + `pg`, migrasi 0000–0003.
+   - Next.js 15 (App Router, TS), Tailwind v4, Framer Motion, Drizzle + `pg`, migrasi 0000–0004.
    - `/register`, `/login`, `/recover`, middleware RBAC, `/admin`.
    - **Sesi server-side** (`sessions`): idle timeout, peringatan, batas sesi, revoke, logout multi-tab.
    - Recovery code hashing + rotasi + pencabutan sesi.
@@ -606,16 +688,19 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
    - Mini 35 soal, Full 140 soal, Section Practice, one-play audio, Error Identification, split-pane/bottom-sheet reading, konversi 310–677, review + Mistake Bank, autosave `localStorage`.
 6. **Phase 6 — Bank Kata 1.000 Kosakata — SELESAI**
    - Dataset 1.000 kata, 50 grup, flashcard/quiz/listening, SRS, XP caps, 3 badge.
-7. **Phase 7 — Mini Games Multiplayer — BELUM DIIMPLEMENTASIKAN**
-   - Rencana: room create/join dengan kode, 20 soal, 4 opsi, skor server-side, bonus jawaban benar tercepat, leaderboard akhir.
-   - Belum ada tabel/route/komponen di repo; jangan dianggap bagian dari implementasi saat ini.
+7. **Phase 7 — Mini Games Multiplayer "Quest Arena" — SELESAI**
+   - Hub `/games`, lobby room 2–4 pemain dengan kode 6 karakter, arena 20 soal, timer 20 detik + reveal 3 detik, leaderboard akhir dengan mahkota.
+   - Bank 100 soal (`09_minigame_quiz_bank_100.md`) dengan pemilihan *Midpoint Band*; skor server-side (+10 benar, +1 bonus submission pertama yang benar).
+   - Sinkronisasi polling 1,5 detik, auto-advance, partial unique index untuk bonus, skor tersembunyi sampai selesai.
+   - XP +25 peserta / +40 juara.
 
 ### 10.1 Verifikasi & Testing
 - `npm run typecheck` — TypeScript strict.
 - `npm run build` — production build.
-- `npx tsx scripts/validate-content.ts`, `validate-toefl.ts`, `npm run vocab:validate` — validasi konten.
-- `npx tsx scripts/smoke-test.ts` — **43 smoke checks** (auth, onboarding, placement, level guard, lesson, exam, mistake bank, TOEFL, admin, session/recovery).
-- `node scripts/browser-test.mjs` — headless Chrome + screenshot ke `.screenshots/`.
+- `npx tsx scripts/validate-content.ts`, `validate-toefl.ts`, `validate-vocab.ts`, `validate-minigames.ts` — validasi konten.
+- `npx tsx scripts/smoke-test.ts` — **44 smoke checks** (auth, onboarding, placement, level guard, lesson, exam, mistake bank, TOEFL, mini games, admin, session/recovery).
+- `node scripts/browser-test.mjs` — headless Chrome untuk alur utama.
+- `node scripts/games-browser-test.mjs` — uji 2 pemain (create/join/start/answer/reveal/podium) + screenshot.
 - Migration & seed: `npm run db:setup`.
 
 ## 11. Indeks Dokumen Brief Terpisah
@@ -626,8 +711,9 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 5. `05_curriculum_c1_advanced.md` — Silabus lengkap, aturan akses, & contoh JSON Level C1.
 6. `06_curriculum_c2_proficiency.md` — Silabus lengkap, aturan akses, & contoh JSON Level C2.
 7. `07_toefl_itp_simulation_brief.md` — Spesifikasi engine, tabel skor 310–677, & bank soal TOEFL ITP.
-
-Dokumen `08_mini_games_brief.md` akan dibuat bersamaan dengan implementasi fitur Mini Games Multiplayer (saat ini belum ada di repo).
+8. `08_mini_games_multiplayer_brief.md` — Aturan, arsitektur polling, skema, API, dan UX Quest Arena.
+9. `09_minigame_quiz_bank_100.md` — Bank 100 soal pilihan ganda untuk Mini Games.
 
 ## 12. Riwayat Perubahan Brief
 - **14 Des 2026** — Sinkronisasi dengan implementasi: onboarding 2 jalur (placement opsional), sesi server-side + revocation, Placement Test English, Bank Kata 1.000 kosakata, TOEFL Section Practice, skema DB aktual (10 tabel), struktur kurikulum 46 unit/pool 23/L4 8 soal, navigasi 5 tab, dan status testing. Target konten yang belum terpenuhi ditandai sebagai *gap* di brief 01–06 dan 07.
+- **14 Des 2026** — Implementasi Mini Games Multiplayer "Quest Arena" (brief 08 & 09): 3 tabel baru, bank 100 soal, API `/api/games/rooms/*`, halaman `/games`, navigasi 6 tab, dan testing 2 pemain.
