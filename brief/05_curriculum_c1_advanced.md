@@ -12,7 +12,9 @@ Dokumen ini adalah panduan penyusunan materi dan pembuatan file `src/data/curric
 | **Target Kosakata** | ~1.000+ kata tingkat lanjut (AWL Sublist 5–10, *formal verbs*, *hedging language*, *academic collocations*, *idioms*). |
 | **Panjang Teks Reading** | 320–450 kata (teks akademik padat: antropologi, astronomi, ekonomi makro, sejarah seni, ilmu lingkungan). |
 | **Audio & Pelafalan** | Fokus pada pelafalan kata akademik sulit (`ubiquitous`, `dichotomy`, `albeit`, `paradigm`, `phenomenon`), *stress shift* antara noun vs verb (`REcord` vs `reCORD`, `CONtrast` vs `conTRAST`). |
-| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool minimal 20 soal). |
+| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool **23 soal**). |
+
+**Catatan status implementasi (14 Des 2026):** 8 unit × 4 lesson; jumlah soal L1 7, L2 7, L3 6, L4 8; pool 23 soal; **5 kartu kosakata/unit** (40 kata/level); rata-rata bacaan **118 kata** (target 320–450 belum tercapai). Konten seed masih dominan Indonesian; target 95% Inggris belum terpenuhi. Target di tabel atas tetap menjadi roadmap.
 
 ### Capaian Belajar (CEFR C1 Can-Do)
 - Menguasai *Negative & Adverbial Inversion*, *Cleft Sentences*, *Subjunctive Mood*, dan *Appositives* kompleks.
@@ -37,11 +39,13 @@ Unit **C1-U8** memiliki flag `isLevelCapstone: true` — lulus ujian unit ini ot
 
 ## 3. Struktur Wajib 4 Lesson per Unit
 
-1. **Lesson 1 (`focus: "vocab"`):** 3 `vocab_intro` (kata C1/AWL + catatan *word stress* & kolokasi wajib), 3 `multiple_choice` (*precision & nuance*).
-2. **Lesson 2 (`focus: "listening"`):** 2 `listening_dialogue` (1 dialog panjang kampus + 1 monolog kuliah pendek via `Narrator` voice), 3 `fill_in_blank` (struktur formal/inversi).
-3. **Lesson 3 (`focus: "reading"`):** 1 bacaan akademik 350–420 kata dengan 4 pertanyaan tingkat tinggi (*Inference*, *Author's Attitude*, *Rhetorical Purpose*, *Best Paraphrase*).
-4. **Lesson 4 (`focus: "mixed"`):** 10 soal intensif berformat kombinasi *Sentence Completion*, *Subtle Error Detection*, dan *Paraphrase Matching*.
-5. **Unit Mastery Exam:** Pool minimal 20 soal, 10 soal acak per percobaan, passing grade **80%**.
+1. **Lesson 1 (`focus: "vocab"`):** 3 kartu `vocab_intro` (kata C1/AWL + catatan kolokasi), 2 soal `audio_match`, 2 soal `multiple_choice` — **7 soal**.
+2. **Lesson 2 (`focus: "listening"`):** 2 kartu `vocab_intro` tambahan, 2 soal `audio_match`, 2 soal `sentence_builder`, 1 soal `listening_dialogue` — **7 soal**.
+3. **Lesson 3 (`focus: "reading"`):** 2 soal `fill_in_blank`, 2 soal `sentence_builder`, 2 soal `reading_passage` — **6 soal**.
+4. **Lesson 4 (`focus: "mixed"`):** 8 soal campuran (2 `multiple_choice`, 1 `audio_match`, 2 `fill_in_blank`, 1 `sentence_builder`, 1 `listening_dialogue`, 1 `reading_passage`) — **8 soal**.
+5. **Unit Mastery Exam:** pool **23 soal**, 10 soal acak per percobaan, passing grade **80%**.
+
+Varian fokus level tetap dijaga lewat isi seed; jumlah soal mengikuti struktur generik builder di atas.
 
 ## 4. Aturan Kualitas Soal & Distractor (Khusus C1)
 

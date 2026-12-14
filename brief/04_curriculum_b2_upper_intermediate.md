@@ -12,7 +12,9 @@ Dokumen ini adalah panduan penyusunan materi dan pembuatan file `src/data/curric
 | **Target Kosakata** | ~900–1.000 kata baru (mulai memasukkan *Academic Word List / AWL*, kosakata bisnis, sains populer, dan *idiomatic expressions*). |
 | **Panjang Teks Reading** | 220–320 kata (teks akademik pendek ala TOEFL: biologi, sejarah, psikologi, teknologi, ekonomi). |
 | **Audio & Pelafalan** | Fokus pada pelafalan kata akademik sering salah baca (`determine`, `archive`, `epitome`, `hierarchy`, `subtle`), intonasi keraguan vs kepastian (*modal deduction*). |
-| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool minimal 20 soal). |
+| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool **23 soal**). |
+
+**Catatan status implementasi (14 Des 2026):** 8 unit × 4 lesson; jumlah soal L1 7, L2 7, L3 6, L4 8; pool 23 soal; **5 kartu kosakata/unit** (40 kata/level); rata-rata bacaan **108 kata** (target 220–320 belum tercapai). Prompt generate sudah English, tetapi konten seed masih Indonesian; target 80% Inggris / 20% Indonesia belum terpenuhi. Target di tabel atas tetap menjadi roadmap.
 
 ### Capaian Belajar (CEFR B2 Can-Do)
 - Menguasai struktur tata bahasa inti TOEFL ITP: *Reduced Relative Clauses*, *Participle Phrases*, *Parallel Structure*, *Subject-Verb Agreement* pada kalimat panjang, dan *Gerund vs Infinitive*.
@@ -37,11 +39,13 @@ Unit **B2-U8** memiliki flag `isLevelCapstone: true` — lulus ujian unit ini ot
 
 ## 3. Struktur Wajib 4 Lesson per Unit
 
-1. **Lesson 1 (`focus: "vocab"`):** 3 `vocab_intro` (kosakata AWL + pelafalan sering salah + contoh kalimat akademik), 2 `audio_match`, 3 `multiple_choice` (*vocabulary in context*).
-2. **Lesson 2 (`focus: "listening"`):** 2 `listening_dialogue` (gaya TOEFL Part A & Part B — fokus *implied meaning*, nada setuju/tidak setuju, *idiom* kampus), 3 `fill_in_blank` (struktur kalimat B2).
-3. **Lesson 3 (`focus: "reading"`):** 1 bacaan akademik 250–300 kata dengan 4 pertanyaan beragam (*Main Idea*, *Detail*, *Vocab in Context*, *Inference*).
-4. **Lesson 4 (`focus: "mixed"`):** 8–10 soal campuran termasuk format **TOEFL Structure** (melengkapi kalimat) dan **Written Expression** (menemukan bagian salah dari kalimat).
-5. **Unit Mastery Exam:** Pool minimal 20 soal, 10 soal acak per percobaan, passing grade **80%**.
+1. **Lesson 1 (`focus: "vocab"`):** 3 kartu `vocab_intro` (kosakata AWL + contoh kalimat akademik), 2 soal `audio_match`, 2 soal `multiple_choice` — **7 soal**.
+2. **Lesson 2 (`focus: "listening"`):** 2 kartu `vocab_intro` tambahan, 2 soal `audio_match`, 2 soal `sentence_builder`, 1 soal `listening_dialogue` — **7 soal**.
+3. **Lesson 3 (`focus: "reading"`):** 2 soal `fill_in_blank`, 2 soal `sentence_builder`, 2 soal `reading_passage` — **6 soal**.
+4. **Lesson 4 (`focus: "mixed"`):** 8 soal campuran (2 `multiple_choice`, 1 `audio_match`, 2 `fill_in_blank`, 1 `sentence_builder`, 1 `listening_dialogue`, 1 `reading_passage`) — **8 soal**.
+5. **Unit Mastery Exam:** pool **23 soal**, 10 soal acak per percobaan, passing grade **80%**.
+
+Varian fokus level tetap dijaga lewat isi seed; jumlah soal mengikuti struktur generik builder di atas.
 
 ## 4. Aturan Kualitas Soal & Distractor (Khusus B2)
 

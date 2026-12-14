@@ -4,7 +4,7 @@ Dokumen ini adalah spesifikasi lengkap untuk membangun modul **Simulasi TOEFL IT
 
 ## 1. Akses Modul & Mode Simulasi
 
-- **Aturan Akses:** Modul `/toefl` dapat diakses kapan saja oleh seluruh `user` yang sudah menyelesaikan **Placement Test awal** (`placement_completed === true`) sebagai tolok ukur (*benchmark*) progres independen — tidak mengubah `max_unlocked_level` CEFR, namun menampilkan rekomendasi level belajar yang relevan di dashboard.
+- **Aturan Akses:** Modul `/toefl` dapat diakses kapan saja oleh seluruh `user` yang sudah **menyelesaikan onboarding** (baik jalur Placement Test maupun langsung mulai A1; `placement_completed === true`) sebagai tolok ukur (*benchmark*) progres independen — tidak mengubah `max_unlocked_level` CEFR, namun menampilkan rekomendasi level belajar yang relevan di dashboard.
 - Karena aplikasi juga diakses lewat HP (mobile web), modul `/toefl` menyediakan **3 mode**:
 
 | Mode | Total Soal | Durasi | Komposisi | Kegunaan |
@@ -12,6 +12,12 @@ Dokumen ini adalah spesifikasi lengkap untuk membangun modul **Simulasi TOEFL IT
 | **Mini Diagnostic Test** | 35 Soal | 30 Menit | S1: 12 soal (9 mnt), S2: 11 soal (8 mnt), S3: 12 soal (13 mnt) | Cek progres cepat di HP/sela kesibukan; skor diproyeksikan ke skala 310–677. |
 | **Full TOEFL ITP Simulation** | 140 Soal | 115 Menit | S1: 50 soal (35 mnt), S2: 40 soal (25 mnt), S3: 50 soal (55 mnt) | Simulasi kondisi ujian sebenarnya (ketat, tidak bisa mundur antar-seksi). |
 | **Section Practice Mode** | Per Seksi | Bebas / Timer Opsional | Pilih khusus Listening, Structure, atau Reading | Latihan terfokus pada seksi yang skornya paling lemah; audio boleh diputar ulang. |
+
+Implementasi aktual:
+- **Mini Diagnostic:** Listening **8 Part A + 4 Part B**, Structure **6 Part A + 5 Part B**, Reading **2 passage × 6 soal = 12**.
+- **Full Simulation:** Listening **30 Part A + 8 Part B + 12 Part C**, Structure **15 Part A + 25 Part B**, Reading **5 passage × 10 soal**.
+- **Section Practice:** timer **menghitung naik** (elapsed) tanpa batas; audio boleh diputar ulang.
+- Mini & Full memakai aturan **satu kali putar** per grup audio; transcript hanya terbuka di halaman review.
 
 ## 2. Spesifikasi 3 Seksi Resmi TOEFL ITP
 
@@ -22,7 +28,7 @@ Dokumen ini adalah spesifikasi lengkap untuk membangun modul **Simulasi TOEFL IT
 - **Implementasi Multi-Voice TTS (Tanpa API Key):**
   - Gunakan `window.speechSynthesis` untuk memilih hingga **3 profil suara berbeda**: `Male` (pitch `0.92`), `Female` (pitch `1.08`), dan `Narrator` (pitch `1.0`, jeda `600ms` sebelum pertanyaan).
   - Tampilkan indikator gelombang suara + label pembicara aktif (`Man`, `Woman`, `Narrator`), **tanpa transkrip saat ujian berlangsung** (transkrip baru terbuka di halaman *Post-Exam Review*).
-  - **Aturan Pemutaran:** Mode *Full Simulation* hanya mengizinkan **1 kali putar** per audio; mode *Section Practice* boleh diputar ulang.
+  - **Aturan Pemutaran:** Mode *Full Simulation* dan *Mini Diagnostic* hanya mengizinkan **1 kali putar** per grup audio; mode *Section Practice* boleh diputar ulang.
 
 ### Section 2: Structure & Written Expression (40 Soal — 25 Menit)
 - **Part A — Structure / Sentence Completion (Soal 1–15):** Kalimat rumpang (`___`), pilih 1 dari 4 opsi (A/B/C/D).
@@ -33,12 +39,19 @@ Dokumen ini adalah spesifikasi lengkap untuk membangun modul **Simulasi TOEFL IT
 - **Komposisi:** 5 bacaan akademik (280–400 kata, bernomor baris tiap 5 baris) × 10 pertanyaan per bacaan (*Main Idea*, *Stated Detail*, *Unstated Detail*, *Pronoun Reference*, *Vocabulary in Context*, *Inference*, *Author's Tone*).
 - **UI Responsif:** Desktop memakai *split-pane* 50/50; Mobile memakai tombol melayang **"Lihat Teks Bacaan"** yang membuka *bottom sheet / drawer* teks tanpa menghilangkan posisi soal.
 
+**Status implementasi:** 5 passage (282–313 kata) × 10 soal sudah sesuai. **Nomor baris tiap 5 baris belum diimplementasikan** pada tipe `ToeflReadingPassage`/UI; ini masih gap dan dipertahankan sebagai target brief.
+
 ## 3. Sistem Konversi Skor Resmi TOEFL ITP (310–677)
 
-Implementasikan di `src/lib/toefl-scoring.ts` menggunakan tabel interpolasi resmi berikut:
+Implementasikan di `src/lib/toefl/scoring.ts` menggunakan tabel interpolasi resmi berikut:
 
 ### Rumus Skor Total
 $$\text{Total Score} = \text{round}\left(\frac{\text{Scaled}_{S1} + \text{Scaled}_{S2} + \text{Scaled}_{S3}}{3} \times 10\right)$$
+
+Implementasi aktual:
+- Nilai di antara anchor **diinterpolasi linear** (`Math.round`), bukan hanya lookup tabel.
+- Skor total **di-clamp ke 310–677**.
+- Untuk Mini Test, raw tiap seksi diproyeksikan ke total seksi penuh lebih dulu (`raw / total × 50/40/50`), baru dikonversi ke scaled.
 
 *Proyeksi untuk Mini Test (35 soal):*
 - `projectedS1 = Math.round((rawS1 / totalS1) * 50)`
@@ -74,6 +87,8 @@ $$\text{Total Score} = \text{round}\left(\frac{\text{Scaled}_{S1} + \text{Scaled
 1. **Auto-Save Lokal (`localStorage`):** Jika browser HP ter-refresh saat ujian, jawaban dan sisa timer tetap tersimpan.
 2. **Timer Peringatan:** Warna timer berubah menjadi Amber saat sisa 5 menit dan Merah saat sisa 1 menit; waktu habis otomatis lanjut ke seksi berikutnya / submit.
 3. **Grafik Progres TOEFL (`/toefl` Dashboard):** Grafik garis riwayat skor total, breakdown 3 seksi, serta tombol **"Tinjau Pembahasan & Transkrip"** dengan opsi menambahkan soal salah ke **Mistake Bank**.
+4. **XP:** Mini **+40**, Full **+100**, Section Practice **+15** (diberikan saat submit).
+5. **Review:** halaman `/toefl/review/[attemptId]` menampilkan skor, transcript, explanation, dan aksi "tambahkan ke Mistake Bank"; salah satu soal TOEFL juga dapat diulang lewat alur Review biasa.
 
 ## 5. Kontrak JSON & Contoh Seed Paket TOEFL ITP (`src/data/toefl/mini-1.json`)
 

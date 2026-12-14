@@ -13,7 +13,9 @@ Dokumen ini adalah panduan penyusunan materi dan pembuatan file `src/data/curric
 | **Panjang Teks Reading** | 380–550 kata (esai opini berkelas, kritik sastra, tulisan ilmiah mendalam, kolom editorial). |
 | **Audio & Pelafalan** | Memanfaatkan switching aksen Web Speech API (`en-US`, `en-GB`, `en-AU` jika tersedia) pada kecepatan **1.0x–1.15x**; pelafalan kata pinjaman/asing (`bourgeois`, `ennui`, `schadenfreude`, `faux pas`, `zeitgeist`). |
 | **Jumlah Unit** | **6 Unit Intensif** (lebih padat dan mendalam). |
-| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool minimal 20 soal). |
+| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool **23 soal**). |
+
+**Catatan status implementasi (14 Des 2026):** 6 unit × 4 lesson; jumlah soal L1 7, L2 7, L3 6, L4 8; pool 23 soal; **5 kartu kosakata/unit** (30 kata/level); rata-rata bacaan **130 kata** (target 380–550 belum tercapai). Konten seed masih campuran Indonesian; target 100% Inggris belum terpenuhi. Kecepatan audio baru mendukung **1.0× dan 0.68×** (rate 1.15× belum ada). Target di tabel atas tetap menjadi roadmap.
 
 ### Capaian Belajar (CEFR C2 Can-Do)
 - Memahami hampir segala sesuatu yang dibaca atau didengar secara akurat, termasuk humor halus, sarkasme, dan implikasi budaya.
@@ -36,11 +38,13 @@ Unit **C2-U6** memiliki flag `isLevelCapstone: true` — lulus ujian unit ini me
 
 ## 3. Struktur Wajib 4 Lesson per Unit
 
-1. **Lesson 1 (`focus: "vocab"`):** 3 `vocab_intro` (kata/idiom C2 lengkap dengan IPA, konotasi, dan register formal/informal), 3 `multiple_choice` (*shades of meaning*).
-2. **Lesson 2 (`focus: "listening"`):** 2 `listening_dialogue` (dialog bernuansa diplomatis/ironis atau monolog cepat lintas aksen), 3 `multiple_choice` (*pragmatic inference*).
-3. **Lesson 3 (`focus: "reading"`):** 1 bacaan esai/editorial 400–500 kata dengan 4 pertanyaan analitis (*Authorial Stance*, *Implied Criticism*, *Stylistic Effect*, *Precise Paraphrase*).
-4. **Lesson 4 (`focus: "mixed"`):** 8–10 soal *synthesis* (ellipsis, register matching, nuance correction).
-5. **Unit Mastery Exam:** Pool minimal 20 soal, 10 soal acak per percobaan, passing grade **80%**.
+1. **Lesson 1 (`focus: "vocab"`):** 3 kartu `vocab_intro` (kata/idiom C2, IPA, konotasi), 2 soal `audio_match`, 2 soal `multiple_choice` — **7 soal**.
+2. **Lesson 2 (`focus: "listening"`):** 2 kartu `vocab_intro` tambahan, 2 soal `audio_match`, 2 soal `sentence_builder`, 1 soal `listening_dialogue` — **7 soal**.
+3. **Lesson 3 (`focus: "reading"`):** 2 soal `fill_in_blank`, 2 soal `sentence_builder`, 2 soal `reading_passage` — **6 soal**.
+4. **Lesson 4 (`focus: "mixed"`):** 8 soal campuran (2 `multiple_choice`, 1 `audio_match`, 2 `fill_in_blank`, 1 `sentence_builder`, 1 `listening_dialogue`, 1 `reading_passage`) — **8 soal**.
+5. **Unit Mastery Exam:** pool **23 soal**, 10 soal acak per percobaan, passing grade **80%**.
+
+Varian fokus level tetap dijaga lewat isi seed; jumlah soal mengikuti struktur generik builder di atas.
 
 ## 4. Aturan Kualitas Soal & Distractor (Khusus C2)
 

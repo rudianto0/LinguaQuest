@@ -2,10 +2,12 @@
 
 Dokumen ini adalah **spesifikasi induk (Single Source of Truth)** untuk membangun aplikasi belajar bahasa Inggris berbasis web (*mobile-first responsive web app*, tanpa instalasi PWA) yang interaktif, menyenangkan, 100% gratis tanpa API key, dan siap di-deploy di infrastruktur gratisan. Dokumen ini dirancang khusus agar dapat langsung dieksekusi secara bertahap oleh AI Coding Agent.
 
+> **Status dokumen (14 Des 2026):** sudah disinkronkan dengan implementasi aktual di repo `LinguaQuest`. Perubahan utama dibanding versi awal: onboarding dengan pilihan jalur belajar, sesi server-side, modul Bank Kata 1.000 kosakata, TOEFL Section Practice, dan skema database baru. Target pedagogis yang belum terpenuhi (volume kosakata, panjang bacaan, progresi bahasa) **tetap dipertahankan** dan ditandai sebagai *gap* di setiap brief level.
+
 ## 1. Visi Produk & Ruang Lingkup (Scope)
 
 ### 1.1 Tujuan Utama
-Membangun aplikasi web belajar bahasa Inggris yang terasa seperti **Duolingo / Binguo** (gamifikasi, interaktif, *bite-sized lessons*, responsif di HP dan desktop) dengan kurikulum terstruktur dari **CEFR A1 hingga C2**, **Placement Test wajib di awal**, **penjagaan progres level ketat**, serta modul **Simulasi TOEFL ITP**.
+Membangun aplikasi web belajar bahasa Inggris yang terasa seperti **Duolingo / Binguo** (gamifikasi, interaktif, *bite-sized lessons*, responsif di HP dan desktop) dengan kurikulum terstruktur dari **CEFR A1 hingga C2**, **onboarding awal** (pilihan mengikuti Placement Test atau langsung mulai dari A1), **penjagaan progres level ketat**, **Bank Kata 1.000 kosakata**, serta modul **Simulasi TOEFL ITP**.
 
 ### 1.2 Keputusan Arsitektur & Batasan Wajib
 
@@ -15,10 +17,10 @@ Membangun aplikasi web belajar bahasa Inggris yang terasa seperti **Duolingo / B
 | **Target Skala** | Personal & orang terdekat (< 50 user aktif) | Sangat aman di dalam kuota *free tier* selamanya. |
 | **Fitur Audio** | **Listening + Word Pronunciation** (100% tanpa API key) | Memakai browser **Web Speech API (`speechSynthesis`)** + panduan fonetik **IPA** & **cara baca Indonesia** + mode lambat (0.68x). |
 | **Fitur Speaking** | **Di luar ruang lingkup (Out of Scope v1)** | Menghindari ketergantungan STT API berbayar dan inkonsistensi browser mobile/iOS. |
-| **Placement & Level Guard** | **Placement Test wajib di awal** + **Penjagaan Level Ketat** | Menentukan level awal user (`A1`–`C1`); user **boleh mundur** ke level lebih rendah untuk review, tetapi **diblokir maju** ke level lebih tinggi sebelum lulus `current_level`. |
-| **Simulasi Ujian** | **TOEFL ITP Only** (Listening, Structure, Reading) | 100% dapat dinilai otomatis (*auto-gradable*) dengan konversi skor resmi 310–677. |
-| **Autentikasi & Role** | Username + Password + Display Name + **Recovery Code**; **2 Role (`admin` & `user`)** | Tanpa email/data sensitif; password & recovery code di-hash (`bcryptjs`). User daftar langsung aktif; admin dibuat lewat **seeder** untuk manajemen status & reset password darurat. |
-| **Infrastruktur** | 100% Free Tier tanpa VPS | **Vercel Hobby** (hosting & API) + **Neon PostgreSQL** (DB tanpa *auto-pause* 7 hari). |
+| **Onboarding & Level Guard** | **Onboarding wajib** dengan 2 pilihan: ikut **Placement Test** (menentukan level awal `A1`–`C1`) atau **mulai dari A1** tanpa tes; **Penjagaan Level Ketat** | User **boleh mundur** ke level lebih rendah untuk review, tetapi **diblokir maju** ke level lebih tinggi sebelum lulus `current_level`. Pilihan disimpan di `onboarding_path`; setelah `placement_completed = TRUE`, jalur tidak dapat diubah lagi. |
+| **Simulasi Ujian** | **TOEFL ITP Only** (Listening, Structure, Reading) + mode latihan per seksi | 100% dapat dinilai otomatis (*auto-gradable*) dengan konversi skor resmi 310–677. |
+| **Autentikasi & Role** | Username + Password + Display Name + **Recovery Code**; **2 Role (`admin` & `user`)**; **sesi server-side** | Tanpa email/data sensitif; password & recovery code di-hash (`bcryptjs`). User daftar langsung aktif; admin dibuat lewat **seeder** untuk manajemen status & reset password darurat. JWT dibacking tabel `sessions` sehingga bisa dicabut kapan saja. |
+| **Infrastruktur** | 100% Free Tier tanpa VPS | **Vercel Hobby** (hosting & API) + **Neon PostgreSQL** (production). Untuk pengembangan lokal tersedia **Docker Compose** PostgreSQL 17 pada port 5433. |
 
 ## 2. Tech Stack & Infrastruktur 100% Gratisan
 
@@ -26,82 +28,128 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 
 | Lapisan | Teknologi | Peran & Alasan Pemilihan |
 | :--- | :--- | :--- |
-| **Framework Fullstack** | **Next.js 15+ (App Router, TypeScript)** | Frontend + Serverless API Routes dalam satu repo GitHub. |
-| **Styling** | **Tailwind CSS v4** | Cepat untuk desain *mobile-first* dan tombol taktil 3D ala Duolingo. |
-| **Animasi & Micro-UX** | **Framer Motion** | Transisi kartu soal, animasi *confetti*, *shake* saat salah, progres bar mulus. |
+| **Framework Fullstack** | **Next.js 15.5+ (App Router, TypeScript, Route Handlers)** | Frontend + Serverless API Routes dalam satu repo GitHub. |
+| **Styling** | **Tailwind CSS v4** + font self-hosted **Nunito** (`@fontsource/nunito`) | Cepat untuk desain *mobile-first* dan tombol taktil 3D ala Duolingo. |
+| **Animasi & Micro-UX** | **Framer Motion** | Transisi kartu soal, progres bar mulus, modal, dan umpan balik jawaban. |
 | **Ikon** | **Lucide React** | Ringan, konsisten, dan bersih. |
-| **Database** | **Neon (Serverless PostgreSQL)** | Free tier 0.5 GB storage, auto-wake cepat, **tidak perlu unpause manual tiap 7 hari**. |
-| **ORM** | **Drizzle ORM** | *Type-safe*, ringan untuk serverless, migrasi SQL sederhana. |
-| **Auth & Security** | **`bcryptjs` + `jose` (JWT HTTP-Only Cookie)** | Custom auth ringan tanpa keharusan email; aman dari XSS/CSRF + mendukung RBAC (`admin`/`user`). |
+| **Database** | **PostgreSQL 17** (Docker lokal port 5433) + **Neon** (production) | Free tier Neon 0.5 GB; Docker memudahkan pengembangan lokal tanpa akun cloud. |
+| **ORM & Driver** | **Drizzle ORM + `pg` driver** | *Type-safe*, ringan untuk serverless, migrasi SQL sederhana; `pg` mendukung Neon maupun Postgres lokal. |
+| **Auth & Security** | **`bcryptjs` + `jose` (JWT HTTP-Only Cookie) + tabel `sessions`** | Custom auth ringan tanpa email; JWT berisi `sid` sehingga sesi bisa dicabut, dibatasi idle timeout, dan dibatasi per user. Mendukung RBAC (`admin`/`user`). |
+| **Validasi** | **Zod** | Validasi payload request di semua API route. |
 | **Audio Engine** | **Web Speech API (`speechSynthesis`) + Web Audio API** | TTS gratis untuk materi bahasa Inggris + *synthesized SFX* (ding/buzz/fanfare) tanpa file MP3 berat. |
+| **Runtime** | **Node.js 22+** | Versi yang diuji pada repo (22.22.2). |
 | **Hosting & CI/CD** | **Vercel (Hobby Free Tier)** | Terhubung langsung ke GitHub, otomatis deploy setiap `git push`. |
 
-### Struktur Folder Proyek yang Direkomendasikan
+### Struktur Folder Proyek (aktual)
 ```text
 /
-├── public/
-│   └── favicon.ico            # Favicon browser
+├── brief/                     # Dokumen spesifikasi ini (00–07)
+├── drizzle/                   # Migrasi SQL + snapshot (0000–0003)
+├── public/                    # favicon, aset statis
+├── scripts/                   # Seed/validate/build/smoke-test/browser-test
+│   ├── curriculum/            # Seed + builder A1–C2
+│   ├── toefl/                 # Seed paket TOEFL
+│   ├── build-curriculum.ts
+│   ├── build-toefl.ts
+│   ├── setup-db.ts
+│   ├── validate-content.ts
+│   ├── validate-toefl.ts
+│   ├── validate-vocab.ts
+│   ├── smoke-test.ts
+│   └── browser-test.mjs
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/            # /login, /register, /recover
-│   │   ├── (app)/             # /placement, /learn, /lesson/[id], /exam/[unitId], /toefl, /review, /profile
-│   │   ├── (admin)/           # /admin (Dashboard manajemen user khusus role admin)
-│   │   └── api/               # /api/auth/*, /api/placement/*, /api/admin/users/*, /api/progress/*, /api/exams/*, /api/toefl/*
+│   │   ├── (app)/             # /learn, /vocab, /toefl, /profile (memakai AppShell)
+│   │   ├── (focus)/           # /onboarding, /placement, /lesson/[id], /exam/[unitId],
+│   │   │                      # /review, /toefl/test/[packageId], /vocab/practice
+│   │   ├── (admin)/           # /admin (role admin)
+│   │   └── api/               # auth, onboarding, placement, lessons, exams,
+│   │                          # progress, review, vocab, toefl, profile, admin
 │   ├── components/
-│   │   ├── ui/                # TactileButton, ProgressBar, Modal, Badge
-│   │   ├── lesson/            # ExerciseRenderer, VocabCard, SentenceBuilder, AudioPlayer
-│   │   ├── path/              # WindingPathMap, UnitBanner, LevelSwitcher (dengan Level Guard)
-│   │   ├── admin/             # UserManagementTable, ResetPasswordModal
-│   │   └── toefl/             # ToeflTimer, SplitReadingPane, MultiVoiceAudioPlayer
+│   │   ├── ui/                # Modal, Logo, ProgressBar, dll.
+│   │   ├── lesson/            # ExerciseRenderer, AudioButton
+│   │   ├── path/              # LevelSwitcher, peta unit
+│   │   ├── admin/             # User management
+│   │   ├── toefl/             # ToeflTestRunner, ToeflReviewClient
+│   │   ├── vocab/             # VocabExplorer, VocabPractice
+│   │   ├── placement/         # PlacementRunner
+│   │   ├── onboarding/        # OnboardingChoice
+│   │   ├── session/           # IdleSessionGuard
+│   │   ├── profile/           # ProfileClient
+│   │   └── auth/              # Login/Register/Recover/Logout
 │   ├── data/
-│   │   ├── curriculum/        # JSON data terpisah per level (a1.json ... c2.json)
-│   │   ├── placement.json     # Bank soal Placement Test (20 soal berjenjang A1–C1)
-│   │   └── toefl/             # Paket simulasi TOEFL ITP (mini-test & full-test)
+│   │   ├── curriculum/        # a1.json … c2.json
+│   │   ├── placement.json     # 20 soal placement (English, 4 opsi)
+│   │   ├── toefl/             # mini-1.json, full-1.json
+│   │   └── vocab/             # bank-1000.json
 │   ├── db/
-│   │   ├── index.ts           # Neon + Drizzle client
-│   │   ├── schema.ts          # Definisi tabel PostgreSQL
-│   │   └── seed-admin.ts      # Script seeder idempoten untuk membuat akun Admin
+│   │   ├── index.ts           # Pool `pg` + Drizzle client
+│   │   ├── schema.ts          # Sumber kebenaran skema (Drizzle)
+│   │   └── seed-admin.ts      # Seeder admin idempoten
 │   ├── hooks/
-│   │   ├── useSpeechEngine.ts # Wrapper Web Speech API (en-US/en-GB, 1.0x/0.68x)
-│   │   └── useSoundEffects.ts # Web Audio API SFX (correct, wrong, levelUp)
+│   │   ├── useSpeechEngine.ts # Web Speech API (en-US/en-GB, 1.0x/0.68x, 3 role suara)
+│   │   └── useSoundEffects.ts # Web Audio API SFX
 │   └── lib/
-│       ├── auth.ts            # JWT sign/verify, RBAC guard, bcrypt hash, recovery code generator
-│       ├── level-guard.ts     # Helper validasi level rank (boleh mundur, blokir maju)
-│       └── toefl-scoring.ts   # Tabel konversi skor TOEFL ITP (310–677)
-└── drizzle.config.ts
+│       ├── auth.ts            # JWT + validasi sesi + RBAC
+│       ├── session.ts         # Sesi server-side (idle, absolut, revoke)
+│       ├── onboarding.ts      # Jalur onboarding & redirect
+│       ├── level-guard.ts     # Aturan level
+│       ├── grading.ts         # Penilaian jawaban
+│       ├── gamification.ts    # XP, streak, badge, mistake bank
+│       ├── progress.ts        # Snapshot progres & path
+│       ├── toefl/             # tipe, scoring, review
+│       └── vocab/             # tipe, progress SRS, util
+├── docker-compose.yml
+├── drizzle.config.ts
+├── .env.example
+└── package.json
 ```
 
 ## 3. Sistem Autentikasi, Role (RBAC) & Manajemen Admin
 
 Aplikasi memiliki **2 Role** yang dipisahkan secara tegas:
-- **`user` (Student/Pengguna):** Dapat mendaftar mandiri, langsung aktif, wajib mengikuti Placement Test awal, mengakses materi sesuai aturan Level Guard, Mistake Bank, Simulasi TOEFL ITP, dan reset password mandiri lewat Recovery Code.
+- **`user` (Student/Pengguna):** Dapat mendaftar mandiri, langsung aktif, wajib menyelesaikan **onboarding** (Placement Test atau mulai dari A1), mengakses materi sesuai aturan Level Guard, Mistake Bank, Simulasi TOEFL ITP, Bank Kata, dan reset password mandiri lewat Recovery Code.
 - **`admin` (Pengelola User):** Dibuat melalui **script seeder** (tidak bisa didaftarkan dari `/register`), bertugas khusus mengelola status aktif/nonaktif akun `user` serta melakukan reset password darurat bagi `user` yang lupa password sekaligus lupa Recovery Code.
 
 ### 3.1 Alur Registrasi Publik (`/register`)
-1. User mengisi **Display Name**, **Username** (unik, huruf kecil/angka/underscore, 3–20 karakter), dan **Password** (minimal 6 karakter).
-2. Server secara paksa menetapkan **`role = 'user'`**, **`is_active = TRUE`**, dan **`placement_completed = FALSE`** (langsung aktif tanpa persetujuan admin; abaikan field `role` dari payload client).
+1. User mengisi **Display Name** (2–64 karakter), **Username** (unik, huruf kecil/angka/underscore, 3–20 karakter), dan **Password** (minimal 6 karakter, maksimal 128).
+2. Server secara paksa menetapkan **`role = 'user'`**, **`is_active = TRUE`**, **`placement_completed = FALSE`**, dan **`onboarding_path = NULL`** (langsung aktif tanpa persetujuan admin; abaikan field `role` dari payload client).
 3. Server meng-hash password dengan `bcryptjs` (salt rounds: 10).
 4. Server menghasilkan **Recovery Code** acak format `XXXX-XXXX-XXXX` (12 karakter tanpa huruf ambigu `0/O`, `1/I/L`), lalu menyimpan hash-nya di `recovery_code_hash`.
-5. Client menampilkan **Modal Wajib Simpan Recovery Code** (tombol Copy + checkbox konfirmasi). Setelah dikonfirmasi, user langsung diarahkan ke **`/placement`** untuk tes penentuan level awal.
+5. Client menampilkan **Modal Wajib Simpan Recovery Code** (tombol Copy + checkbox konfirmasi). Setelah dikonfirmasi, user diarahkan ke **`/onboarding`** untuk memilih cara memulai belajar.
+6. Sebelum submit, client dapat mengecek ketersediaan username lewat `GET /api/auth/username-availability` (di-rate-limit per IP; unique index tetap menjadi sumber kebenaran).
 
 ### 3.2 Alur Login (`/login`) & Proteksi Status Aktif
 - Server memverifikasi hash password **dan** mengecek `is_active`:
   - Jika `is_active === false`: tolak dengan HTTP `403` (*"Akun Anda sedang dinonaktifkan oleh admin."*).
-  - Jika valid dan aktif: terbitkan JWT (`jose`) berisi `{ userId, username, role }` berdurasi 30 hari di **HTTP-Only, Secure, SameSite=Lax Cookie**.
-  - **Redirect otomatis setelah login:**
-    - `role === 'admin'` → `/admin`
-    - `role === 'user'` dengan `placement_completed === false` → `/placement`
-    - `role === 'user'` dengan `placement_completed === true` → `/learn`
-- **Verifikasi Status Real-Time:** Helper `getCurrentUser()` wajib mengecek `is_active` dari DB pada setiap endpoint terproteksi agar user yang baru dinonaktifkan admin langsung terblokir meskipun JWT belum kedaluwarsa.
+  - Jika valid dan aktif: buat baris baru di tabel **`sessions`**, lalu terbitkan JWT (`jose`) berisi `{ userId, username, role, sid }` di **HTTP-Only, Secure (production), SameSite=Lax Cookie**.
+  - Login baru di browser yang sama mencabut sesi sebelumnya (`revoked_reason = 'superseded'`).
+- **Kebijakan sesi (default, dapat diatur lewat env):**
+  - Idle timeout **60 menit** tanpa aktivitas (`SESSION_IDLE_MINUTES`).
+  - Peringatan modal **60 detik** sebelum logout (`SESSION_WARNING_SECONDS`).
+  - Batas absolut **30 hari** (`SESSION_ABSOLUTE_DAYS`).
+  - Maksimal **5 sesi aktif per user** (`SESSION_MAX_PER_USER`); sesi tertua dicabut otomatis.
+  - `last_seen_at` diperbarui maksimal sekali per 60 detik untuk mengurangi write ke DB.
+- **Heartbeat & logout multi-tab:** `IdleSessionGuard` mengirim heartbeat ke `POST /api/auth/session` selama tab aktif; logout disinkronkan antar-tab lewat `BroadcastChannel`.
+- **Redirect otomatis setelah login (`redirectTargetForUser`):**
+  - `role === 'admin'` → `/admin`
+  - user dengan `placement_completed === false` dan `onboarding_path === 'placement'` → `/placement`
+  - user dengan `placement_completed === false` dan path belum dipilih → `/onboarding`
+  - user dengan `must_change_password === true` → `/profile?forceChange=1`
+  - selain itu → `/learn`
+- **Verifikasi Status Real-Time:** Helper `getCurrentUser()` / `getApiUser()` wajib mengecek `is_active` dari DB pada setiap request terproteksi agar user yang baru dinonaktifkan admin langsung terblokir meskipun JWT belum kedaluwarsa.
+- **Pencabutan sesi:** logout, ganti password mandiri (sesi lain), reset password admin, reset via recovery code, dan deaktivasi akun menghapus/mencabut baris `sessions` terkait.
 
 ### 3.3 Alur Reset Password Mandiri (`/recover`)
 - Input: `username` + `recoveryCode` + `newPassword`.
-- Hanya berlaku untuk akun `is_active = TRUE`. Jika cocok, server meng-update `passwordHash`, **merotasi Recovery Code baru**, dan menampilkannya sekali lagi.
+- Hanya berlaku untuk akun `is_active = TRUE`. Jika cocok, server meng-update `passwordHash`, **merotasi Recovery Code baru**, menampilkannya sekali lagi, dan **mencabut seluruh sesi aktif** user tersebut (karena recovery code lama dianggap berpotensi bocor).
 
 ### 3.4 Seeder User Admin (`src/db/seed-admin.ts`)
-- Dijalankan lewat `npm run db:seed:admin` (`tsx src/db/seed-admin.ts`).
+- Dijalankan lewat `npm run db:seed:admin` (`tsx src/db/seed-admin.ts`), atau `npm run db:setup` untuk **migrasi + seed admin sekaligus**.
 - Kredensial dibaca dari Environment Variable (`ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_DISPLAY_NAME`) agar tidak ada password *hardcoded* di repo GitHub.
 - **Idempoten:** Menggunakan `onConflictDoNothing` sehingga aman dijalankan berulang kali.
+- Admin wajib mengganti password default setelah login pertama.
 
 ### 3.5 Panel Manajemen User Khusus Admin (`/admin`)
 Hanya bisa diakses `role === 'admin'` (`role === 'user'` mendapat redirect `/learn` atau HTTP `403`).
@@ -109,28 +157,39 @@ Hanya bisa diakses `role === 'admin'` (`role === 'user'` mendapat redirect `/lea
 | Fitur Admin | Endpoint API | Spesifikasi & Aturan Keamanan |
 | :--- | :--- | :--- |
 | **Daftar & Cari User** | `GET /api/admin/users?q=...` | Menampilkan seluruh akun `role = 'user'` (nama, username, status Aktif/Nonaktif, `max_unlocked_level`, total XP, terakhir aktif) dengan pencarian & filter status. |
-| **Aktif / Nonaktifkan User** | `PATCH /api/admin/users/[id]/status` | Toggle `is_active` (`true`/`false`). **Guard wajib:** Admin tidak bisa menonaktifkan dirinya sendiri atau sesama akun `admin`. |
-| **Reset Password Darurat** | `POST /api/admin/users/[id]/reset-password` | Untuk user yang lupa password **dan** lupa Recovery Code. Admin bisa input password sementara atau klik **"Generate Otomatis"**. Server meng-hash password baru, **membuat Recovery Code baru**, dan set `must_change_password = TRUE`. Modal menampilkan Password Sementara + Recovery Code Baru **sekali tampil** (tombol Copy) untuk dikirim ke user. |
+| **Aktif / Nonaktifkan User** | `PATCH /api/admin/users/[id]/status` | Toggle `is_active` (`true`/`false`). **Guard wajib:** Admin tidak bisa menonaktifkan dirinya sendiri atau sesama akun `admin`. Deaktivasi langsung **mencabut semua sesi aktif** user tersebut. |
+| **Reset Password Darurat** | `POST /api/admin/users/[id]/reset-password` | Untuk user yang lupa password **dan** lupa Recovery Code. Admin bisa input password sementara atau klik **"Generate Otomatis"** (format `Lq-XXXXXXXX`). Server meng-hash password baru, **membuat Recovery Code baru**, set `must_change_password = TRUE`, dan **mencabut semua sesi aktif**. Modal menampilkan Password Sementara + Recovery Code Baru **sekali tampil** (tombol Copy) untuk dikirim ke user. |
 
-## 4. Placement Test Awal, Level Guard Ketat & Arsitektur Pedagogi
+Catatan implementasi:
+- Pencarian & filter status tersedia di panel (`GET /api/admin/users?q=...`).
+- Endpoint admin memakai `getApiAdmin()` + same-origin check + Zod.
+- Akun admin tidak dapat di-reset atau diubah statusnya dari panel; gunakan halaman profil sendiri.
 
-### 4.1 Tes Penentuan Level Awal Wajib (`/placement`)
-Setiap user baru (`role = 'user'`, `placement_completed = FALSE`) **wajib** menyelesaikan Placement Test sebelum masuk ke `/learn`. Selama `placement_completed === false`, middleware/layout mengarahkan akses `/learn`, `/lesson/*`, atau `/exam/*` ke `/placement`.
+## 4. Onboarding Awal, Placement Test, Level Guard Ketat & Arsitektur Pedagogi
 
-- **Format Tes:** 20 soal berjenjang (durasi ~5–7 menit, campuran Vocabulary, Listening singkat via TTS, Grammar/Structure, dan Reading pendek):
+### 4.1 Onboarding & Placement Test (`/onboarding`, `/placement`)
+Setiap user baru (`role = 'user'`, `placement_completed = FALSE`) **wajib menyelesaikan onboarding** sebelum masuk ke `/learn`. Layout memeriksa `onboardingTarget(user)` dan mengarahkan ke `/onboarding` (belum memilih jalur) atau `/placement` (sudah memilih jalur placement). Ada 2 pilihan:
+
+1. **Cek levelku dulu (Placement Test).** Menyimpan `onboarding_path = 'placement'`, lalu membuka `/placement`.
+2. **Mulai dari A1.** Langsung menetapkan `placement_completed = TRUE`, `placed_level = NULL`, `max_unlocked_level = 'A1'`, `current_level = 'A1'`, tanpa tes.
+
+**Format Placement Test:**
+- 20 soal berjenjang, **4 opsi jawaban**, konten & UI **100% Bahasa Inggris** (durasi tidak ketat; timer hanya menampilkan waktu berjalan):
   - Soal 1–4: Level **A1**
   - Soal 5–8: Level **A2**
   - Soal 9–12: Level **B1**
   - Soal 13–16: Level **B2**
   - Soal 17–20: Level **C1**
 - **Aturan Penentuan Level Awal (`POST /api/placement/submit`):**
-  - Skor **0–4** → Ditempatkan di **A1** (`max_unlocked_level = 'A1'`, `current_level = 'A1'`)
-  - Skor **5–8** → Ditempatkan di **A2** (`max_unlocked_level = 'A2'`, `current_level = 'A2'`)
-  - Skor **9–12** → Ditempatkan di **B1** (`max_unlocked_level = 'B1'`, `current_level = 'B1'`)
-  - Skor **13–16** → Ditempatkan di **B2** (`max_unlocked_level = 'B2'`, `current_level = 'B2'`)
-  - Skor **17–20** → Ditempatkan di **C1** (`max_unlocked_level = 'C1'`, `current_level = 'C1'`)
-  - *Catatan:* Level **C2** tidak bisa langsung dibuka dari Placement Test; user tetap harus menaklukkan Level C1 terlebih dahulu untuk mencapai C2.
-- Setelah submit, sistem menampilkan layar **Hasil Placement Test** (level yang didapat + ringkasan skor per kategori) dan meng-update `placement_completed = TRUE`, `placed_level`, `max_unlocked_level`, serta `current_level`.
+  - Skor **0–4** → **A1**
+  - Skor **5–8** → **A2**
+  - Skor **9–12** → **B1**
+  - Skor **13–16** → **B2**
+  - Skor **17–20** → **C1**
+  - *Catatan:* Level **C2** tidak bisa langsung dibuka dari Placement Test; C2 hanya terbuka setelah lulus C1 Capstone.
+- Teks jawaban benar dan explanation **tidak pernah dikirim ke browser**; client hanya menerima `prompt`, `options`, `passage`/`audioText`, lalu hasil agregat (skor, level, breakdown per skill).
+- Setelah submit, sistem menampilkan layar **Hasil Placement Test**: level, skor, persentase, breakdown per skill (Vocabulary/Grammar/Listening/Reading), dan skill terkuat. Data yang di-update: `placement_completed = TRUE`, `placed_level`, `max_unlocked_level`, `current_level`.
+- Placement test **hanya bisa dikerjakan sekali**; submit kedua ditolak `409`.
 
 ### 4.2 Penjagaan Akses Level Ketat (`src/lib/level-guard.ts`)
 Aturan ini wajib ditegakkan **di UI (Frontend) sekaligus di API/Server (Backend)** agar tidak bisa diakali lewat URL langsung:
@@ -158,24 +217,48 @@ export function canAccessLevel(targetLevel: LevelCode, maxUnlockedLevel: LevelCo
 ### 4.3 Struktur Hierarki Kurikulum & Ujian Unit (Exam Gate)
 ```text
 Level (A1, A2, B1, B2, C1, C2)
- └── Unit (6–8 Unit per Level — terbuka berurutan di current max level)
-      ├── Lesson 1: Kosakata Inti & Pelafalan (Vocab + Audio + IPA)
-      ├── Lesson 2: Listening & Struktur Kalimat (Audio Match + Sentence Builder)
-      ├── Lesson 3: Reading & Penggunaan Kontekstual (Mini Passage + Fill-in-Blank)
-      ├── Lesson 4: Latihan Campuran & Penguatan (Mixed Drills)
+ └── Unit (A1–C1: 8 unit, C2: 6 unit — terbuka berurutan di current max level)
+      ├── Lesson 1: Kosakata Inti & Pelafalan (3 vocab_intro + 2 audio_match + 2 multiple_choice = 7)
+      ├── Lesson 2: Listening & Struktur Kalimat (2 vocab_intro + 2 audio_match + 2 sentence_builder + 1 listening_dialogue = 7)
+      ├── Lesson 3: Reading & Penggunaan Kontekstual (2 fill_in_blank + 2 sentence_builder + 2 reading_passage = 6)
+      ├── Lesson 4: Latihan Campuran & Penguatan (8 soal campuran)
       └── Unit Mastery Exam (Passing Grade 80% — Gerbang ke Unit / Level Berikutnya)
 ```
 
+- **Total konten terpasang:** **46 unit** (A1–C1 masing-masing 8, C2 6), **1.288 exercise lesson**, dan **pool 23 soal per unit**.
 - **Syarat Membuka Unit Exam:** Menyelesaikan Lesson 1–4 pada unit tersebut.
-- **Jumlah Soal Ujian:** 10 soal acak (*randomized*) dari bank soal unit (`questionPool` minimal 18–20 soal agar pengulangan ujian menyajikan variasi soal berbeda).
-- **Jika Lulus (>= 80%):** Membuka unit berikutnya (atau menaikkan `max_unlocked_level` jika itu adalah unit terakhir di level tersebut), +50 Bonus XP, dan lencana unit.
+- **Jumlah Soal Ujian:** 10 soal acak dari bank soal unit (**`questionPool` berisi 23 soal**). Client memilih 10 id soal; server memvalidasi jumlah, keunikan, dan bahwa setiap id berasal dari pool unit tersebut.
+- **Jika Lulus (>= 80%):** Membuka unit berikutnya (atau menaikkan `max_unlocked_level` jika itu adalah unit terakhir di level tersebut), +50 XP (hanya pada kelulusan pertama), dan lencana unit.
 - **Jika Gagal (< 80%):** Unit/level berikutnya tetap terkunci; soal yang salah masuk **Mistake Bank**; user mendapat pilihan **"Ulangi Materi Terkait"** atau **"Ulangi Ujian (Soal Baru)"**.
+- **Capstone:** Unit terakhir setiap level memiliki `isLevelCapstone: true`. Lulus ujiannya mempromosikan `max_unlocked_level` dan `current_level` ke level berikutnya. Lulus C2 Capstone memberikan badge **CEFR C2 Master**.
 
 ### 4.4 Jadwal Harian, Target & Gamifikasi
-- **Target Harian (Daily Goal):** Santai (5 mnt / 20 XP), Reguler (10 mnt / 40 XP — default), Serius (15 mnt / 60 XP), Intensif (25 mnt / 100 XP).
-- **Daily Streak:** Bertambah +1 setiap hari jika menyelesaikan minimal 1 lesson atau mencapai target XP harian, dengan **1 Streak Freeze gratis per minggu**.
-- **XP System:** Lesson selesai (+20 XP), Perfect Lesson (+10 XP), Unit Exam lulus (+50 XP), Mistake Review (+15 XP), TOEFL Mini/Full Test (+40/+100 XP).
-- **Mistake Bank (Spaced Repetition Sederhana):** Soal salah otomatis tersimpan di `mistake_bank` untuk diulang di tab **Review**; ditandai *mastered* setelah dijawab benar 2 kali berturut-turut.
+- **Target Harian (Daily Goal):** Santai (5 mnt / 20 XP), Reguler (10 mnt / 40 XP — default), Serius (15 mnt / 60 XP), Intensif (25 mnt / 100 XP). Dapat diubah di Profil.
+- **Daily Streak:** Bertambah +1 untuk **setiap aktivitas belajar pada hari berbeda** (lesson, exam, review, TOEFL, Bank Kata — termasuk pengulangan lesson tanpa XP), dengan **1 Streak Freeze gratis per minggu** (refill otomatis tiap ISO week). Perhitungan tanggal memakai timezone **Asia/Jakarta**.
+- **XP System (`src/lib/xp.ts`):**
+
+| Aktivitas | XP |
+| :--- | ---: |
+| Lesson selesai (pertama kali) | +20 |
+| Perfect Lesson (bonus, pertama kali) | +10 |
+| Unit Exam lulus (pertama kali) | +50 |
+| Review / Mistake Bank (sesi pertama hari itu) | +15 |
+| TOEFL Mini Diagnostic | +40 |
+| TOEFL Full Simulation | +100 |
+| TOEFL Section Practice | +15 |
+| Bank Kata — flashcard 20 kata (maks. 1×/hari) | +10 |
+| Bank Kata — quiz ≥70% (maks. 2×/hari) | +15 |
+| Placement Test | 0 |
+- **Anti-farming:** mengulang lesson/exam tetap menyimpan best score tetapi tidak memberi XP lagi; attempt Bank Kata dicatat di `vocab_quiz_attempts` dan dibatasi per hari.
+- **Mistake Bank (Spaced Repetition Sederhana):** Soal salah dari lesson, unit exam, dan TOEFL otomatis tersimpan di `mistake_bank` untuk diulang di tab **Review**; ditandai *mastered* setelah dijawab benar 2 kali berturut-turut.
+- **Badge:** lencana unit (`unit:<unitId>`), `cefr:c2` (C2 Master), dan `vocab-100` / `vocab-500` / `vocab-1000` untuk Bank Kata.
+
+### 4.5 Bank Kata — 1.000 Kosakata
+- Dataset: `src/data/vocab/bank-1000.json` (ID `v0001`–`v1000`), 5 kategori, dibagi **50 grup × 20 kata**.
+- Setiap kata: teks Inggris, IPA, panduan baca Indonesia, arti, part of speech, contoh kalimat EN/ID, audio Web Speech (1.0× & 0.68×).
+- **Mode:** flashcard (tandai hafal/belum), quiz `word → meaning` 10 soal, dan listening (dengar kata → pilih arti).
+- **SRS ringan:** status `new → learning → mastered`; benar 3× berturut-turut menjadi `mastered`; jawaban salah mengembalikan kata dalam 10 menit; interval review 1/3/7 hari.
+- Progress tersimpan server-side di `vocab_progress`; attempt tersimpan di `vocab_quiz_attempts`.
 
 ## 5. Spesifikasi Audio & Pelafalan (100% Tanpa API Key)
 
@@ -185,6 +268,8 @@ Direalisasikan melalui `useSpeechEngine.ts` (Web Speech API `window.speechSynthe
 - **Kartu Pelafalan Visual:** Menampilkan Kata Inggris, **Fonetik IPA** (`/ˈskedʒ.uːl/`), **Cara Baca Indonesia** (`SKE-jul`), arti Indonesia, dan contoh kalimat yang bisa diputar audionya.
 - **Future-Proof Audio Override:** Field `audioUrl?: string | null` di JSON; jika diisi MP3 statis, player memutar MP3, jika `null` otomatis pakai `speechSynthesis`.
 - **Synthesized SFX:** Nada benar, salah, dan fanfare kelulusan dibuat lewat `AudioContext` (0 file MP3 eksternal, ada toggle Mute).
+
+**Status implementasi:** seluruh poin di atas sudah aktif (`useSpeechEngine`, `useSoundEffects`, `AudioButton`). Tiga profil suara memakai pitch `0.92` (male), `1.08` (female), dan `1.0` (narrator); tombol audio memiliki label yang bisa dilokalkan (dipakai Placement Test versi English). Transkrip dialog tidak ditampilkan saat ujian TOEFL berlangsung dan baru tersedia di halaman review.
 
 ## 6. Spesifikasi 7 Tipe Latihan Interaktif
 
@@ -198,7 +283,9 @@ Direalisasikan melalui `useSpeechEngine.ts` (Web Speech API `window.speechSynthe
 | `listening_dialogue` | Dialog 2 orang (2 *pitch/voice* berbeda dari Web Speech API) + pertanyaan pemahaman. | A2–C2 & TOEFL Listening |
 | `reading_passage` | Kartu teks bacaan (dengan glosarium kata kunci) + 1–3 pertanyaan pemahaman. | A1–C2 & TOEFL Reading |
 
-## 7. Skema Database (Neon PostgreSQL + Drizzle ORM)
+Ketujuh tipe sudah diimplementasikan di `src/components/lesson/ExerciseRenderer.tsx` dan dipakai oleh lesson, unit exam, review, placement, dan (subset) TOEFL. Varian UI tambahan: `hidePrompt`, `revealed`, dan `uiLocale` (label audio EN/ID).
+
+## 7. Skema Database (PostgreSQL 17 + Drizzle ORM)
 
 ```sql
 -- 1. Tabel Pengguna (RBAC, Status Aktif, Placement & Level Guard)
@@ -212,6 +299,7 @@ CREATE TABLE users (
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
   placement_completed BOOLEAN NOT NULL DEFAULT FALSE,
+  onboarding_path VARCHAR(16),                          -- NULL | 'placement' | 'beginner'
   placed_level VARCHAR(4),                              -- Hasil Placement Test ('A1'..'C1')
   max_unlocked_level VARCHAR(4) NOT NULL DEFAULT 'A1',  -- Batas level tertinggi yang boleh diakses
   current_level VARCHAR(4) NOT NULL DEFAULT 'A1',       -- Level yang sedang dilihat/dikerjakan (<= max_unlocked_level)
@@ -222,8 +310,11 @@ CREATE TABLE users (
   current_streak INT NOT NULL DEFAULT 0,
   longest_streak INT NOT NULL DEFAULT 0,
   streak_freezes INT NOT NULL DEFAULT 1,
+  streak_freeze_refilled_at DATE,
   last_active_date DATE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  last_review_date DATE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- 2. Progress Lesson per User
@@ -233,8 +324,8 @@ CREATE TABLE lesson_progress (
   level_code VARCHAR(4) NOT NULL,
   unit_id VARCHAR(32) NOT NULL,
   lesson_id VARCHAR(32) NOT NULL,
-  status VARCHAR(16) NOT NULL,      -- 'completed'
-  best_score INT NOT NULL,          -- 0..100
+  status VARCHAR(16) NOT NULL DEFAULT 'completed',
+  best_score INT NOT NULL DEFAULT 0,
   attempts INT NOT NULL DEFAULT 1,
   completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE(user_id, lesson_id)
@@ -283,7 +374,8 @@ CREATE TABLE toefl_attempts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   package_id VARCHAR(32) NOT NULL,
-  mode VARCHAR(16) NOT NULL,        -- 'mini' | 'full' | 'section_practice'
+  mode VARCHAR(16) NOT NULL,        -- 'mini' | 'full' | 'practice'
+  section VARCHAR(16),              -- 'listening' | 'structure' | 'reading' (khusus practice)
   s1_raw INT NOT NULL DEFAULT 0,
   s2_raw INT NOT NULL DEFAULT 0,
   s3_raw INT NOT NULL DEFAULT 0,
@@ -292,9 +384,62 @@ CREATE TABLE toefl_attempts (
   s3_scaled INT NOT NULL DEFAULT 31,
   total_score INT NOT NULL,         -- 310..677
   duration_seconds INT NOT NULL,
+  answers JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- 7. Sesi server-side (dibacking JWT; mendukung idle timeout & revoke)
+CREATE TABLE sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  revoked_at TIMESTAMPTZ,
+  revoked_reason VARCHAR(32),
+  user_agent VARCHAR(255),
+  ip VARCHAR(64)
+);
+
+-- 8. Progress Bank Kata (SRS ringan per user)
+CREATE TABLE vocab_progress (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  word_id VARCHAR(8) NOT NULL,                  -- 'v0001'..'v1000'
+  status VARCHAR(16) NOT NULL DEFAULT 'new',    -- 'new' | 'learning' | 'mastered'
+  correct_count INT NOT NULL DEFAULT 0,
+  wrong_count INT NOT NULL DEFAULT 0,
+  streak INT NOT NULL DEFAULT 0,
+  last_reviewed_at TIMESTAMPTZ,
+  next_review_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(user_id, word_id)
+);
+
+-- 9. Riwayat attempt Bank Kata (untuk XP anti-farming)
+CREATE TABLE vocab_quiz_attempts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mode VARCHAR(24) NOT NULL,       -- 'flashcard' | 'word-to-meaning' | 'listening' | ...
+  total INT NOT NULL,
+  correct INT NOT NULL,
+  duration_seconds INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 10. Lencana yang dimiliki user
+CREATE TABLE user_badges (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  badge_code VARCHAR(64) NOT NULL,
+  title VARCHAR(128) NOT NULL,
+  earned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(user_id, badge_code)
+);
 ```
+
+> **Sumber kebenaran skema:** `src/db/schema.ts` (Drizzle). Blok SQL di atas adalah ringkasan; migrasi aktual ada di `drizzle/0000`–`drizzle/0003`, dan `npm run db:generate` dipakai untuk membuat migrasi baru.
 
 ## 8. Kontrak JSON Schema Kurikulum (TypeScript Interfaces)
 
@@ -366,7 +511,7 @@ export interface UnitData {
   exam: {
     passingScore: number;           // Default: 80
     questionsPerAttempt: number;    // Default: 10
-    questionPool: ExerciseItem[];   // Minimal 18–20 soal
+    questionPool: ExerciseItem[];   // Saat ini 23 soal per unit
   };
 }
 
@@ -377,6 +522,45 @@ export interface LevelCurriculum {
   units: UnitData[];
 }
 ```
+
+Tipe tambahan yang dipakai UI/server (lihat `src/lib/curriculum/types.ts`):
+
+```typescript
+export type PublicExercise = Omit<ExerciseItem, 'correctAnswer' | 'explanation'>;
+
+export interface PublicLesson {
+  id: string;
+  title: string;
+  subtitle: string;
+  focus: LessonData['focus'];
+  estimatedMinutes: number;
+  xpReward: number;
+  level: LevelCode;
+  unitId: string;
+  unitTitle: string;
+  exercises: PublicExercise[];
+}
+
+export interface UnitExamData {
+  passingScore: number;
+  questionsPerAttempt: number;
+  questionPool: ExerciseItem[];
+}
+
+export interface PublicUnit {
+  id: string;
+  order: number;
+  title: string;
+  description: string;
+  themeColor: string;
+  grammarFocus: string[];
+  isLevelCapstone: boolean;
+  level: LevelCode;
+  levelTitle: string;
+}
+```
+
+Tipe placement: `PlacementQuestion extends ExerciseItem` + `level`, dan `PublicPlacementQuestion = PublicExercise`. Answer/explanation di-strip sebelum dikirim ke client.
 
 ## 9. Sistem Desain UI/UX (Mobile-First & Menyenangkan)
 
@@ -391,37 +575,59 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 | **TOEFL Accent (Indigo)** | `#6366F1` (shadow `#4F46E5`) | Modul Simulasi TOEFL ITP & analitik skor. |
 | **Locked / Neutral** | `#E5E7EB` (teks `#9CA3AF`) | Level/unit terkunci (ikon gembok 🔒). |
 | **Error (Coral Red)** | `#FF4B4B` (shadow `#EA2B2B`) | Jawaban salah, peringatan timer ujian. |
+| **Ink / Muted** | `#1F2937` / `#6B7280` | Teks utama dan teks sekunder. |
+| **Canvas** | `#F7F9FC` | Latar halaman aplikasi. |
 
 ### 9.2 Navigasi Responsif
-- **Mobile (`< 768px`):** Top Header (Level Switcher dengan status terbuka/terkunci, Streak 🔥, Daily XP Pill) + Bottom Bar 4 Tab (**Belajar**, **Review**, **TOEFL**, **Profil**). Focus mode menyembunyikan Bottom Bar saat di `/placement`, `/lesson/*`, `/exam/*`.
-- **Desktop (`>= 768px`):** Left Sidebar (4 tab + pintasan **Admin Panel** khusus `admin`), Center Column (Learning Path max-width `640px`), Right Widget Panel (Daily Goal Ring, Streak Calendar, Quick Review).
-- **Halaman `/admin`:** Ringkasan jumlah user (Total, Aktif, Nonaktif), pencarian, dan daftar kartu/tabel user dengan aksi cepat **Aktif/Nonaktif** dan **Reset Password**.
+- **Mobile (`< 768px`):** Top Header (Logo, Level Switcher, Streak, Daily XP, Logout) + Bottom Bar **5 tab** (**Belajar**, **Bank Kata**, **Review**, **TOEFL**, **Profil**) dengan grid `grid-cols-5`.
+- **Focus mode (`(focus)` group):** menyembunyikan AppShell sepenuhnya untuk `/onboarding`, `/placement`, `/lesson/[id]`, `/exam/[unitId]`, `/review`, `/toefl/test/[packageId]`, dan `/vocab/practice`.
+- **Desktop (`>= 768px`):** Left Sidebar (5 tab + **Admin Panel** khusus admin), area konten `max-width: 1180px`. Tidak ada panel widget kanan; Daily Goal dan Streak Calendar ditampilkan sebagai kartu di halaman `/learn`.
+- **Halaman `/admin`:** ringkasan jumlah user (Total, Aktif, Nonaktif), pencarian, filter status, dan aksi cepat **Aktif/Nonaktif** serta **Reset Password**.
+- **Warna & komponen:** token Tailwind (`brand`, `sky`, `gold`, `toefl`, `coral`, `ink`, `muted`, `locked`, `canvas`) sesuai §9.1; tombol utama memakai `.btn-3d` dengan border bawah 4px.
 
-## 10. Roadmap Eksekusi untuk AI Coding Agent (Vibe Coding Phases)
+## 10. Roadmap Eksekusi & Status Implementasi
 
-1. **Phase 1 — Foundation, Auth, RBAC, Admin Seeder & Database**
-   - Setup Next.js (App Router, TS), Tailwind CSS, Framer Motion, Drizzle ORM + Neon DB.
-   - Migrasi skema DB (termasuk `role`, `is_active`, `must_change_password`, `placement_completed`, `placed_level`, `max_unlocked_level`, `current_level`).
-   - Buat `src/db/seed-admin.ts` + `npm run db:seed:admin`.
-   - Bangun `/register` (auto-aktif `user` + Recovery Code), `/login`, `/recover`, middleware RBAC, dan panel `/admin`.
-2. **Phase 2 — Placement Test Awal, Level Guard, Audio Engine & Lesson Player**
-   - Bangun `/placement` (20 soal berjenjang A1–C1) + redirect wajib bagi user baru (`placement_completed === false`).
-   - Implementasi `src/lib/level-guard.ts` di UI Level Switcher dan seluruh API (boleh mundur ke level lebih kecil, blokir ketat ke level lebih tinggi).
-   - Bangun `useSpeechEngine.ts`, `useSoundEffects.ts`, Learning Path UI, `ExerciseRenderer.tsx` (7 tipe soal), dan seed data lengkap A1 Unit 1.
-3. **Phase 3 — Unit Exam Gate, Level Promotion, Gamification & Mistake Bank**
-   - Implementasi `/exam/[unitId]` dengan *randomizer*, passing grade 80%, unlock unit berikutnya, dan promosi otomatis `max_unlocked_level` saat lulus Unit Capstone (`isLevelCapstone: true`).
-   - Implementasi Daily Goal, Streak harian, grafik aktivitas 7 hari, dan `/review` (Mistake Bank).
-4. **Phase 4 — Populasi Kurikulum Lengkap A1–C2**
-   - Populasi `a1.json` hingga `c2.json` mengikuti brief terpisah (`01` s.d. `06`).
-5. **Phase 5 — Modul Simulasi TOEFL ITP & Mobile Browser Polish**
-   - Implementasi engine simulasi TOEFL ITP sesuai `07_TOEFL_ITP_SIMULATION_BRIEF.md` (Multi-voice TTS, Error Identification UI, Split-pane Reading, Timer, Konversi Skor 310–677).
-   - Audit responsivitas & touch-target di mobile browser (Chrome Android & Safari iOS), optimasi performa, dan deploy ke Vercel.
+1. **Phase 1 — Foundation, Auth, RBAC, Admin Seeder & Database — SELESAI**
+   - Next.js 15 (App Router, TS), Tailwind v4, Framer Motion, Drizzle + `pg`, migrasi 0000–0003.
+   - `/register`, `/login`, `/recover`, middleware RBAC, `/admin`.
+   - **Sesi server-side** (`sessions`): idle timeout, peringatan, batas sesi, revoke, logout multi-tab.
+   - Recovery code hashing + rotasi + pencabutan sesi.
+2. **Phase 2 — Onboarding, Placement Test, Level Guard, Audio Engine & Lesson Player — SELESAI**
+   - `/onboarding` (pilih placement atau mulai A1) + `/placement` 20 soal English.
+   - `src/lib/level-guard.ts` ditegakkan di UI dan API (lesson/exam/progress).
+   - `useSpeechEngine`, `useSoundEffects`, Learning Path, `ExerciseRenderer` (7 tipe).
+3. **Phase 3 — Unit Exam Gate, Level Promotion, Gamifikasi & Mistake Bank — SELESAI**
+   - `/exam/[unitId]`: 10 soal acak, 80%, unlock unit berikutnya, promosi capstone.
+   - Daily goal, streak + freeze, grafik aktivitas, `/review` (SRS 2× benar).
+4. **Phase 4 — Populasi Kurikulum A1–C2 — SELESAI (subset konten)**
+   - 46 unit, 1.288 exercise lesson, pool 23 soal/unit.
+   - **Gap konten:** 5 kartu kosakata/unit (target 60–70), reading B1–C2 lebih pendek, progresi bahasa B1–C2 belum penuh. Lihat catatan di brief 01–06 dan README “Known limitations”.
+5. **Phase 5 — Modul Simulasi TOEFL ITP & Mobile Polish — SELESAI**
+   - Mini 35 soal, Full 140 soal, Section Practice, one-play audio, Error Identification, split-pane/bottom-sheet reading, konversi 310–677, review + Mistake Bank, autosave `localStorage`.
+6. **Phase 6 — Bank Kata 1.000 Kosakata — SELESAI**
+   - Dataset 1.000 kata, 50 grup, flashcard/quiz/listening, SRS, XP caps, 3 badge.
+7. **Phase 7 — Mini Games Multiplayer — BELUM DIIMPLEMENTASIKAN**
+   - Rencana: room create/join dengan kode, 20 soal, 4 opsi, skor server-side, bonus jawaban benar tercepat, leaderboard akhir.
+   - Belum ada tabel/route/komponen di repo; jangan dianggap bagian dari implementasi saat ini.
+
+### 10.1 Verifikasi & Testing
+- `npm run typecheck` — TypeScript strict.
+- `npm run build` — production build.
+- `npx tsx scripts/validate-content.ts`, `validate-toefl.ts`, `npm run vocab:validate` — validasi konten.
+- `npx tsx scripts/smoke-test.ts` — **43 smoke checks** (auth, onboarding, placement, level guard, lesson, exam, mistake bank, TOEFL, admin, session/recovery).
+- `node scripts/browser-test.mjs` — headless Chrome + screenshot ke `.screenshots/`.
+- Migration & seed: `npm run db:setup`.
 
 ## 11. Indeks Dokumen Brief Terpisah
-1. `01_CURRICULUM_A1_BEGINNER.md` — Silabus lengkap, aturan akses, & contoh JSON Level A1.
-2. `02_CURRICULUM_A2_ELEMENTARY.md` — Silabus lengkap, aturan akses, & contoh JSON Level A2.
-3. `03_CURRICULUM_B1_INTERMEDIATE.md` — Silabus lengkap, aturan akses, & contoh JSON Level B1.
-4. `04_CURRICULUM_B2_UPPER_INTERMEDIATE.md` — Silabus lengkap, aturan akses, & contoh JSON Level B2.
-5. `05_CURRICULUM_C1_ADVANCED.md` — Silabus lengkap, aturan akses, & contoh JSON Level C1.
-6. `06_CURRICULUM_C2_PROFICIENCY.md` — Silabus lengkap, aturan akses, & contoh JSON Level C2.
-7. `07_TOEFL_ITP_SIMULATION_BRIEF.md` — Spesifikasi engine, tabel skor 310–677, & bank soal TOEFL ITP.
+1. `01_curriculum_a1_beginner.md` — Silabus lengkap, aturan akses, & contoh JSON Level A1.
+2. `02_curriculum_a2_elementary.md` — Silabus lengkap, aturan akses, & contoh JSON Level A2.
+3. `03_curriculum_b1_intermediate.md` — Silabus lengkap, aturan akses, & contoh JSON Level B1.
+4. `04_curriculum_b2_upper_intermediate.md` — Silabus lengkap, aturan akses, & contoh JSON Level B2.
+5. `05_curriculum_c1_advanced.md` — Silabus lengkap, aturan akses, & contoh JSON Level C1.
+6. `06_curriculum_c2_proficiency.md` — Silabus lengkap, aturan akses, & contoh JSON Level C2.
+7. `07_toefl_itp_simulation_brief.md` — Spesifikasi engine, tabel skor 310–677, & bank soal TOEFL ITP.
+
+Dokumen `08_mini_games_brief.md` akan dibuat bersamaan dengan implementasi fitur Mini Games Multiplayer (saat ini belum ada di repo).
+
+## 12. Riwayat Perubahan Brief
+- **14 Des 2026** — Sinkronisasi dengan implementasi: onboarding 2 jalur (placement opsional), sesi server-side + revocation, Placement Test English, Bank Kata 1.000 kosakata, TOEFL Section Practice, skema DB aktual (10 tabel), struktur kurikulum 46 unit/pool 23/L4 8 soal, navigasi 5 tab, dan status testing. Target konten yang belum terpenuhi ditandai sebagai *gap* di brief 01–06 dan 07.

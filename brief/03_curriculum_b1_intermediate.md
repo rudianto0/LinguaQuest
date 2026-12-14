@@ -12,7 +12,9 @@ Dokumen ini adalah panduan penyusunan materi dan pembuatan file `src/data/curric
 | **Target Kosakata** | ~800–900 kata & frasa baru (termasuk *phrasal verbs* dan *collocations* inti). |
 | **Panjang Teks Reading** | 130–220 kata (artikel populer, email profesional, opini singkat, berita teknologi/budaya). |
 | **Audio & Pelafalan** | Fokus pada *connected speech*, *weak forms* (`to`, `for`, `of`), dan pelafalan kata bersuku kata banyak. |
-| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool minimal 20 soal). |
+| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool **23 soal**). |
+
+**Catatan status implementasi (14 Des 2026):** 8 unit × 4 lesson; jumlah soal L1 7, L2 7, L3 6, L4 8; pool 23 soal; **5 kartu kosakata/unit** (40 kata/level); rata-rata bacaan **99 kata** (target 130–220 belum tercapai). Prompt hasil generate untuk B1+ sudah Bahasa Inggris, tetapi prompt/penjelasan dari seed (grammar, dialogue, reading) masih Bahasa Indonesia, sehingga target 50/50 belum konsisten. Target di tabel atas tetap menjadi roadmap.
 
 ### Capaian Belajar (CEFR B1 Can-Do)
 - Membedakan penggunaan `Present Perfect` vs `Simple Past` serta menggabungkan *narrative tenses* (`Past Continuous` & `Past Perfect`).
@@ -38,11 +40,13 @@ Unit **B1-U8** memiliki flag `isLevelCapstone: true` — lulus ujian unit ini ot
 
 ## 3. Struktur Wajib 4 Lesson per Unit
 
-1. **Lesson 1 (`focus: "vocab"`):** 3 `vocab_intro` (kolokasi & *phrasal verbs* beserta IPA + contoh kalimat kerja/akademik), 2 `audio_match`, 3 `multiple_choice`.
-2. **Lesson 2 (`focus: "listening"`):** 2 `listening_dialogue` (dialog 5–7 baris dengan pertanyaan *inference* sederhana), 3 `sentence_builder` (kalimat majemuk), 2 `fill_in_blank`.
-3. **Lesson 3 (`focus: "reading"`):** 1 bacaan 150–200 kata dengan 3–4 pertanyaan (`main idea`, `detail`, `vocabulary in context`), ditambah 2 soal `fill_in_blank`.
-4. **Lesson 4 (`focus: "mixed"`):** 8–10 soal campuran menantang termasuk identifikasi kalimat yang benar vs salah (jembatan awal ke TOEFL Structure).
-5. **Unit Mastery Exam:** Pool minimal 20 soal, 10 soal acak per percobaan, passing grade **80%**.
+1. **Lesson 1 (`focus: "vocab"`):** 3 kartu `vocab_intro` (IPA, contoh kalimat akademik/kerja), 2 soal `audio_match`, 2 soal `multiple_choice` — **7 soal**.
+2. **Lesson 2 (`focus: "listening"`):** 2 kartu `vocab_intro` tambahan, 2 soal `audio_match`, 2 soal `sentence_builder`, 1 soal `listening_dialogue` — **7 soal**.
+3. **Lesson 3 (`focus: "reading"`):** 2 soal `fill_in_blank`, 2 soal `sentence_builder`, 2 soal `reading_passage` — **6 soal**.
+4. **Lesson 4 (`focus: "mixed"`):** 8 soal campuran (2 `multiple_choice`, 1 `audio_match`, 2 `fill_in_blank`, 1 `sentence_builder`, 1 `listening_dialogue`, 1 `reading_passage`) — **8 soal**.
+5. **Unit Mastery Exam:** pool **23 soal**, 10 soal acak per percobaan, passing grade **80%**.
+
+Varian fokus level tetap dijaga lewat isi seed; jumlah soal mengikuti struktur generik builder di atas.
 
 ## 4. Aturan Kualitas Soal & Distractor (Khusus B1)
 

@@ -13,7 +13,9 @@ Dokumen ini adalah panduan penyusunan materi dan pembuatan file `src/data/curric
 | **Panjang Teks Reading** | 30–60 kata per bacaan (kalimat pendek 5–9 kata). |
 | **Kecepatan Audio Default** | Normal (1.0x) tersedia, tombol **Slow Mode (0.68x)** ditonjolkan di setiap kartu kata dan soal listening. |
 | **Wajib di Setiap Kata Baru** | Menyertakan `ipa` (US English) dan `indoGuide` (panduan baca suku kata Indonesia). |
-| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool minimal 18 soal). |
+| **Passing Grade Ujian Unit** | **80%** (minimal 8 benar dari 10 soal acak, diambil dari pool **23 soal**). |
+
+**Catatan status implementasi (14 Des 2026):** struktur 8 unit × 4 lesson sudah terpasang. Jumlah soal aktual: L1 7, L2 7, L3 6, L4 8; pool ujian 23 soal. Konten saat ini berisi **5 kartu kosakata per unit** (40 kata/level) dan rata-rata bacaan **45 kata**; target kosakata 480–550 kata/level dan komposisi pool 40% Listening/Vocab : 35% Grammar : 25% Reading **belum terpenuhi** (pool aktual ±7 listening, 11 grammar, 3 reading, 2 vocab per unit). Target di tabel atas tetap dipertahankan sebagai roadmap konten.
 
 ### Capaian Belajar (CEFR A1 Can-Do)
 - Memahami dan menggunakan ekspresi dasar sehari-hari (sapaan, perkenalan, angka, waktu, harga).
@@ -38,11 +40,13 @@ Setiap unit terdiri dari **4 Lesson (masing-masing 6–8 soal/kartu, ~5 menit)**
 
 ## 3. Struktur Wajib 4 Lesson per Unit
 
-1. **Lesson 1 (`focus: "vocab"`):** 3 kartu `vocab_intro` (dengan IPA, cara baca Indo, audio normal & lambat), 2 soal `audio_match`, 2 soal `multiple_choice`.
-2. **Lesson 2 (`focus: "listening"`):** 2 kartu `vocab_intro` tambahan, 2 soal `audio_match` (kalimat pendek 3–5 kata), 2 soal `sentence_builder`, 1 soal `listening_dialogue` (2–3 baris).
-3. **Lesson 3 (`focus: "reading"`):** 2 soal `fill_in_blank` (grammar unit), 2 soal `sentence_builder`, 2 soal `reading_passage` (1 teks 40–60 kata).
-4. **Lesson 4 (`focus: "mixed"`):** 7 soal campuran dari seluruh kosakata & grammar unit (persiapan ujian).
-5. **Unit Mastery Exam:** Pool minimal 18 soal (40% Listening/Vocab, 35% Grammar/Sentence Builder, 25% Reading), 10 soal acak per percobaan, passing grade **80%**.
+1. **Lesson 1 (`focus: "vocab"`):** 3 kartu `vocab_intro` (IPA, cara baca Indonesia, audio normal & lambat), 2 soal `audio_match`, 2 soal `multiple_choice` — **7 soal**.
+2. **Lesson 2 (`focus: "listening"`):** 2 kartu `vocab_intro` tambahan, 2 soal `audio_match`, 2 soal `sentence_builder`, 1 soal `listening_dialogue` — **7 soal**.
+3. **Lesson 3 (`focus: "reading"`):** 2 soal `fill_in_blank`, 2 soal `sentence_builder`, 2 soal `reading_passage` — **6 soal**.
+4. **Lesson 4 (`focus: "mixed"`):** 8 soal campuran (2 `multiple_choice`, 1 `audio_match`, 2 `fill_in_blank`, 1 `sentence_builder`, 1 `listening_dialogue`, 1 `reading_passage`) — **8 soal**.
+5. **Unit Mastery Exam:** pool **23 soal**, 10 soal acak per percobaan, passing grade **80%**.
+
+Varian fokus tiap level tetap dijaga lewat **isi seed** (kosakata, grammar, dialogue, reading), bukan lewat jumlah soal. Komposisi pool aktual saat ini condong ke grammar (target 40/35/25 belum tercapai).
 
 ## 4. Aturan Kualitas Soal & Distractor (Khusus A1)
 
