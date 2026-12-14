@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { onboardingTarget } from "@/lib/onboarding";
 import { findLesson, toPublicLesson } from "@/lib/curriculum";
 import { LEVEL_RANK } from "@/lib/level-guard";
 import { getProgressSnapshot, isUnitUnlocked } from "@/lib/progress";
@@ -10,7 +11,8 @@ export const metadata: Metadata = { title: "Lesson" };
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
-  if (user.role === "user" && !user.placementCompleted) redirect("/placement");
+  const onboarding = onboardingTarget(user);
+  if (onboarding) redirect(onboarding);
   const { id } = await params;
   const location = findLesson(id);
   if (!location) redirect("/learn");

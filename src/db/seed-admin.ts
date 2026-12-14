@@ -42,6 +42,7 @@ export async function seedAdmin(): Promise<void> {
       role: "admin",
       isActive: true,
       placementCompleted: true,
+      onboardingPath: "placement",
       placedLevel: "C2",
       maxUnlockedLevel: "C2",
       currentLevel: "C2",

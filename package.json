@@ -16,7 +16,8 @@
     "curriculum:build": "tsx scripts/build-curriculum.ts",
     "toefl:build": "tsx scripts/build-toefl.ts",
     "content:build": "npm run curriculum:build && npm run toefl:build",
-    "content:validate": "tsx scripts/validate-content.ts && tsx scripts/validate-toefl.ts",
+    "content:validate": "tsx scripts/validate-content.ts && tsx scripts/validate-toefl.ts && tsx scripts/validate-vocab.ts",
+    "vocab:validate": "tsx scripts/validate-vocab.ts",
     "test:smoke": "tsx scripts/smoke-test.ts",
     "test:browser": "node scripts/browser-test.mjs"
   },

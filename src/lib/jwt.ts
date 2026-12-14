@@ -1,12 +1,15 @@
 import { SignJWT, jwtVerify } from "jose";
+import { SESSION_ABSOLUTE_SECONDS } from "./session-config";
 
 export const SESSION_COOKIE = "lq_session";
-export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
+export const SESSION_MAX_AGE_SECONDS = SESSION_ABSOLUTE_SECONDS;
 
 export interface SessionPayload {
   userId: string;
   username: string;
   role: "admin" | "user";
+  /** Server-side session id (jti). */
+  sid: string;
 }
 
 function getSecret(): Uint8Array {
@@ -21,6 +24,7 @@ export async function signSessionToken(payload: SessionPayload): Promise<string>
   return new SignJWT({ username: payload.username, role: payload.role })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.userId)
+    .setJti(payload.sid)
     .setIssuedAt()
     .setExpirationTime(`${SESSION_MAX_AGE_SECONDS}s`)
     .sign(getSecret());
@@ -30,9 +34,10 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
   try {
     const { payload } = await jwtVerify(token, getSecret(), { algorithms: ["HS256"] });
     if (!payload.sub || typeof payload.sub !== "string") return null;
+    if (!payload.jti || typeof payload.jti !== "string") return null;
     const role = payload.role === "admin" ? "admin" : "user";
     const username = typeof payload.username === "string" ? payload.username : "";
-    return { userId: payload.sub, username, role };
+    return { userId: payload.sub, username, role, sid: payload.jti };
   } catch {
     return null;
   }

@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { hashPassword, verifyPassword } from "@/lib/auth";
+import { revokeUserSessions } from "@/lib/session";
 import { generateRecoveryCode, normalizeRecoveryCode } from "@/lib/recovery-code";
 import { ApiError, assertSameOrigin, handleApiError } from "@/lib/api";
 
@@ -49,6 +50,9 @@ export async function POST(request: Request) {
         updatedAt: new Date(),
       })
       .where(eq(users.id, user.id));
+
+    // Recovery implies the old sessions may be compromised.
+    await revokeUserSessions(user.id, "password_change");
 
     return NextResponse.json({
       recoveryCode: rotated,

@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2, LockKeyhole, Sparkles, UserRound } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Loader2, LockKeyhole, Sparkles, UserRound, X } from "lucide-react";
 import { PasswordInput } from "./PasswordInput";
 import { RecoveryCodeDialog } from "./RecoveryCodeDialog";
+
+type UsernameStatus = "idle" | "checking" | "available" | "taken" | "invalid";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -14,12 +16,57 @@ export function RegisterForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
+  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
+  const [usernameMessage, setUsernameMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (username.length < 3) {
+      setUsernameStatus("idle");
+      setUsernameMessage(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setUsernameStatus("checking");
+    setUsernameMessage(null);
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `/api/auth/username-availability?username=${encodeURIComponent(username)}`,
+          { signal: controller.signal },
+        );
+        const data = (await response.json()) as {
+          available?: boolean;
+          reason?: string | null;
+          message?: string;
+        };
+        if (!response.ok) {
+          setUsernameStatus("idle");
+          return;
+        }
+        setUsernameStatus(
+          data.available ? "available" : data.reason === "invalid" ? "invalid" : "taken",
+        );
+        setUsernameMessage(data.message ?? null);
+      } catch (fetchError) {
+        if ((fetchError as Error).name !== "AbortError") setUsernameStatus("idle");
+      }
+    }, 500);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [username]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
+    setFieldError(null);
     if (password !== confirmPassword) {
       setError("Konfirmasi password belum sama.");
       return;
@@ -33,7 +80,13 @@ export function RegisterForm() {
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(data.error ?? "Pendaftaran gagal. Coba lagi.");
+        const message = data.error ?? "Pendaftaran gagal. Coba lagi.";
+        if (data.field === "username") {
+          setFieldError(message);
+          setUsernameStatus("taken");
+        } else {
+          setError(message);
+        }
         return;
       }
       setRecoveryCode(data.recoveryCode);
@@ -51,7 +104,7 @@ export function RegisterForm() {
       </span>
       <h1 className="mt-4 text-3xl font-black tracking-tight">Buat akun baru</h1>
       <p className="mt-2 text-sm font-semibold text-muted">
-        Setelah daftar, kamu langsung mengerjakan placement test 20 soal untuk menentukan level awal.
+        Setelah daftar, pilih mau mulai dari materi dasar atau ikut Placement Test untuk menentukan levelmu.
       </p>
 
       {error ? (
@@ -64,7 +117,7 @@ export function RegisterForm() {
         </div>
       ) : null}
 
-      <form onSubmit={submit} className="mt-6 space-y-4">
+      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
         <div>
           <label htmlFor="displayName" className="mb-1.5 block text-xs font-black uppercase tracking-wide text-muted">
             Nama tampilan
@@ -95,12 +148,35 @@ export function RegisterForm() {
             maxLength={20}
             pattern="[a-z0-9_]+"
             value={username}
-            onChange={(event) => setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+            onChange={(event) => {
+              setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""));
+              setFieldError(null);
+            }}
+            aria-invalid={usernameStatus === "taken" || usernameStatus === "invalid"}
+            aria-describedby="username-status"
             required
           />
-          <p className="mt-1.5 text-[11px] font-semibold text-muted">
-            Username tidak bisa diubah dan harus unik.
-          </p>
+          <div id="username-status" aria-live="polite" className="mt-1.5 text-[11px] font-semibold">
+            {fieldError || usernameStatus === "taken" ? (
+              <p className="flex items-center gap-1 text-coral-shadow">
+                <X className="h-3.5 w-3.5" /> {fieldError ?? usernameMessage ?? "Username sudah digunakan."}
+              </p>
+            ) : usernameStatus === "checking" ? (
+              <p className="flex items-center gap-1 text-muted">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Memeriksa ketersediaan...
+              </p>
+            ) : usernameStatus === "available" ? (
+              <p className="flex items-center gap-1 text-brand-shadow">
+                <Check className="h-3.5 w-3.5" /> {usernameMessage ?? "Username tersedia."}
+              </p>
+            ) : usernameStatus === "invalid" ? (
+              <p className="flex items-center gap-1 text-coral-shadow">
+                <AlertCircle className="h-3.5 w-3.5" /> {usernameMessage ?? "Username tidak valid."}
+              </p>
+            ) : (
+              <p className="text-muted">Username tidak bisa diubah dan harus unik.</p>
+            )}
+          </div>
         </div>
         <div>
           <label htmlFor="password" className="mb-1.5 flex items-center gap-1.5 text-xs font-black uppercase tracking-wide text-muted">
@@ -132,7 +208,7 @@ export function RegisterForm() {
 
         <button type="submit" disabled={loading} className="btn-3d btn-brand w-full text-sm">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-          {loading ? "Membuat akun..." : "Daftar & mulai placement test"}
+          {loading ? "Membuat akun..." : "Daftar"}
         </button>
       </form>
 
@@ -152,7 +228,7 @@ export function RegisterForm() {
         open={Boolean(recoveryCode)}
         code={recoveryCode ?? ""}
         onConfirm={() => {
-          router.replace("/placement");
+          router.replace("/onboarding");
           router.refresh();
         }}
       />

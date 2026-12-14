@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertTriangle, BookOpen, FileBadge, Flame, Settings, ShieldCheck, UserRound, Zap } from "lucide-react";
+import { AlertTriangle, BookMarked, BookOpen, FileBadge, Flame, Settings, ShieldCheck, UserRound, Zap } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { LevelSwitcher } from "@/components/path/LevelSwitcher";
 import type { LevelCode } from "@/lib/level-guard";
 import { cn } from "@/lib/cn";
@@ -22,6 +23,7 @@ export interface ShellUser {
 
 const NAV_ITEMS = [
   { href: "/learn", label: "Belajar", icon: BookOpen },
+  { href: "/vocab", label: "Bank Kata", icon: BookMarked },
   { href: "/review", label: "Review", icon: FileBadge },
   { href: "/toefl", label: "TOEFL", icon: ShieldCheck },
   { href: "/profile", label: "Profil", icon: UserRound },
@@ -29,6 +31,7 @@ const NAV_ITEMS = [
 
 const NAV_ACTIVE: Record<string, { text: string; iconBg: string }> = {
   "/learn": { text: "text-brand-shadow", iconBg: "bg-brand-soft" },
+  "/vocab": { text: "text-[#8a6a00]", iconBg: "bg-gold-soft" },
   "/review": { text: "text-coral-shadow", iconBg: "bg-coral-soft" },
   "/toefl": { text: "text-toefl-shadow", iconBg: "bg-toefl-soft" },
   "/profile": { text: "text-sky-shadow", iconBg: "bg-sky-soft" },
@@ -104,6 +107,7 @@ export function AppShell({
             </span>
             <span className="chip bg-slate-100 text-[10px] text-muted">{user.totalXp} XP</span>
           </Link>
+          <LogoutButton variant="sidebar" />
         </div>
       </aside>
 
@@ -122,6 +126,7 @@ export function AppShell({
             {todayXp}/{user.dailyGoalXp}
           </span>
           <LevelSwitcher currentLevel={user.currentLevel} maxUnlockedLevel={user.maxUnlockedLevel} compact />
+          <LogoutButton variant="icon" />
         </div>
       </header>
 
@@ -163,13 +168,13 @@ export function AppShell({
         className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white md:hidden"
         aria-label="Navigasi utama"
       >
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-[10px] font-black uppercase tracking-wide transition",
+                "flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-[9px] font-black uppercase tracking-wide transition",
                 isActive(item.href) ? NAV_ACTIVE[item.href]?.text : "text-locked-text",
               )}
             >

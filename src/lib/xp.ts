@@ -7,6 +7,8 @@ export const XP_REWARDS = {
   toeflFull: 100,
   toeflPractice: 15,
   placement: 0,
+  vocabStudy: 10,
+  vocabQuiz: 15,
 } as const;
 
 export function dailyGoalLabel(goalXp: number): string {

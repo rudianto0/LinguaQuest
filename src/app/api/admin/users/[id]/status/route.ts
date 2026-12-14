@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getApiAdmin, assertSameOrigin, handleApiError, ApiError } from "@/lib/api";
+import { revokeUserSessions } from "@/lib/session";
 
 const schema = z.object({ isActive: z.boolean() });
 
@@ -24,6 +25,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (target.role === "admin") throw new ApiError("Akun admin tidak dapat diubah dari panel ini.", 403);
 
     await db.update(users).set({ isActive: parsed.data.isActive, updatedAt: new Date() }).where(eq(users.id, id));
+
+    if (!parsed.data.isActive) await revokeUserSessions(id, "deactivated");
 
     return NextResponse.json({ ok: true, isActive: parsed.data.isActive });
   } catch (error) {

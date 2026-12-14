@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getApiUser, assertSameOrigin, handleApiError, ApiError } from "@/lib/api";
 import { LEVEL_ORDER, LEVEL_RANK } from "@/lib/level-guard";
+import { onboardingTarget } from "@/lib/onboarding";
 
 const schema = z.object({
   level: z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]),
@@ -14,8 +15,9 @@ export async function PATCH(request: Request) {
   try {
     assertSameOrigin(request);
     const user = await getApiUser();
-    if (user.role !== "admin" && !user.placementCompleted) {
-      throw new ApiError("Selesaikan Placement Test terlebih dahulu.", 403, { redirectTo: "/placement" });
+    const onboarding = onboardingTarget(user);
+    if (onboarding) {
+      throw new ApiError("Pilih cara memulai belajarmu terlebih dahulu.", 403, { redirectTo: onboarding });
     }
     const body = await request.json();
     const parsed = schema.safeParse(body);

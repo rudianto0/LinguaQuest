@@ -3,14 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2, LockKeyhole, UserRound } from "lucide-react";
+import { AlertCircle, ArrowRight, Info, Loader2, LockKeyhole, UserRound } from "lucide-react";
 import { PasswordInput } from "./PasswordInput";
 
-export function LoginForm({ initialError }: { initialError?: string | null }) {
+export function LoginForm({
+  initialError,
+  initialNotice,
+}: {
+  initialError?: string | null;
+  initialNotice?: string | null;
+}) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(initialError ?? null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
@@ -44,6 +50,26 @@ export function LoginForm({ initialError }: { initialError?: string | null }) {
       <p className="mt-2 text-sm font-semibold text-muted">
         Lanjutkan progres belajarmu. Streak dan XP menunggumu hari ini.
       </p>
+
+      {initialError ? (
+        <div
+          role="alert"
+          className="mt-5 flex items-start gap-2 rounded-xl border border-coral/30 bg-coral-soft p-3 text-sm font-semibold text-coral-shadow"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          {initialError}
+        </div>
+      ) : null}
+
+      {initialNotice ? (
+        <div
+          role="status"
+          className="mt-5 flex items-start gap-2 rounded-xl border border-sky/30 bg-sky-soft p-3 text-sm font-semibold text-sky-shadow"
+        >
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          {initialNotice}
+        </div>
+      ) : null}
 
       {error ? (
         <div

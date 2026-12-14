@@ -2,7 +2,7 @@
 
 Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) built with Next.js 15, TypeScript, Tailwind CSS v4, Drizzle ORM, and PostgreSQL. Mobile-first, 100% free to run, and designed to work without any paid AI or speech API keys.
 
-> **Status:** fully implemented. 46 units, 1,288 lesson exercises, 23-item exam pools per unit, placement test, strict level gate, mistake bank, admin panel, and a 140-question TOEFL ITP full simulation.
+> **Status:** fully implemented. 46 units, 1,288 lesson exercises, 23-item exam pools per unit, placement test, strict level gate, mistake bank, admin panel, a 140-question TOEFL ITP full simulation, and a 1,000-word vocabulary bank with flashcards, quizzes, and listening practice.
 
 ---
 
@@ -10,7 +10,7 @@ Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) buil
 
 ### Learning engine
 
-- **20-question placement test** (A1–C1) that assigns `placed_level`, `max_unlocked_level`, and `current_level`.
+- **Onboarding choice**: after registering, users either start at A1 immediately or take the 20-question placement test (A1–C1) that assigns `placed_level`, `max_unlocked_level`, and `current_level`.
 - **Strict level guard**: lower levels are always open for review; higher levels are locked until every unit exam in the current level is passed (capstone = 80%).
 - **46 units** across A1 (8), A2 (8), B1 (8), B2 (8), C1 (8), and C2 (6).
 - Every unit: **4 lessons** (vocab → listening/structure → reading → mixed) + **Unit Mastery Exam** with 10 randomized questions from a 23-question pool.
@@ -18,6 +18,17 @@ Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) buil
 - **IPA + Indonesian pronunciation guide** for every vocabulary card, normal (1.0×) and slow (0.68×) audio, and optional static MP3 override (`audioUrl`).
 - **Mistake Bank / SRS**: wrong answers are stored automatically; mastered after two consecutive correct answers in Review.
 - **Gamification**: XP, daily goals (20/40/60/100 XP), streaks with one free weekly freeze, unit badges, and a C2 Master badge.
+
+### Bank Kata (1.000 kosakata)
+
+- **1,000 everyday words** in 5 categories: verbs, nouns, adjectives, adverbs/time, essentials.
+- Split into **50 groups of 20 words** for bite-sized memorisation (no day-based plan).
+- Each word shows the English text, Indonesian phonetic guide (syllables), meanings, and Web Speech audio (normal and 0.68× slow).
+- **Flashcards**: reveal the meaning, then mark "Hafal" / "Belum hafal".
+- **Quiz**: 10 multiple-choice `word → meaning` questions with immediate feedback.
+- **Listening**: hear the word, choose the correct meaning, replay anytime.
+- **SRS progress**: a word becomes `mastered` after 3 consecutive correct answers; wrong answers return after 10 minutes. Progress per word is stored server-side.
+- **XP**: +10 per 20-word flashcard session (max 1/day) and +15 per quiz ≥70% (max 2/day). Badges at 100 / 500 / 1,000 mastered words.
 
 ### TOEFL ITP simulation
 
@@ -35,7 +46,10 @@ Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) buil
 
 - Username + password + display name, **no email required**.
 - `bcryptjs` (10 rounds) for password and recovery-code hashes.
-- `jose` JWT in an HTTP-only, `SameSite=Lax`, `Secure` (production) cookie, 30 days.
+- `jose` JWT in an HTTP-only, `SameSite=Lax`, `Secure` (production) cookie, backed by a server-side `sessions` row.
+- **Idle auto logout**: 60 minutes without user activity (configurable) ends the session; a warning modal appears 60 seconds before.
+- **Session revocation**: logout, self password change, admin password reset, and account deactivation invalidate the matching session rows immediately. Rotating `JWT_SECRET` invalidates everything.
+- **Logout from the sidebar** (desktop and mobile), no need to open the profile page. Multi-tab logout is synced via `BroadcastChannel`.
 - Mandatory **Recovery Code** modal (`XXXX-XXXX-XXXX`, ambiguous characters excluded); code rotates after every self-service reset.
 - Real-time `is_active` check on every protected page/API (deactivated users are blocked even with a valid JWT).
 - Admin panel: search/filter users, activate/deactivate, emergency password reset with one-time credentials + new recovery code, and `must_change_password` flag.
@@ -164,6 +178,7 @@ Default admin (from `.env`):
 | `npm run content:build` | Regenerate all content |
 | `npx tsx scripts/validate-content.ts` | Validate curriculum structure, IDs, options, pools |
 | `npx tsx scripts/validate-toefl.ts` | Validate TOEFL packages |
+| `npm run vocab:validate` | Validate the 1,000-word bank (IDs, groups, categories) |
 | `npx tsx scripts/smoke-test.ts` | End-to-end API smoke test against `localhost:3000` |
 | `node scripts/browser-test.mjs` | Headless Chrome UI test + screenshots in `.screenshots/` (requires a running server) |
 
@@ -178,6 +193,7 @@ Default admin (from `.env`):
 | `/` | Landing page (redirects logged-in users) |
 | `/login` | Login |
 | `/register` | Register + mandatory recovery-code modal |
+| `/onboarding` | Choose "start from A1" or take the placement test |
 | `/recover` | Self-service password reset with recovery code |
 
 ### Learner
@@ -186,6 +202,8 @@ Default admin (from `.env`):
 | --- | --- |
 | `/placement` | 20-question placement test + result screen |
 | `/learn` | Learning path, unit gate, daily goal, streak calendar |
+| `/vocab` | Bank Kata dashboard: progress, categories, search, 20-word groups |
+| `/vocab/practice?mode=flashcard\|quiz\|listening&group=N` | Focus-mode memorisation and tests |
 | `/lesson/[lessonId]` | Focus-mode lesson player, instant server-checked feedback |
 | `/exam/[unitId]` | Unit Mastery Exam, random 10 questions, 80% gate |
 | `/review` | Mistake Bank / SRS session |
@@ -203,6 +221,10 @@ Default admin (from `.env`):
 ### API (high level)
 
 - `POST /api/auth/register`, `/login`, `/logout`, `/recover`
+- `GET /api/auth/username-availability`
+- `GET / POST /api/auth/session` (session metadata + heartbeat)
+- `POST /api/onboarding/beginner`, `/api/onboarding/placement`
+- `GET /api/vocab/due`, `POST /api/vocab/review`, `POST /api/vocab/quiz`
 - `POST /api/placement/submit`
 - `PATCH /api/progress/level`
 - `POST /api/lessons/[id]/answer`, `/complete`
@@ -278,6 +300,14 @@ scripts/build-toefl.ts
 
 Full package: 50 / 40 / 50 = 140 questions. Mini package is derived: 12 / 11 / 12 = 35.
 
+Vocabulary content:
+
+```text
+src/data/vocab/bank-1000.json
+```
+
+1,000 words extracted from **"Bank 1.000 Kosakata Bahasa Inggris Sehari-hari & Kalimat Praktis" (Bagian 1)**, stored as a derived JSON dataset with IDs `v0001`–`v1000`, 5 categories, and 50 groups of 20 words. The source PDF is not committed; run `npm run vocab:validate` to verify the dataset.
+
 ---
 
 ## 8. Deploy to Vercel + Neon
@@ -286,13 +316,25 @@ Full package: 50 / 40 / 50 = 140 questions. Mini package is derived: 12 / 11 / 1
 2. In Vercel, import the repository and set:
    - `DATABASE_URL` = Neon pooled URL (keep `sslmode=require`)
    - `JWT_SECRET` = 32+ random characters
-   - `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_DISPLAY_NAME`
+
+   Optional session tuning (defaults shown; only `DATABASE_URL` and `JWT_SECRET` are required):
+
+   | Variable | Default | Purpose |
+   | --- | --- | --- |
+   | `SESSION_IDLE_MINUTES` | `60` | Auto logout after this many inactive minutes |
+   | `SESSION_WARNING_SECONDS` | `60` | Countdown warning before idle logout |
+   | `SESSION_ABSOLUTE_DAYS` | `30` | Hard session cap |
+   | `SESSION_MAX_PER_USER` | `5` | Oldest sessions are revoked beyond this |
+
+   `ADMIN_*` variables are only needed for the seeder on your machine, not in Vercel.
 3. Apply migrations and seed the admin **once** from your machine, pointing at Neon:
 
    ```bash
    DATABASE_URL="postgresql://..." npm run db:migrate
    DATABASE_URL="postgresql://..." ADMIN_USERNAME=admin ADMIN_PASSWORD='...' ADMIN_DISPLAY_NAME='Administrator' npm run db:seed:admin
    ```
+
+   Migration `0002` backfills existing accounts to the placement path so nothing changes for them; brand-new accounts see `/onboarding`. Migration `0003` adds the vocabulary progress and quiz tables. Existing JWTs (pre-`sessions`) are rejected, so everyone signs in once after deploying this version.
 
 4. Deploy. Build command: `npm run build`. No `vercel.json` required.
 5. Change the seeded admin password immediately after first login.
@@ -305,9 +347,13 @@ The `pg` driver is marked as a server external package, so it is not bundled int
 
 - Passwords and recovery codes are hashed with bcrypt (10 rounds); plaintext values are never stored.
 - Sessions are HTTP-only JWT cookies; `Secure` is enabled in production.
+- Every JWT carries a server-side session id; revocation and idle timeout are enforced from the `sessions` table, not only in the browser.
+- Self password change, admin reset, and deactivation revoke the affected sessions immediately.
 - Every protected API re-loads the user and checks `is_active` from the database.
 - Admin endpoints enforce `role === 'admin'`, block self-targeting, and block targeting other admins.
 - Registration ignores any client-supplied `role`; all public accounts are `user` and active immediately.
+- Username availability lookups are rate-limited per IP; the unique index remains the source of truth.
+- Vocabulary review and quiz submissions are validated and graded server-side; XP is capped per day to prevent farming.
 - Mutation routes validate the `Origin` header against `Host`.
 - Input is validated with Zod; database access is parameterized through Drizzle.
 - `.env` is git-ignored. Never commit real Neon credentials or JWT secrets.

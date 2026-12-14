@@ -3,7 +3,8 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { redirectTargetForUser, setSessionCookie, verifyPassword } from "@/lib/auth";
+import { getSessionId, redirectTargetForUser, setSessionCookie, verifyPassword } from "@/lib/auth";
+import { createSession, revokeSession, sessionRequestMeta } from "@/lib/session";
 import { ApiError, assertSameOrigin, handleApiError } from "@/lib/api";
 
 const schema = z.object({
@@ -32,7 +33,12 @@ export async function POST(request: Request) {
       throw new ApiError("Akun Anda sedang dinonaktifkan oleh admin.", 403);
     }
 
-    await setSessionCookie(user);
+    // New login on this browser supersedes the previous session (if any).
+    const previousSessionId = await getSessionId();
+    if (previousSessionId) await revokeSession(previousSessionId, "superseded");
+
+    const session = await createSession(user.id, sessionRequestMeta(request));
+    await setSessionCookie(user, session.id);
     await db.update(users).set({ updatedAt: new Date() }).where(eq(users.id, user.id));
 
     return NextResponse.json({

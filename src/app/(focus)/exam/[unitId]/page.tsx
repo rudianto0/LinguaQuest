@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { onboardingTarget } from "@/lib/onboarding";
 import { findUnit, toExamQuestion } from "@/lib/curriculum";
 import { LEVEL_RANK } from "@/lib/level-guard";
 import { allLessonsCompleted, getProgressSnapshot, isUnitUnlocked } from "@/lib/progress";
@@ -19,7 +20,8 @@ function pickRandom<T>(items: T[], count: number): T[] {
 
 export default async function ExamPage({ params }: { params: Promise<{ unitId: string }> }) {
   const user = await requireUser();
-  if (user.role === "user" && !user.placementCompleted) redirect("/placement");
+  const onboarding = onboardingTarget(user);
+  if (onboarding) redirect(onboarding);
   const { unitId } = await params;
   const location = findUnit(unitId);
   if (!location) redirect("/learn");

@@ -1,13 +1,15 @@
 import type { ApiUser } from "@/lib/api";
 import { ApiError } from "@/lib/api";
 import { LEVEL_RANK, type LevelCode } from "@/lib/level-guard";
+import { onboardingTarget } from "@/lib/onboarding";
 import { findUnit } from "@/lib/curriculum";
 import { getProgressSnapshot, isUnitUnlocked } from "@/lib/progress";
 import type { UnitData } from "@/lib/curriculum/types";
 
 function assertPlacement(user: ApiUser) {
-  if (user.role !== "admin" && !user.placementCompleted) {
-    throw new ApiError("Selesaikan Placement Test terlebih dahulu.", 403, { redirectTo: "/placement" });
+  const target = onboardingTarget(user);
+  if (target) {
+    throw new ApiError("Pilih cara memulai belajarmu terlebih dahulu.", 403, { redirectTo: target });
   }
 }
 

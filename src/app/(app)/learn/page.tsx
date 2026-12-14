@@ -19,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { onboardingTarget } from "@/lib/onboarding";
 import { LEVEL_LABELS, LEVEL_ORDER, LEVEL_RANK, type LevelCode } from "@/lib/level-guard";
 import {
   buildLevelPath,
@@ -294,7 +295,8 @@ function UnitPath({
 
 export default async function LearnPage() {
   const user = await requireUser();
-  if (user.role === "user" && !user.placementCompleted) redirect("/placement");
+  const onboarding = onboardingTarget(user);
+  if (onboarding) redirect(onboarding);
 
   const currentLevel = user.currentLevel as LevelCode;
   const maxLevel = user.maxUnlockedLevel as LevelCode;

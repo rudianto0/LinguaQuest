@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getApiAdmin, assertSameOrigin, handleApiError, ApiError } from "@/lib/api";
 import { hashPassword } from "@/lib/auth";
+import { revokeUserSessions } from "@/lib/session";
 import { generateRecoveryCode, normalizeRecoveryCode, RECOVERY_ALPHABET } from "@/lib/recovery-code";
 
 const schema = z.object({
@@ -51,6 +52,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         updatedAt: new Date(),
       })
       .where(eq(users.id, id));
+
+    await revokeUserSessions(id, "admin_reset");
 
     return NextResponse.json({
       temporaryPassword,

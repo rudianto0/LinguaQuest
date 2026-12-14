@@ -50,10 +50,14 @@ async function main() {
   await page.fill("#username", username);
   await page.fill("#password", password);
   await page.fill("#confirmPassword", password);
-  await page.getByRole("button", { name: /Daftar & mulai placement test/i }).click();
+  await page.getByRole("button", { name: /^Daftar$/ }).click();
   await page.getByText("Simpan Recovery Code kamu").waitFor({ timeout: 15000 });
   await page.locator('input[type="checkbox"]').check();
   await page.getByRole("button", { name: /Saya sudah menyimpan kode ini/i }).click();
+  await page.waitForURL("**/onboarding", { timeout: 15000 });
+  await page.getByText(/Mau mulai dari mana/i).waitFor({ timeout: 15000 });
+  await page.screenshot({ path: `${shots}/onboarding.png`, fullPage: false });
+  await page.getByRole("button", { name: /Cek levelku dulu/i }).click();
   await page.waitForURL("**/placement", { timeout: 15000 });
   await page.getByText(/Tentukan level awalmu/i).waitFor({ timeout: 30000 });
   await page.screenshot({ path: `${shots}/placement.png`, fullPage: false });
@@ -74,6 +78,26 @@ async function main() {
   await page.waitForURL("**/learn", { timeout: 20000 });
   await page.getByText(/Jalur belajar/i).first().waitFor({ timeout: 20000 });
   await page.screenshot({ path: `${shots}/learn.png`, fullPage: true });
+
+  // Vocabulary bank: open a word, mark it as memorised, then answer one quiz item.
+  await page.goto(`${BASE}/vocab`, { waitUntil: "networkidle" });
+  await page.getByText(/1\.000 kosakata/i).first().waitFor({ timeout: 20000 });
+  await page.screenshot({ path: `${shots}/vocab.png`, fullPage: true });
+  await page.getByText("be", { exact: true }).first().click();
+  await page.getByText(/Kata #1/i).waitFor({ timeout: 10000 });
+  await page.getByRole("button", { name: /Tandai sudah hafal/i }).click();
+  await page.getByText(/Tersimpan|Mantap!/i).waitFor({ timeout: 15000 });
+  await page.screenshot({ path: `${shots}/vocab-word.png`, fullPage: false });
+  await page.getByRole("button", { name: "Tutup" }).click();
+
+  await page.goto(`${BASE}/vocab/practice?mode=quiz&group=1`, { waitUntil: "networkidle" });
+  await page.getByText(/Soal 1 \/ 10/i).waitFor({ timeout: 20000 });
+  await page.getByRole("button", { name: /^A\s/ }).first().click();
+  await page.getByRole("button", { name: /Soal berikutnya|Lihat hasil/i }).waitFor({ timeout: 10000 });
+  await page.screenshot({ path: `${shots}/vocab-quiz.png`, fullPage: false });
+
+  await page.goto(`${BASE}/learn`, { waitUntil: "networkidle" });
+  await page.getByText(/Jalur belajar/i).first().waitFor({ timeout: 20000 });
 
   await page.locator('a[href*="/lesson/"]').first().click();
   await page.waitForURL("**/lesson/**", { timeout: 20000 });
@@ -157,11 +181,26 @@ async function main() {
   await adminPage.screenshot({ path: `${shots}/login.png`, fullPage: false });
   await adminPage.fill("#username", process.env.ADMIN_USERNAME ?? "admin");
   await adminPage.fill("#password", process.env.ADMIN_PASSWORD ?? "Admin123!");
+  const adminUsersResponse = adminPage.waitForResponse(
+    (response) => response.url().includes("/api/admin/users"),
+    { timeout: 45000 },
+  );
   await adminPage.getByRole("button", { name: /^Masuk$/ }).click();
-  await adminPage.waitForURL("**/admin", { timeout: 20000 });
-  await adminPage.getByRole("heading", { name: /Manajemen User/i }).waitFor({ timeout: 15000 });
+  await adminPage.waitForURL("**/admin", { timeout: 45000 });
+  await adminUsersResponse;
+  await adminPage.getByRole("heading", { name: /Manajemen User/i }).waitFor({ timeout: 30000 });
   await adminPage.waitForTimeout(1200);
   await adminPage.screenshot({ path: `${shots}/admin.png`, fullPage: false });
+  await adminPage.waitForLoadState("networkidle");
+
+  // Sidebar logout (no need to open the profile page).
+  await adminPage.locator("aside").getByRole("button", { name: /Keluar dari akun/ }).click();
+  await adminPage.waitForURL(/\/login\?reason=logout/, { timeout: 20000 });
+  await adminPage.getByText(/Anda telah keluar/i).waitFor({ timeout: 10000 });
+  await adminPage.waitForLoadState("networkidle");
+  const afterLogout = await adminPage.goto(`${BASE}/admin`, { waitUntil: "networkidle" });
+  const landedOnLogin = adminPage.url().includes("/login");
+  if (!landedOnLogin) throw new Error(`logout did not protect /admin (status ${afterLogout?.status()}, url ${adminPage.url()})`);
   await adminContext.close();
 
   await context.close();

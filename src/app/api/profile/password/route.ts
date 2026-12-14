@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getApiUser, assertSameOrigin, handleApiError, ApiError } from "@/lib/api";
-import { hashPassword, verifyPassword } from "@/lib/auth";
+import { getSessionId, hashPassword, verifyPassword } from "@/lib/auth";
+import { revokeUserSessions } from "@/lib/session";
 
 const schema = z.object({
   currentPassword: z.string().min(1, "Password saat ini wajib diisi."),
@@ -30,6 +31,10 @@ export async function POST(request: Request) {
       .update(users)
       .set({ passwordHash, mustChangePassword: false, updatedAt: new Date() })
       .where(eq(users.id, user.id));
+
+    // Keep the current browser signed in, revoke every other device.
+    const currentSessionId = await getSessionId();
+    await revokeUserSessions(user.id, "password_change", currentSessionId ?? undefined);
 
     return NextResponse.json({ ok: true });
   } catch (error) {

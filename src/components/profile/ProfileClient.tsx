@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, Loader2, LogOut, Save, ShieldCheck, Volume2, VolumeX } from "lucide-react";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { cn } from "@/lib/cn";
+import { requestLogout } from "@/lib/client-session";
 import { dailyGoalLabel, recommendedGoalMinutes } from "@/lib/xp";
 
 const GOALS = [20, 40, 60, 100] as const;
@@ -118,9 +119,8 @@ export function ProfileClient({
   const logout = async () => {
     setLogoutLoading(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
+      await requestLogout();
+      window.location.href = "/login?reason=logout";
     } finally {
       setLogoutLoading(false);
     }

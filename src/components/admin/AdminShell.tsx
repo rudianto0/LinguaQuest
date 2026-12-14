@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { cn } from "@/lib/cn";
 
 export function AdminShell({ displayName, children }: { displayName: string; children: React.ReactNode }) {
@@ -35,15 +36,21 @@ export function AdminShell({ displayName, children }: { displayName: string; chi
             </Link>
           ))}
         </nav>
-        <div className="mt-auto rounded-2xl border border-slate-200 p-3">
-          <p className="text-[10px] font-black uppercase tracking-wider text-muted">Masuk sebagai</p>
-          <p className="mt-1 truncate text-sm font-black">{displayName}</p>
+        <div className="mt-auto space-y-3">
+          <div className="rounded-2xl border border-slate-200 p-3">
+            <p className="text-[10px] font-black uppercase tracking-wider text-muted">Masuk sebagai</p>
+            <p className="mt-1 truncate text-sm font-black">{displayName}</p>
+          </div>
+          <LogoutButton variant="sidebar" />
         </div>
       </aside>
 
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
         <Logo size="sm" />
-        <span className="chip bg-toefl-soft text-toefl-shadow">Admin</span>
+        <div className="flex items-center gap-2">
+          <span className="chip bg-toefl-soft text-toefl-shadow">Admin</span>
+          <LogoutButton variant="icon" />
+        </div>
       </header>
 
       <main className="lg:ml-64">

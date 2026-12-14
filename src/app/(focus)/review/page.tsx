@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CheckCircle2, RotateCcw, Target } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { onboardingTarget } from "@/lib/onboarding";
 import { findExercise } from "@/lib/curriculum";
 import { getMistakeStats, getUnmasteredMistakes } from "@/lib/progress";
 import { toPublicExercise } from "@/lib/curriculum";
@@ -13,7 +14,8 @@ export const metadata: Metadata = { title: "Review" };
 
 export default async function ReviewPage() {
   const user = await requireUser();
-  if (user.role === "user" && !user.placementCompleted) redirect("/placement");
+  const onboarding = onboardingTarget(user);
+  if (onboarding) redirect(onboarding);
   const [mistakes, stats] = await Promise.all([
     getUnmasteredMistakes(user.id, 10),
     getMistakeStats(user.id),

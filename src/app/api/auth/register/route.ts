@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { createSession, sessionRequestMeta } from "@/lib/session";
 import { generateRecoveryCode, normalizeRecoveryCode } from "@/lib/recovery-code";
 import { assertSameOrigin, handleApiError, ApiError } from "@/lib/api";
 
@@ -30,12 +31,20 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
-      throw new ApiError(parsed.error.issues[0]?.message ?? "Data pendaftaran tidak valid.", 422);
+      const issue = parsed.error.issues[0];
+      throw new ApiError(issue?.message ?? "Data pendaftaran tidak valid.", 422, {
+        field: issue?.path[0] ?? undefined,
+      });
     }
     const { displayName, username, password } = parsed.data;
 
     const existing = await db.select({ id: users.id }).from(users).where(eq(users.username, username)).limit(1);
-    if (existing.length > 0) throw new ApiError("Username sudah digunakan. Coba username lain.", 409);
+    if (existing.length > 0) {
+      throw new ApiError("Username sudah digunakan. Coba username lain.", 409, {
+        field: "username",
+        code: "USERNAME_TAKEN",
+      });
+    }
 
     const recoveryCode = generateRecoveryCode();
     const [passwordHash, recoveryCodeHash] = await Promise.all([
@@ -55,22 +64,29 @@ export async function POST(request: Request) {
           role: "user",
           isActive: true,
           placementCompleted: false,
+          onboardingPath: null,
           maxUnlockedLevel: "A1",
           currentLevel: "A1",
         })
-        .returning({ id: users.id, username: users.username, role: users.role, placementCompleted: users.placementCompleted });
+        .returning({ id: users.id, username: users.username, role: users.role });
       created = rows[0];
     } catch (error) {
       const code = (error as { code?: string }).code;
-      if (code === "23505") throw new ApiError("Username sudah digunakan. Coba username lain.", 409);
+      if (code === "23505") {
+        throw new ApiError("Username sudah digunakan. Coba username lain.", 409, {
+          field: "username",
+          code: "USERNAME_TAKEN",
+        });
+      }
       throw error;
     }
 
-    await setSessionCookie({ id: created.id, username: created.username, role: created.role });
+    const session = await createSession(created.id, sessionRequestMeta(request));
+    await setSessionCookie({ id: created.id, username: created.username, role: created.role }, session.id);
 
     return NextResponse.json({
       recoveryCode,
-      redirectTo: "/placement",
+      redirectTo: "/onboarding",
       user: { username: created.username, displayName },
     });
   } catch (error) {

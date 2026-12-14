@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getApiUser, assertSameOrigin, handleApiError, ApiError } from "@/lib/api";
+import { onboardingTarget } from "@/lib/onboarding";
 import { findExercise } from "@/lib/curriculum";
 import { findToeflExercise } from "@/lib/toefl/review";
 import { gradeExercises } from "@/lib/grading";
@@ -14,8 +15,9 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     const user = await getApiUser();
-    if (!user.placementCompleted && user.role !== "admin") {
-      throw new ApiError("Selesaikan Placement Test terlebih dahulu.", 403, { redirectTo: "/placement" });
+    const onboarding = onboardingTarget(user);
+    if (onboarding) {
+      throw new ApiError("Pilih cara memulai belajarmu terlebih dahulu.", 403, { redirectTo: onboarding });
     }
 
     const body = await request.json();

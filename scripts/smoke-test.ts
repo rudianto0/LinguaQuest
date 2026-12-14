@@ -126,19 +126,48 @@ async function main() {
   assert(landing.status === 200, `landing status ${landing.status}`);
   pass("landing page renders");
 
+  const availability = await new Jar().fetch(`/api/auth/username-availability?username=${username}`);
+  const availabilityData = await json<{ available: boolean }>(availability);
+  assert(availability.status === 200, `username availability ${availability.status}`);
+  assert(availabilityData.available === true, "fresh username is reported as available");
+  pass("username availability endpoint reports free usernames");
+
   const registerResponse = await jar.fetch("/api/auth/register", {
     method: "POST",
     body: { displayName: "Smoke Tester", username, password: initialPassword },
   });
   assert(registerResponse.status === 200, `register ${registerResponse.status}`);
-  const register = await json<{ recoveryCode: string }>(registerResponse);
+  const register = await json<{ recoveryCode: string; redirectTo: string }>(registerResponse);
   recoveryCode = register.recoveryCode;
   assert(Boolean(recoveryCode), "recovery code returned");
+  assert(register.redirectTo === "/onboarding", `expected onboarding redirect, got ${register.redirectTo}`);
   pass("register creates active user + recovery code");
+
+  const takenAvailability = await new Jar().fetch(`/api/auth/username-availability?username=${username}`);
+  const takenAvailabilityData = await json<{ available: boolean }>(takenAvailability);
+  assert(takenAvailabilityData.available === false, "taken username is reported as unavailable");
+  pass("username availability endpoint detects duplicates");
+
+  const onboardingPage = await jar.fetch("/onboarding", { follow: false });
+  assert(onboardingPage.status === 200, `onboarding page ${onboardingPage.status}`);
+  const placementBeforeChoice = await jar.fetch("/placement", { follow: false });
+  const placementBeforeChoiceBody =
+    placementBeforeChoice.status === 200 ? await placementBeforeChoice.text() : "";
+  const placementRedirects =
+    placementBeforeChoice.status === 307 ||
+    placementBeforeChoice.status === 308 ||
+    placementBeforeChoiceBody.includes("url=/onboarding");
+  assert(placementRedirects, "placement redirects to onboarding before a choice is made");
+  pass("onboarding chooser gates the placement test");
+
+  const choosePlacement = await jar.fetch("/api/onboarding/placement", { method: "POST" });
+  assert(choosePlacement.status === 200, `choose placement ${choosePlacement.status}`);
+  const choosePlacementData = await json<{ redirectTo: string }>(choosePlacement);
+  assert(choosePlacementData.redirectTo === "/placement", "placement choice redirects to the test");
 
   const placementPage = await jar.fetch("/placement", { follow: false });
   assert(placementPage.status === 200, `placement page ${placementPage.status}`);
-  pass("placement page accessible after register");
+  pass("placement path opens the test after choosing it");
 
   const learnBefore = await jar.fetch("/learn", { follow: false });
   assert(learnBefore.status === 307 || learnBefore.status === 308, "learn redirects before placement");
@@ -166,6 +195,77 @@ async function main() {
   assert(learnHtml.includes("Jalur belajar"), "learn page shows learning path heading");
   assert(learnHtml.includes("A2"), "learn page shows A2 level");
   pass("learning path renders for A2");
+
+  const vocabPage = await jar.fetch("/vocab");
+  const vocabHtml = await vocabPage.text();
+  assert(vocabPage.status === 200, `vocab page ${vocabPage.status}`);
+  assert(vocabHtml.includes("Bank Kata"), "vocab page shows the Bank Kata heading");
+  pass("vocab dashboard renders");
+
+  const vocabDue = await jar.fetch("/api/vocab/due?limit=5");
+  assert(vocabDue.status === 200, `vocab due ${vocabDue.status}`);
+  const unauthVocab = await new Jar().fetch("/api/vocab/due");
+  assert(unauthVocab.status === 401, "vocab API requires a session");
+  pass("vocab API is protected");
+
+  for (let round = 0; round < 3; round += 1) {
+    const review = await jar.fetch("/api/vocab/review", {
+      method: "POST",
+      body: {
+        results: [
+          { wordId: "v0001", known: true },
+          { wordId: "v0002", known: true },
+        ],
+      },
+    });
+    assert(review.status === 200, `vocab review ${review.status}`);
+  }
+  const mastered = await jar.fetch("/api/vocab/due?limit=5");
+  const masteredData = await json<{ words: Array<{ id: string }> }>(mastered);
+  assert(
+    masteredData.words.every((word) => word.id !== "v0001" && word.id !== "v0002"),
+    "mastered words leave the due queue",
+  );
+  pass("vocab review progresses words to mastered");
+
+  const vocabQuiz = await jar.fetch("/api/vocab/quiz", {
+    method: "POST",
+    body: {
+      mode: "word-to-meaning",
+      durationSeconds: 5,
+      answers: [
+        { wordId: "v0003", selectedId: "v0003" },
+        { wordId: "v0004", selectedId: "v0004" },
+      ],
+    },
+  });
+  assert(vocabQuiz.status === 200, `vocab quiz ${vocabQuiz.status}`);
+  const vocabQuizData = await json<{ score: number; total: number; percent: number; xpAwarded: number }>(
+    vocabQuiz,
+  );
+  assert(vocabQuizData.score === 2 && vocabQuizData.total === 2, "vocab quiz grades answers");
+  assert(vocabQuizData.percent === 100, "vocab quiz percent is correct");
+  assert(vocabQuizData.xpAwarded === 15, `expected 15 vocab XP, got ${vocabQuizData.xpAwarded}`);
+  pass("vocab quiz grades answers and awards XP");
+
+  // Beginner onboarding path: no placement test, straight to A1.
+  const beginnerUsername = `smokeb_${Date.now()}`;
+  const beginnerJar = new Jar();
+  const beginnerRegister = await beginnerJar.fetch("/api/auth/register", {
+    method: "POST",
+    body: { displayName: "Smoke Beginner", username: beginnerUsername, password: initialPassword },
+  });
+  assert(beginnerRegister.status === 200, `beginner register ${beginnerRegister.status}`);
+  const beginnerChoice = await beginnerJar.fetch("/api/onboarding/beginner", { method: "POST" });
+  assert(beginnerChoice.status === 200, `beginner onboarding ${beginnerChoice.status}`);
+  const beginnerChoiceData = await json<{ redirectTo: string }>(beginnerChoice);
+  assert(beginnerChoiceData.redirectTo === "/learn", "beginner choice redirects to learn");
+  const beginnerLearn = await beginnerJar.fetch("/learn");
+  const beginnerHtml = await beginnerLearn.text();
+  assert(beginnerLearn.status === 200, `beginner learn ${beginnerLearn.status}`);
+  assert(beginnerHtml.includes("Jalur belajar"), "beginner sees the learning path");
+  assert(beginnerHtml.includes("A1"), "beginner starts at A1");
+  pass("beginner path skips placement and unlocks A1");
 
   const switchDown = await jar.fetch("/api/progress/level", {
     method: "PATCH",
@@ -541,6 +641,10 @@ async function main() {
   recoveryCode = resetData.recoveryCode;
   pass("admin resets password and rotates recovery code");
 
+  const staleSession = await jar.fetch("/api/auth/session");
+  assert(staleSession.status === 401, `reset should revoke sessions, got ${staleSession.status}`);
+  pass("admin password reset revokes active sessions");
+
   const disabledResponse = await admin.fetch(`/api/admin/users/${target.id}/status`, {
     method: "PATCH",
     body: { isActive: false },
@@ -585,6 +689,17 @@ async function main() {
   });
   assert(loginNew.status === 200, "login with new password");
   pass("login works with new password");
+
+  const logoutResponse = await jar.fetch("/api/auth/logout", { method: "POST" });
+  assert(logoutResponse.status === 200, `logout ${logoutResponse.status}`);
+  const afterLogout = await jar.fetch("/learn", { follow: false });
+  assert(
+    afterLogout.status === 307 || afterLogout.status === 308,
+    `learn must be protected after logout, got ${afterLogout.status}`,
+  );
+  const sessionAfterLogout = await jar.fetch("/api/auth/session");
+  assert(sessionAfterLogout.status === 401, "session endpoint is unauthenticated after logout");
+  pass("logout revokes the session and protects pages");
 
   console.log(`\nAll ${results.length} smoke checks passed.`);
 }

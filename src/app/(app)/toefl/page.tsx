@@ -18,6 +18,7 @@ import {
 import { db } from "@/db";
 import { toeflAttempts } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import { onboardingTarget } from "@/lib/onboarding";
 import { toeflCefrRecommendation } from "@/lib/toefl/scoring";
 import { formatDateId, formatDuration } from "@/lib/datetime";
 import { cn } from "@/lib/cn";
@@ -90,7 +91,8 @@ function ScoreChart({ attempts }: { attempts: Array<{ totalScore: number; create
 
 export default async function ToeflDashboardPage() {
   const user = await requireUser();
-  if (user.role !== "admin" && !user.placementCompleted) redirect("/placement");
+  const onboarding = onboardingTarget(user);
+  if (onboarding) redirect(onboarding);
 
   const history = await db
     .select()

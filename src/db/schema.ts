@@ -29,6 +29,8 @@ export const users = pgTable(
     isActive: boolean("is_active").notNull().default(true),
     mustChangePassword: boolean("must_change_password").notNull().default(false),
     placementCompleted: boolean("placement_completed").notNull().default(false),
+    /** How the user entered the learning path: placement test or straight to A1. */
+    onboardingPath: varchar("onboarding_path", { length: 16 }),
     placedLevel: varchar("placed_level", { length: 4 }),
     maxUnlockedLevel: varchar("max_unlocked_level", { length: 4 }).notNull().default("A1"),
     currentLevel: varchar("current_level", { length: 4 }).notNull().default("A1"),
@@ -50,6 +52,35 @@ export const users = pgTable(
     index("users_role_idx").on(table.role),
     check("users_role_check", sql`${table.role} in ('admin', 'user')`),
     check("users_daily_goal_check", sql`${table.dailyGoalXp} > 0`),
+    check(
+      "users_onboarding_path_check",
+      sql`${table.onboardingPath} is null or ${table.onboardingPath} in ('placement', 'beginner')`,
+    ),
+  ],
+);
+
+/**
+ * Server-side session records backing the JWT cookie.
+ * Enables idle timeout, per-device logout and revocation on password/admin actions.
+ */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedReason: varchar("revoked_reason", { length: 32 }),
+    userAgent: varchar("user_agent", { length: 255 }),
+    ip: varchar("ip", { length: 64 }),
+  },
+  (table) => [
+    index("sessions_user_idx").on(table.userId),
+    index("sessions_expires_idx").on(table.expiresAt),
   ],
 );
 
@@ -135,6 +166,49 @@ export const dailyActivity = pgTable(
   (table) => [uniqueIndex("daily_activity_user_date_unique").on(table.userId, table.activityDate)],
 );
 
+/** Word-bank SRS state per user. Words themselves are static JSON content. */
+export const vocabProgress = pgTable(
+  "vocab_progress",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    wordId: varchar("word_id", { length: 8 }).notNull(),
+    status: varchar("status", { length: 16 }).notNull().default("new"),
+    correctCount: integer("correct_count").notNull().default(0),
+    wrongCount: integer("wrong_count").notNull().default(0),
+    streak: integer("streak").notNull().default(0),
+    lastReviewedAt: timestamp("last_reviewed_at", { withTimezone: true }),
+    nextReviewAt: timestamp("next_review_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("vocab_progress_user_word_unique").on(table.userId, table.wordId),
+    index("vocab_progress_user_due_idx").on(table.userId, table.nextReviewAt),
+    index("vocab_progress_user_status_idx").on(table.userId, table.status),
+    check("vocab_progress_status_check", sql`${table.status} in ('new', 'learning', 'mastered')`),
+  ],
+);
+
+/** Flashcard sessions and quizzes, used for history and XP anti-farming. */
+export const vocabQuizAttempts = pgTable(
+  "vocab_quiz_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    mode: varchar("mode", { length: 24 }).notNull(),
+    total: integer("total").notNull(),
+    correct: integer("correct").notNull(),
+    durationSeconds: integer("duration_seconds").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("vocab_quiz_user_created_idx").on(table.userId, table.createdAt)],
+);
+
 /** TOEFL ITP simulation history. */
 export const toeflAttempts = pgTable(
   "toefl_attempts",
@@ -177,6 +251,9 @@ export const userBadges = pgTable(
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+export type SessionRow = typeof sessions.$inferSelect;
+export type VocabProgressRow = typeof vocabProgress.$inferSelect;
+export type VocabQuizAttemptRow = typeof vocabQuizAttempts.$inferSelect;
 export type LessonProgressRow = typeof lessonProgress.$inferSelect;
 export type UnitExamAttemptRow = typeof unitExamAttempts.$inferSelect;
 export type MistakeBankRow = typeof mistakeBank.$inferSelect;

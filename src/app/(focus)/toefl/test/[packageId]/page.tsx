@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { onboardingTarget } from "@/lib/onboarding";
 import { flattenSection, getToeflPackage } from "@/lib/toefl";
 import type { ToeflSectionKey } from "@/lib/toefl/types";
 import { ToeflTestRunner, type RunnerSection } from "@/components/toefl/ToeflTestRunner";
@@ -23,7 +24,8 @@ export default async function ToeflTestPage({
   searchParams: Promise<{ mode?: string; section?: string }>;
 }) {
   const user = await requireUser();
-  if (user.role !== "admin" && !user.placementCompleted) redirect("/placement");
+  const onboarding = onboardingTarget(user);
+  if (onboarding) redirect(onboarding);
 
   const { packageId } = await params;
   const sp = await searchParams;

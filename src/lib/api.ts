@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { users, type User } from "@/db/schema";
-import { SESSION_COOKIE, verifySessionToken } from "./jwt";
-import type { LevelCode as LevelCodeType } from "./curriculum/types";
+import { resolveSession } from "./auth";
 import { LEVEL_ORDER } from "./level-guard";
+import type { LevelCode as LevelCodeType } from "./curriculum/types";
+import type { User } from "@/db/schema";
 
 export class ApiError extends Error {
   status: number;
@@ -32,15 +29,14 @@ export function handleApiError(error: unknown) {
 
 export type ApiUser = User & { maxUnlockedLevel: LevelCodeType; currentLevel: LevelCodeType };
 
+function sessionErrorMessage(reason: string | null): string {
+  if (reason === "idle") return "Sesi berakhir karena tidak ada aktivitas. Silakan login kembali.";
+  return "Sesi Anda telah berakhir. Silakan login kembali.";
+}
+
 export async function getApiUser(): Promise<ApiUser> {
-  const store = await cookies();
-  const token = store.get(SESSION_COOKIE)?.value;
-  if (!token) throw new ApiError("Silakan login terlebih dahulu.", 401);
-  const payload = await verifySessionToken(token);
-  if (!payload) throw new ApiError("Sesi Anda telah berakhir. Silakan login kembali.", 401);
-  const rows = await db.select().from(users).where(eq(users.id, payload.userId)).limit(1);
-  const user = rows[0];
-  if (!user) throw new ApiError("Akun tidak ditemukan.", 401);
+  const { user, reason } = await resolveSession();
+  if (!user) throw new ApiError(sessionErrorMessage(reason), 401, { code: "SESSION_EXPIRED", reason });
   if (!user.isActive) throw new ApiError("Akun Anda sedang dinonaktifkan oleh admin.", 403);
   const maxUnlockedLevel = LEVEL_ORDER.includes(user.maxUnlockedLevel as LevelCodeType)
     ? (user.maxUnlockedLevel as LevelCodeType)

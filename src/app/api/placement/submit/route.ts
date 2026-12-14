@@ -18,6 +18,11 @@ export async function POST(request: Request) {
     const user = await getApiUser();
     if (user.role === "admin") throw new ApiError("Akun admin tidak mengikuti placement test.", 403);
     if (user.placementCompleted) throw new ApiError("Placement Test sudah pernah diselesaikan.", 409);
+    if (!user.onboardingPath) {
+      throw new ApiError("Pilih cara memulai belajarmu terlebih dahulu.", 403, {
+        redirectTo: "/onboarding",
+      });
+    }
 
     const body = await request.json();
     const parsed = schema.safeParse(body);
@@ -30,6 +35,7 @@ export async function POST(request: Request) {
       .update(users)
       .set({
         placementCompleted: true,
+        onboardingPath: "placement",
         placedLevel: level,
         maxUnlockedLevel: level,
         currentLevel: level,
