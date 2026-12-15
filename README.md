@@ -15,7 +15,9 @@ Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) buil
 - **46 units** across A1 (8), A2 (8), B1 (8), B2 (8), C1 (8), and C2 (6).
 - Every unit: **4 lessons** (vocab → listening/structure → reading → mixed) + **Unit Mastery Exam** with 10 randomized questions from a 23-question pool.
 - **7 exercise types**: `vocab_intro`, `audio_match`, `multiple_choice`, `sentence_builder`, `fill_in_blank`, `listening_dialogue`, `reading_passage`.
-- **IPA + Indonesian pronunciation guide** for every vocabulary card, normal (1.0×) and slow (0.68×) audio, and optional static MP3 override (`audioUrl`).
+- **IPA + Indonesian pronunciation guide** for every vocabulary card, normal (1.0×) and slow (0.68×) audio, natural pre-generated audio (Piper), and Web Speech API fallback.
+- **Natural listening audio, 100% free**: TOEFL listening dialogues, lesson dialogues/audio prompts, and vocabulary audio are pre-generated offline with open-source Piper neural voices (female/male/narrator) and served from `public/audio` — no API key, no paid service, no human recording. Any text without a generated file falls back to the browser's Web Speech API with gender-aware voice selection (see `npm run audio:generate`).
+- **Voice settings (Profile)**: choose the browser voice for dynamic audio (or keep "Otomatis" for the built-in natural audio), with a test button. Male/female dialogue voices are matched by name so speakers never swap.
 - **Mistake Bank / SRS**: wrong answers are stored automatically; mastered after two consecutive correct answers in Review.
 - **Gamification**: XP, daily goals (20/40/60/100 XP), streaks with one free weekly freeze, unit badges, and a C2 Master badge.
 
@@ -34,19 +36,19 @@ Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) buil
 
 - **Create or join a room** with a 6-character code (unambiguous alphabet); 2–4 players per room.
 - **20 unique questions** drawn from a 100-question bank (`src/data/minigames/quiz-bank-100.json`) using the room's **midpoint CEFR level** (12 target + 4 easier + 4 harder).
-- **20-second** server-authoritative timer per question + **3-second reveal**, then auto-advance.
-- **Scoring**: correct answer +10; absolute-first correct submission gets **+1** (total 11). If the first submission is wrong, the bonus is gone for that question.
-- **Blind scores**: scores, correct counts, and bonus counts are hidden until the game finishes; only then the leaderboard with a **crown** for the top scorer is shown.
-- **Host controls**: start (minimum 2 players), close room. **Guest**: leave lobby. Lobby expires after 2 hours.
+- **12-second** server-authoritative timer per question + **3-second reveal**, then auto-advance.
+- **Scoring**: correct answer +10; absolute-first correct submission gets **+1** (total 11). If the first submission is wrong, the bonus is gone for that question. Answers are locked after the first submission.
+- **Blind scores**: scores, correct counts, and bonus counts are hidden until the game finishes; only then the leaderboard with a **crown** for the top scorer and a per-question review (your answer, correct answer, explanation) are shown.
+- **Ready gate auto-start**: no host start button. Every active player confirms the highlighted rules with **"Saya sudah baca & siap"** and the game starts automatically once all active players are ready (minimum 2). Host can close the room; guests can leave. Lobby expires after 2 hours.
 - **XP**: +25 for participants, +40 for the champion (awarded once per game).
-- Real-time sync uses **1.5s polling** (no WebSocket) so it runs on Vercel serverless + Neon.
+- Real-time sync uses **0.8s polling** (no WebSocket) so it runs on Vercel serverless + Neon; the state endpoint uses a lock-free read path so polls never block answer/ready writes.
 
 ### TOEFL ITP simulation
 
 - **Mini Diagnostic**: 35 questions / 30 minutes (12 / 11 / 12).
 - **Full Simulation**: 140 questions / 115 minutes (50 / 40 / 50), official-style timing and one-play listening audio.
 - **Section Practice**: listening, structure, or reading only; audio replay allowed.
-- Multi-voice Web Speech API (male / female / narrator), no transcripts during the exam.
+- Multi-voice natural audio (Piper generated female / male / narrator) with Web Speech API fallback, no transcripts during the exam.
 - Structure Part B with clickable underlined error segments.
 - Split-pane reading on desktop; bottom-sheet passage on mobile.
 - Official-style **310–677 conversion table**, mini-test projection, CEFR recommendation, score history chart, and full post-exam review with transcripts/explanations.
@@ -191,9 +193,11 @@ Default admin (from `.env`):
 | `npx tsx scripts/validate-toefl.ts` | Validate TOEFL packages |
 | `npm run vocab:validate` | Validate the 1,000-word bank (IDs, groups, categories) |
 | `npm run minigame:validate` | Validate the 100-question mini game bank, level selection, scoring, and room codes |
+| `npm run speech:validate` | Validate voice gender matching, natural-voice ranking, and audio key helpers |
+| `npm run audio:generate` | Regenerate `public/audio` with open-source Piper voices (`--force` to rebuild; needs `pip install piper-tts lameenc`) |
 | `npx tsx scripts/smoke-test.ts` | End-to-end API smoke test against `localhost:3000` |
 | `node scripts/browser-test.mjs` | Headless Chrome UI test + screenshots in `.screenshots/` (requires a running server) |
-| `node scripts/games-browser-test.mjs` | Two-player Quest Arena browser test (create/join/start/answer/reveal/podium) |
+| `node scripts/games-browser-test.mjs` | Two-player Quest Arena browser test (create/join/ready/answer/reveal/podium/review) |
 
 ---
 
@@ -391,10 +395,10 @@ The `pg` driver is marked as a server external package, so it is not bundled int
 ## 10. Known limitations
 
 - **Content volume:** the learning engine supports any number of units/exercises, but the committed seeds contain 6 vocabulary cards per unit (~276 cards total). The brief's long-term target of 60–70 words per unit can be added incrementally by extending the seed files; no code changes are needed.
-- **TTS quality** depends on the voices installed in the user's browser/OS. The app falls back to any available English voice.
+- **TTS quality**: listening dialogues, lesson prompts, and vocabulary use committed natural Piper audio (`public/audio`) by default; for text without a generated file, quality depends on the browser/OS voices and can be overridden in Profile. Selecting a custom browser voice disables the static audio for that user.
 - **TOEFL scores are estimates** based on the conversion table in the brief, not official ETS scores.
 - **No speaking module** (out of scope in v1), no email delivery, no PWA/service worker.
-- **Quest Arena uses polling** (1.5s) instead of WebSockets, so live updates can lag by up to ~1.5s; the server still decides the first-answer bonus, so scoring stays fair.
+- **Quest Arena uses polling** (0.8s) instead of WebSockets, so live updates can lag by up to ~0.8s; the server still decides the first-answer bonus, so scoring stays fair.
 - The local Docker database uses port **5433** to avoid clashing with an existing PostgreSQL on 5432.
 
 ---
@@ -408,9 +412,20 @@ npx tsx scripts/validate-content.ts
 npx tsx scripts/validate-toefl.ts
 npm run vocab:validate
 npm run minigame:validate
+npm run speech:validate
 npm run dev            # in another terminal
 npx tsx scripts/smoke-test.ts
 node scripts/games-browser-test.mjs
 ```
 
-The smoke test covers registration, placement scoring, level switching, level guard, lessons, exam pass/fail gates, capstone promotion, Mistake Bank mastery, TOEFL mini/full/practice scoring, TOEFL mistake integration, Quest Arena (create/join/start, first-answer bonus, hidden scores, crown, XP), profile, admin reset/status guards, deactivation, forced password change, and recovery-code rotation.
+The smoke test covers registration, placement scoring, level switching, level guard, lessons, exam pass/fail gates, capstone promotion, Mistake Bank mastery, TOEFL mini/full/practice scoring, TOEFL mistake integration, Quest Arena (ready auto-start, locked answers, first-answer bonus, hidden scores, crown, wrong-answer review, four-player concurrency, XP), profile, admin reset/status guards, deactivation, forced password change, and recovery-code rotation.
+
+### Listening audio pipeline (free, offline generation)
+
+```bash
+pip install piper-tts lameenc   # free open-source tools, dev machine only
+npm run audio:generate          # downloads voices once (if missing) and fills public/audio
+npm run audio:generate -- --force
+```
+
+`scripts/generate-audio.ts` scans the TOEFL and curriculum datasets, hashes every spoken line per role (`female` / `male` / `narrator`), synthesizes MP3 files with Piper, and writes `public/audio/manifest.json`. At runtime `useSpeechEngine` plays the matching file when present and otherwise falls back to the browser's Web Speech API with gender-aware voice selection.
