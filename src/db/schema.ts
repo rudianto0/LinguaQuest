@@ -209,6 +209,31 @@ export const vocabQuizAttempts = pgTable(
   (table) => [index("vocab_quiz_user_created_idx").on(table.userId, table.createdAt)],
 );
 
+/** Completed listening sessions with best comprehension score. */
+export const listeningProgress = pgTable(
+  "listening_progress",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sessionId: varchar("session_id", { length: 32 }).notNull(),
+    levelCode: varchar("level_code", { length: 4 }).notNull(),
+    scorePercent: integer("score_percent").notNull(),
+    completed: boolean("completed").notNull().default(true),
+    attempts: integer("attempts").notNull().default(1),
+    completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("listening_progress_user_session_unique").on(table.userId, table.sessionId),
+    index("listening_progress_user_level_idx").on(table.userId, table.levelCode),
+    check(
+      "listening_progress_score_check",
+      sql`${table.scorePercent} >= 0 and ${table.scorePercent} <= 100`,
+    ),
+  ],
+);
+
 /** TOEFL ITP simulation history. */
 export const toeflAttempts = pgTable(
   "toefl_attempts",
@@ -364,5 +389,6 @@ export type LessonProgressRow = typeof lessonProgress.$inferSelect;
 export type UnitExamAttemptRow = typeof unitExamAttempts.$inferSelect;
 export type MistakeBankRow = typeof mistakeBank.$inferSelect;
 export type DailyActivityRow = typeof dailyActivity.$inferSelect;
+export type ListeningProgressRow = typeof listeningProgress.$inferSelect;
 export type ToeflAttemptRow = typeof toeflAttempts.$inferSelect;
 export type UserBadgeRow = typeof userBadges.$inferSelect;

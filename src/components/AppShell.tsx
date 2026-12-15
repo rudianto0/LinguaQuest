@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertTriangle, BookMarked, BookOpen, FileBadge, Flame, Settings, ShieldCheck, Swords, UserRound, Zap } from "lucide-react";
+import { AlertTriangle, BookMarked, BookOpen, FileBadge, Flame, Headphones, Settings, ShieldCheck, Swords, UserRound, Zap } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { LevelSwitcher } from "@/components/path/LevelSwitcher";
@@ -23,6 +23,7 @@ export interface ShellUser {
 
 const NAV_ITEMS = [
   { href: "/learn", label: "Belajar", icon: BookOpen },
+  { href: "/listening", label: "Listening", icon: Headphones },
   { href: "/games", label: "Arena", icon: Swords },
   { href: "/vocab", label: "Bank Kata", icon: BookMarked },
   { href: "/review", label: "Review", icon: FileBadge },
@@ -32,6 +33,7 @@ const NAV_ITEMS = [
 
 const NAV_ACTIVE: Record<string, { text: string; iconBg: string }> = {
   "/learn": { text: "text-brand-shadow", iconBg: "bg-brand-soft" },
+  "/listening": { text: "text-toefl-shadow", iconBg: "bg-toefl-soft" },
   "/games": { text: "text-toefl-shadow", iconBg: "bg-toefl-soft" },
   "/vocab": { text: "text-[#8a6a00]", iconBg: "bg-gold-soft" },
   "/review": { text: "text-coral-shadow", iconBg: "bg-coral-soft" },
@@ -172,7 +174,7 @@ export function AppShell({
         className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white md:hidden"
         aria-label="Navigasi utama"
       >
-        <div className="grid grid-cols-6">
+        <div className="grid grid-cols-7">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}

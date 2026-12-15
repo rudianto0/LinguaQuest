@@ -8,6 +8,7 @@ const PROTECTED_PREFIXES = [
   "/placement",
   "/onboarding",
   "/vocab",
+  "/listening",
   "/toefl",
   "/games",
   "/review",

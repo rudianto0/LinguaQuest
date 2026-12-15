@@ -2,7 +2,7 @@
 
 Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) built with Next.js 15, TypeScript, Tailwind CSS v4, Drizzle ORM, and PostgreSQL. Mobile-first, 100% free to run, and designed to work without any paid AI or speech API keys.
 
-> **Status:** fully implemented. 46 units, 1,288 lesson exercises, 23-item exam pools per unit, placement test, strict level gate, mistake bank, admin panel, a 140-question TOEFL ITP full simulation, a 1,000-word vocabulary bank with flashcards, quizzes, and listening practice, and the **Quest Arena** multiplayer quiz (100-question bank, 2–4 players per room).
+> **Status:** fully implemented. 46 units, 1,288 lesson exercises, 23-item exam pools per unit, placement test, strict level gate, mistake bank, admin panel, a 140-question TOEFL ITP full simulation, a 1,000-word vocabulary bank with flashcards, quizzes, and listening practice, 24 Listening Session stories & conversations (A1-C2), and the **Quest Arena** multiplayer quiz (100-question bank, 2-4 players per room).
 
 ---
 
@@ -32,7 +32,16 @@ Gamified English learning web app (**CEFR A1–C2 + TOEFL ITP simulation**) buil
 - **SRS progress**: a word becomes `mastered` after 3 consecutive correct answers; wrong answers return after 10 minutes. Progress per word is stored server-side.
 - **XP**: +10 per 20-word flashcard session (max 1/day) and +15 per quiz ≥70% (max 2/day). Badges at 100 / 500 / 1,000 mastered words.
 
-### Mini Games — Quest Arena
+### Listening Session (Stories & Conversations)
+
+- **24 ready-to-use sessions** across A1-C2 (4 per level: 2 stories + 2 conversations) in `src/data/listening/sessions.json`.
+- **Level-reactive hub** at `/listening`: follows the active Level Switcher selection, with `Semua` / `Cerita (Story)` / `Percakapan (Conversation)` filters and completion checkmarks.
+- **Interactive audio player** at `/listening/[sessionId]`: Web Speech API line-by-line queue with level-calibrated speed (A1 `0.78x` to C2 `1.10x`), per-level pauses, multi-voice conversation speakers, Play/Pause/Restart, click-to-replay any transcript line, and active-line highlighting.
+- **Listen First Mode**: transcript starts hidden; toggles reveal English text and Indonesian translations.
+- **Key vocabulary strip** with IPA, Indonesian pronunciation guide, meaning, and mini speaker buttons.
+- **3-question comprehension check** with immediate feedback, server-graded score, and a celebration screen awarding **+15 XP** on first completion (stored in `listening_progress`, `daily_activity`, and daily streaks).
+
+### Mini Games - Quest Arena
 
 - **Create or join a room** with a 6-character code (unambiguous alphabet); 2–4 players per room.
 - **20 unique questions** drawn from a 100-question bank (`src/data/minigames/quiz-bank-100.json`) using the room's **midpoint CEFR level** (12 target + 4 easier + 4 harder).
