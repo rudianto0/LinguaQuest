@@ -19,6 +19,8 @@
     "content:validate": "tsx scripts/validate-content.ts && tsx scripts/validate-toefl.ts && tsx scripts/validate-vocab.ts && tsx scripts/validate-minigames.ts",
     "vocab:validate": "tsx scripts/validate-vocab.ts",
     "minigame:validate": "tsx scripts/validate-minigames.ts",
+    "speech:validate": "tsx scripts/validate-speech.ts",
+    "audio:generate": "tsx scripts/generate-audio.ts",
     "test:minigame": "tsx scripts/validate-minigames.ts",
     "test:smoke": "tsx scripts/smoke-test.ts",
     "test:browser": "node scripts/browser-test.mjs",

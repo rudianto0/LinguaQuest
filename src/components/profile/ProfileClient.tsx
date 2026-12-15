@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, Loader2, LogOut, Save, ShieldCheck, Volume2, VolumeX } from "lucide-react";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { cn } from "@/lib/cn";
 import { requestLogout } from "@/lib/client-session";
 import { dailyGoalLabel, recommendedGoalMinutes } from "@/lib/xp";
+import { useSpeechEngine } from "@/hooks/useSpeechEngine";
+import {
+  listEnglishVoiceOptions,
+  readPreferredVoiceURI,
+  writePreferredVoiceURI,
+  type VoiceOption,
+} from "@/lib/speech/voices";
 
 const GOALS = [20, 40, 60, 100] as const;
 const ACCENTS = [
@@ -35,6 +42,25 @@ export function ProfileClient({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [prefError, setPrefError] = useState<string | null>(null);
+  const { speak } = useSpeechEngine(accent);
+  const [voiceOptions, setVoiceOptions] = useState<VoiceOption[]>([]);
+  const [voiceUri, setVoiceUri] = useState("");
+  const [voiceSupported, setVoiceSupported] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    setVoiceSupported(true);
+    setVoiceUri(readPreferredVoiceURI() ?? "");
+    const load = () => setVoiceOptions(listEnglishVoiceOptions(synth.getVoices(), accent));
+    load();
+    synth.addEventListener?.("voiceschanged", load);
+    const timer = window.setTimeout(load, 600);
+    return () => {
+      synth.removeEventListener?.("voiceschanged", load);
+      window.clearTimeout(timer);
+    };
+  }, [accent]);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -82,6 +108,15 @@ export function ProfileClient({
     const next = !sfx;
     setSfx(next);
     void savePreferences({ sfxEnabled: next });
+  };
+
+  const changeVoice = (nextUri: string) => {
+    setVoiceUri(nextUri);
+    writePreferredVoiceURI(nextUri || null);
+  };
+
+  const testVoice = () => {
+    speak("Hello! This is how the listening audio will sound.", { speed: "normal" });
   };
 
   const submitPassword = async (event: React.FormEvent) => {
@@ -237,6 +272,46 @@ export function ProfileClient({
               </span>
             </button>
           </div>
+        </div>
+
+        <div className="mt-4">
+          <p className="text-[10px] font-black uppercase tracking-wider text-muted">Suara listening &amp; narasi</p>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <select
+              value={voiceUri}
+              onChange={(event) => changeVoice(event.target.value)}
+              disabled={!voiceSupported || voiceOptions.length === 0}
+              aria-label="Pilih suara listening"
+              className="input-field !min-h-11 flex-1 text-sm"
+            >
+              <option value="">Otomatis (audio natural bawaan)</option>
+              {voiceUri && !voiceOptions.some((voice) => voice.uri === voiceUri) ? (
+                <option value={voiceUri}>Suara tersimpan (tidak tersedia di perangkat ini)</option>
+              ) : null}
+              {voiceOptions.map((voice) => (
+                <option key={voice.uri} value={voice.uri}>
+                  {voice.name}
+                  {voice.gender !== "unknown" ? ` · ${voice.gender === "female" ? "Wanita" : "Pria"}` : ""} (
+                  {voice.lang})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={testVoice}
+              disabled={!voiceSupported}
+              className="btn-3d btn-white !min-h-11 !px-4 !text-xs"
+            >
+              <Volume2 className="h-4 w-4" /> Tes suara
+            </button>
+          </div>
+          <p className="mt-1 text-[10px] font-semibold text-muted">
+            {voiceSupported
+              ? voiceOptions.length > 0
+                ? "Gratis dari browser/OS. Mode otomatis memakai audio listening natural bawaan (tanpa biaya). Memilih suara tertentu memakai suara browser itu untuk semua audio; suara pria dan wanita pada dialog tetap dipilih otomatis."
+                : "Belum ada suara yang termuat. Coba muat ulang halaman atau gunakan browser lain."
+              : "Browser ini tidak mendukung suara bawaan."}
+          </p>
         </div>
       </section>
 
