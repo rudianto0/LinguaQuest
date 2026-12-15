@@ -387,7 +387,12 @@ async function main() {
     method: "POST",
     body: { ready: false },
   });
-  assert(lateReady.status === 409, "ready status is rejected once the game is playing");
+  assert(lateReady.status === 200, `ready after start is idempotent, got ${lateReady.status}`);
+  const lateReadyData = await json<{ started: boolean; status: string }>(lateReady);
+  assert(
+    lateReadyData.started && lateReadyData.status === "playing",
+    "ready after start reports the running game",
+  );
 
   const questionState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
@@ -409,15 +414,25 @@ async function main() {
 
   const wrongFirst = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
-    body: { option: wrongOption },
+    body: { option: wrongOption, questionIndex: 0 },
   });
   assert(wrongFirst.status === 200, `wrong first answer ${wrongFirst.status}`);
 
   const duplicateAnswer = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
-    body: { option: correctOption },
+    body: { option: correctOption, questionIndex: 0 },
   });
   assert(duplicateAnswer.status === 409, "a player cannot change an answer once it is locked");
+  const duplicateAnswerData = await json<{ code?: string }>(duplicateAnswer);
+  assert(duplicateAnswerData.code === "ANSWER_LOCKED", `expected ANSWER_LOCKED code, got ${duplicateAnswerData.code}`);
+
+  const staleQuestionAnswer = await jar.fetch(`/api/games/rooms/${roomCode}/answer`, {
+    method: "POST",
+    body: { option: correctOption, questionIndex: 1 },
+  });
+  assert(staleQuestionAnswer.status === 409, "an answer for another question index is rejected");
+  const staleQuestionData = await json<{ code?: string }>(staleQuestionAnswer);
+  assert(staleQuestionData.code === "QUESTION_CHANGED", `expected QUESTION_CHANGED code, got ${staleQuestionData.code}`);
 
   const midState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
@@ -427,7 +442,7 @@ async function main() {
 
   const correctSecond = await jar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
-    body: { option: correctOption },
+    body: { option: correctOption, questionIndex: 0 },
   });
   assert(correctSecond.status === 200, `correct second answer ${correctSecond.status}`);
 
@@ -534,7 +549,98 @@ async function main() {
   assert(closedState.room.status === "closed", "host close is visible to other players");
   assert(closedState.room.closedReason === "host_closed", "closed reason is recorded");
 
+  // Four-player concurrency: simultaneous ready/answer must not collide or double-start.
+  const arenaJars = [jar, beginnerJar];
+  for (const suffix of ["c", "d"]) {
+    const arenaJar = new Jar();
+    const arenaUsername = `smoke_p4${suffix}_${Date.now().toString(36)}`;
+    const arenaRegister = await arenaJar.fetch("/api/auth/register", {
+      method: "POST",
+      body: {
+        displayName: `Smoke P4 ${suffix.toUpperCase()}`,
+        username: arenaUsername,
+        password: initialPassword,
+      },
+    });
+    assert(arenaRegister.status === 200, `register arena player ${suffix} ${arenaRegister.status}`);
+    const arenaOnboarding = await arenaJar.fetch("/api/onboarding/beginner", { method: "POST" });
+    assert(arenaOnboarding.status === 200, `onboard arena player ${suffix} ${arenaOnboarding.status}`);
+    arenaJars.push(arenaJar);
+  }
+
+  const arenaRoomData = await json<{ roomCode: string }>(
+    await jar.fetch("/api/games/rooms", { method: "POST" }),
+  );
+  const arenaRoom = arenaRoomData.roomCode;
+  for (const playerJar of arenaJars.slice(1)) {
+    const joined = await playerJar.fetch(`/api/games/rooms/${arenaRoom}/join`, { method: "POST" });
+    assert(joined.status === 200, `join four-player room ${joined.status}`);
+  }
+
+  const readyResults = await Promise.all(
+    arenaJars.map((playerJar) =>
+      playerJar.fetch(`/api/games/rooms/${arenaRoom}/ready`, {
+        method: "POST",
+        body: { ready: true },
+      }),
+    ),
+  );
+  assert(
+    readyResults.every((response) => response.status === 200),
+    `all simultaneous ready calls succeed: ${readyResults.map((response) => response.status).join(",")}`,
+  );
+  const readyPayloads = await Promise.all(
+    readyResults.map((response) => json<{ started: boolean; status: string }>(response)),
+  );
+  assert(
+    readyPayloads.filter((payload) => payload.started).length === 1,
+    "exactly one ready call starts the four-player game",
+  );
+
+  const arenaQuestion = await json<GameState>(
+    await jar.fetch(`/api/games/rooms/${arenaRoom}/state`),
+  );
+  assert(arenaQuestion.room.status === "playing", "four-player room is playing");
+  assert(arenaQuestion.room.players.length === 4, "four players are active");
+  const arenaBank = quizBank.find((item) => item.id === arenaQuestion.room.question?.id);
+  assert(Boolean(arenaBank), "four-player question exists in the bank");
+
+  const answerResults = await Promise.all(
+    arenaJars.map((playerJar) =>
+      playerJar.fetch(`/api/games/rooms/${arenaRoom}/answer`, {
+        method: "POST",
+        body: {
+          option: arenaBank!.correctOption,
+          questionIndex: arenaQuestion.room.currentQuestionIndex,
+        },
+      }),
+    ),
+  );
+  assert(
+    answerResults.every((response) => response.status === 200),
+    `all simultaneous answers succeed: ${answerResults.map((response) => response.status).join(",")}`,
+  );
+  const arenaReveal = await json<GameState>(
+    await jar.fetch(`/api/games/rooms/${arenaRoom}/state`),
+  );
+  assert(arenaReveal.room.phase === "reveal", "four simultaneous answers move the room to reveal");
+
+  const readyAfterStart = await jar.fetch(`/api/games/rooms/${arenaRoom}/ready`, {
+    method: "POST",
+    body: { ready: false },
+  });
+  assert(readyAfterStart.status === 200, `ready after start is idempotent, got ${readyAfterStart.status}`);
+  const readyAfterStartData = await json<{ started: boolean; status: string }>(readyAfterStart);
+  assert(
+    readyAfterStartData.started && readyAfterStartData.status === "playing",
+    "ready after start reports the running game instead of a conflict",
+  );
+
+  const arenaClose = await jar.fetch(`/api/games/rooms/${arenaRoom}/close`, { method: "POST" });
+  assert(arenaClose.status === 200, `close four-player room ${arenaClose.status}`);
+
   pass("mini games auto-start when all ready, lock answers, hide scores, finish with crown, review wrong answers, and award XP");
+  pass("four players can ready and answer simultaneously without conflicts");
 
   const switchDown = await jar.fetch("/api/progress/level", {
     method: "PATCH",

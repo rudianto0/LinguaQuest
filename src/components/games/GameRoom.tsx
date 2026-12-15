@@ -32,12 +32,36 @@ const OPTION_KEYS: QuizOption[] = ["A", "B", "C", "D"];
 const DEFAULT_POLL_MS = 800;
 const FALLBACK_QUESTION_MS = 12_000;
 const FALLBACK_REVEAL_MS = 3_000;
+const ANSWER_RACE_CODES = new Set([
+  "QUESTION_CLOSED",
+  "TIME_UP",
+  "ANSWER_LOCKED",
+  "QUESTION_CHANGED",
+]);
+const READY_RACE_CODES = new Set(["GAME_ALREADY_STARTED", "ROOM_NOT_WAITING"]);
 const REVIEW_FILTERS = [
   { key: "all", label: "Semua" },
   { key: "wrong", label: "Salah" },
   { key: "empty", label: "Kosong" },
 ] as const;
 type ReviewFilter = (typeof REVIEW_FILTERS)[number]["key"];
+
+class GameRequestError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "GameRequestError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function isRaceError(error: unknown, codes: Set<string>): boolean {
+  if (!(error instanceof GameRequestError) || error.status !== 409) return false;
+  return !error.code || codes.has(error.code);
+}
 
 function errorMessage(data: { error?: string; redirectTo?: string } | null): string {
   return data?.error ?? "Terjadi kesalahan. Coba lagi.";
@@ -69,8 +93,13 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
   const revealKeyRef = useRef("");
   const finishedSoundRef = useRef(false);
   const pollMsRef = useRef(DEFAULT_POLL_MS);
+  const refreshSeqRef = useRef(0);
+  const answeredIndexRef = useRef<number | null>(null);
+  const answeringRef = useRef(false);
+  const readyRef = useRef(false);
 
   const refresh = useCallback(async () => {
+    const seq = ++refreshSeqRef.current;
     try {
       const response = await fetch(`/api/games/rooms/${code}/state`, { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
@@ -80,19 +109,22 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
           fatalRef.current = true;
           return;
         }
+        // Ignore responses from an older request that a newer one already replaced.
+        if (seq !== refreshSeqRef.current) return;
         setError(errorMessage(data));
         if (response.status === 403 || response.status === 404) fatalRef.current = true;
         return;
       }
+      if (seq !== refreshSeqRef.current) return;
       setState(data as GameStateResponse);
       offsetRef.current = new Date(data.room.serverNow).getTime() - Date.now();
       statusRef.current = data.room.status;
       pollMsRef.current = data.room.rules?.pollMs ?? DEFAULT_POLL_MS;
       setError(null);
     } catch {
-      setError("Tidak dapat terhubung ke server.");
+      if (seq === refreshSeqRef.current) setError("Tidak dapat terhubung ke server.");
     } finally {
-      setLoading(false);
+      if (seq === refreshSeqRef.current) setLoading(false);
     }
   }, [code, router]);
 
@@ -122,6 +154,8 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
 
   useEffect(() => {
     setSelected(null);
+    answeredIndexRef.current = null;
+    answeringRef.current = false;
   }, [state?.room.currentQuestionIndex, state?.room.status]);
 
   useEffect(() => {
@@ -161,6 +195,9 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
   const progress = Math.min(100, Math.max(0, (remaining / totalForPhase) * 100));
   const seconds = Math.ceil(remaining / 1000);
   const questionSeconds = Math.round(questionMs / 1000);
+  const locallyAnswered = room ? answeredIndexRef.current === room.currentQuestionIndex : false;
+  const answered = Boolean(room?.you.hasAnswered) || locallyAnswered;
+  const timeUp = Boolean(room) && !isReveal && remaining <= 0;
 
   const reviewItems = room?.review ?? [];
   const reviewCorrect = reviewItems.filter((item) => item.yourCorrect === true).length;
@@ -179,19 +216,33 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(errorMessage(data));
+    if (!response.ok) {
+      throw new GameRequestError(
+        errorMessage(data),
+        response.status,
+        typeof data?.code === "string" ? data.code : undefined,
+      );
+    }
     return data;
   };
 
   const setReady = async (ready: boolean) => {
+    if (busy || readyRef.current) return;
+    readyRef.current = true;
     setBusy(true);
     setError(null);
     try {
       await post("ready", { ready });
       await refresh();
     } catch (caught) {
+      if (isRaceError(caught, READY_RACE_CODES)) {
+        // The game already started because everyone became ready: just resync.
+        await refresh();
+        return;
+      }
       setError(caught instanceof Error ? caught.message : "Gagal mengubah status siap.");
     } finally {
+      readyRef.current = false;
       setBusy(false);
     }
   };
@@ -221,18 +272,39 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
   };
 
   const answer = async (option: QuizOption) => {
-    if (!room || room.status !== "playing" || isReveal || room.you.hasAnswered || busy) return;
+    if (
+      !room ||
+      room.status !== "playing" ||
+      isReveal ||
+      busy ||
+      answeringRef.current ||
+      room.you.hasAnswered ||
+      answeredIndexRef.current === room.currentQuestionIndex ||
+      remaining <= 0
+    ) {
+      return;
+    }
+    const questionIndex = room.currentQuestionIndex;
+    answeringRef.current = true;
+    answeredIndexRef.current = questionIndex;
     setSelected(option);
     setBusy(true);
     playTap();
     try {
-      await post("answer", { option });
+      await post("answer", { option, questionIndex });
       await refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Gagal mengirim jawaban.");
       setSelected(null);
+      if (isRaceError(caught, ANSWER_RACE_CODES)) {
+        // Losing the race with reveal/time is expected; resync silently.
+        await refresh();
+        return;
+      }
+      answeredIndexRef.current = null;
+      setError(caught instanceof Error ? caught.message : "Gagal mengirim jawaban.");
       await refresh();
     } finally {
+      answeringRef.current = false;
       setBusy(false);
     }
   };
@@ -550,7 +622,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                       type="button"
                       onClick={() => answer(option)}
                       disabled={
-                        isReveal || busy || room.you.hasAnswered || room.players.length < 2
+                        isReveal || busy || answered || timeUp || room.players.length < 2
                       }
                       className={cn(
                         "flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3.5 text-left text-sm font-bold leading-snug transition sm:text-base",
@@ -560,7 +632,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                         !isReveal &&
                           !isSelected &&
                           "border-slate-200 hover:border-toefl/50 hover:bg-toefl-soft/30",
-                        !isReveal && room.you.hasAnswered && !isSelected && "opacity-50",
+                        !isReveal && answered && !isSelected && "opacity-50",
                         isReveal && !isCorrect && !isWrong && "border-slate-200 opacity-60",
                       )}
                     >
@@ -579,7 +651,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                         {option}
                       </span>
                       <span className="flex-1">{value}</span>
-                      {!isReveal && isSelected && room.you.hasAnswered ? (
+                      {!isReveal && isSelected && answered ? (
                         <Lock className="h-4 w-4 shrink-0 text-toefl-shadow" />
                       ) : null}
                       {isCorrect ? <CheckCircle2 className="h-5 w-5 text-brand-shadow" /> : null}
@@ -589,11 +661,18 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                 })}
               </div>
 
-              {!isReveal && room.you.hasAnswered ? (
+              {!isReveal && answered ? (
                 <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-slate-50 p-3 text-center text-xs font-bold text-muted">
                   <Lock className="h-3.5 w-3.5 text-toefl-shadow" />
                   <span>Jawaban terkunci.</span>
                   <span>Menunggu pemain lain...</span>
+                </p>
+              ) : null}
+
+              {!isReveal && !answered && timeUp ? (
+                <p className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-slate-50 p-3 text-center text-xs font-bold text-muted">
+                  <Timer className="h-3.5 w-3.5 text-coral-shadow" />
+                  Waktu habis. Menunggu jawaban pemain lain...
                 </p>
               ) : null}
 

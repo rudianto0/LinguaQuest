@@ -133,8 +133,40 @@ async function main() {
   if (!question) throw new Error("active question not found in the quiz bank");
   const wrongOption = ["A", "B", "C", "D"].find((option) => option !== question.correctOption);
 
-  await pageB.getByRole("button", { name: new RegExp(`^${wrongOption}\\b`) }).first().click();
+  // Double-dispatch the click synchronously: the in-flight guard must submit exactly once.
+  let answerPosts = 0;
+  pageB.on("request", (request) => {
+    if (request.method() === "POST" && request.url().includes(`/rooms/${code}/answer`)) {
+      answerPosts += 1;
+    }
+  });
+  await pageB.waitForFunction(
+    (option) => {
+      const button = [...document.querySelectorAll("button")].find((element) => {
+        const first = element.firstElementChild;
+        return Boolean(first) && first.tagName === "SPAN" && (first.textContent ?? "").trim() === option;
+      });
+      return Boolean(button) && !button.disabled;
+    },
+    wrongOption,
+    { timeout: 20000 },
+  );
+  await pageB.evaluate((option) => {
+    const button = [...document.querySelectorAll("button")].find((element) => {
+      const first = element.firstElementChild;
+      return Boolean(first) && first.tagName === "SPAN" && (first.textContent ?? "").trim() === option;
+    });
+    if (!button) throw new Error("answer option button not found");
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  }, wrongOption);
   await pageB.getByText(/Menunggu pemain lain/i).waitFor({ timeout: 20000 });
+  await pageB.waitForTimeout(900);
+  if (answerPosts !== 1) throw new Error(`expected exactly one answer POST, got ${answerPosts}`);
+  if ((await pageB.getByText(/Jawaban sudah terkunci|Gagal mengirim jawaban|Soal sudah ditutup/i).count()) > 0) {
+    throw new Error("a duplicate answer surfaced an error banner");
+  }
+
   await pageA.getByRole("button", { name: new RegExp(`^${question.correctOption}\\b`) }).first().click();
   await pageA.getByText(/Jawaban benar:/i).waitFor({ timeout: 20000 });
   await pageA.getByText(/Jawabanmu benar!/i).waitFor({ timeout: 20000 });

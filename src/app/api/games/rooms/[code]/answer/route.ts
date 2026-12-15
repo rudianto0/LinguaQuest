@@ -7,6 +7,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
   option: z.enum(["A", "B", "C", "D"]),
+  questionIndex: z.number().int().min(0, "Indeks soal tidak valid."),
 });
 
 export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
@@ -27,7 +28,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     const parsed = schema.safeParse(body);
     if (!parsed.success) throw new ApiError("Pilihan jawaban tidak valid.", 422);
 
-    const result = await submitAnswer(user, code, parsed.data.option);
+    const result = await submitAnswer(user, code, parsed.data.option, parsed.data.questionIndex);
     return NextResponse.json(result);
   } catch (error) {
     return handleApiError(error);

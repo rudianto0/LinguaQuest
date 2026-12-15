@@ -35,6 +35,8 @@ import type {
 import { XP_REWARDS } from "@/lib/xp";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+/** Read helpers accept both the pooled client and an open transaction. */
+type GameDb = Pick<typeof db, "select" | "insert" | "update" | "delete">;
 
 interface PlayerRow {
   player: GamePlayerRow;
@@ -75,8 +77,8 @@ async function lockRoomByCode(tx: Tx, code: string): Promise<GameRoomRow | null>
   return rows[0] ?? null;
 }
 
-async function loadPlayers(tx: Tx, roomId: string): Promise<PlayerRow[]> {
-  return tx
+async function loadPlayers(dbLike: GameDb, roomId: string): Promise<PlayerRow[]> {
+  return dbLike
     .select({
       player: gamePlayers,
       displayName: users.displayName,
@@ -89,11 +91,11 @@ async function loadPlayers(tx: Tx, roomId: string): Promise<PlayerRow[]> {
 }
 
 async function loadAnswers(
-  tx: Tx,
+  dbLike: GameDb,
   roomId: string,
   questionIndex: number,
 ): Promise<Map<string, PlayerAnswer>> {
-  const rows = await tx
+  const rows = await dbLike
     .select({
       userId: gameAnswers.userId,
       selectedOption: gameAnswers.selectedOption,
@@ -118,10 +120,10 @@ async function loadAnswers(
 
 /** Every answer in the room, grouped by question index (used by the final review). */
 async function loadRoomAnswers(
-  tx: Tx,
+  dbLike: GameDb,
   roomId: string,
 ): Promise<Map<number, Map<string, PlayerAnswer>>> {
-  const rows = await tx
+  const rows = await dbLike
     .select({
       questionIndex: gameAnswers.questionIndex,
       userId: gameAnswers.userId,
@@ -417,9 +419,13 @@ export async function joinRoom(user: ApiUser, rawCode: string): Promise<{ roomCo
     let room = await lockRoomByCode(tx, code);
     if (!room) throw new ApiError("Room tidak ditemukan.", 404);
     room = await closeExpiredLobby(tx, room, new Date());
-    if (room.status === "closed") throw new ApiError("Room telah ditutup.", 409);
-    if (room.status === "playing") throw new ApiError("Game sudah dimulai.", 409);
-    if (room.status === "finished") throw new ApiError("Game sudah selesai.", 409);
+    if (room.status === "closed") throw new ApiError("Room telah ditutup.", 409, { code: "ROOM_CLOSED" });
+    if (room.status === "playing") {
+      throw new ApiError("Game sudah dimulai.", 409, { code: "GAME_ALREADY_STARTED" });
+    }
+    if (room.status === "finished") {
+      throw new ApiError("Game sudah selesai.", 409, { code: "GAME_FINISHED" });
+    }
 
     const players = await loadPlayers(tx, room.id);
     const me = players.find((row) => row.player.userId === user.id);
@@ -435,7 +441,9 @@ export async function joinRoom(user: ApiUser, rawCode: string): Promise<{ roomCo
 
     const active = players.filter((row) => !row.player.leftAt);
     if (active.length >= MINIGAME_RULES.maxPlayers) {
-      throw new ApiError(`Room sudah penuh (${MINIGAME_RULES.maxPlayers}/${MINIGAME_RULES.maxPlayers}).`, 409);
+      throw new ApiError(`Room sudah penuh (${MINIGAME_RULES.maxPlayers}/${MINIGAME_RULES.maxPlayers}).`, 409, {
+        code: "ROOM_FULL",
+      });
     }
 
     try {
@@ -515,13 +523,27 @@ export async function setPlayerReady(
   return db.transaction(async (tx) => {
     const room = await lockRoomByCode(tx, code);
     if (!room) throw new ApiError("Room tidak ditemukan.", 404);
-    if (room.status === "closed") throw new ApiError("Room telah ditutup.", 409);
-    if (room.status === "finished") throw new ApiError("Game sudah selesai.", 409);
-    if (room.status !== "waiting") throw new ApiError("Game sudah dimulai atau room tidak aktif.", 409);
+    if (room.status === "closed") throw new ApiError("Room telah ditutup.", 409, { code: "ROOM_CLOSED" });
+    if (room.status === "finished") throw new ApiError("Game sudah selesai.", 409, { code: "GAME_FINISHED" });
 
     const players = await loadPlayers(tx, room.id);
     const me = players.find((row) => row.player.userId === user.id && !row.player.leftAt);
     if (!me) throw new ApiError("Kamu tidak berada di room ini.", 403);
+    const active = players.filter((row) => !row.player.leftAt);
+
+    // Idempotent: a ready click that races the automatic start must not be an error.
+    if (room.status === "playing") {
+      return {
+        ready: true,
+        started: true,
+        status: "playing" as const,
+        readyCount: active.filter((row) => Boolean(row.player.readyAt)).length,
+        playerCount: active.length,
+      };
+    }
+    if (room.status !== "waiting") {
+      throw new ApiError("Game sudah dimulai atau room tidak aktif.", 409, { code: "ROOM_NOT_WAITING" });
+    }
 
     const now = new Date();
     await tx
@@ -530,7 +552,7 @@ export async function setPlayerReady(
       .where(eq(gamePlayers.id, me.player.id));
 
     const freshPlayers = await loadPlayers(tx, room.id);
-    const active = freshPlayers.filter((row) => !row.player.leftAt);
+    const freshActive = freshPlayers.filter((row) => !row.player.leftAt);
     const startedRoom = await beginGame(tx, room, freshPlayers, now);
     const started = startedRoom !== null;
 
@@ -538,8 +560,8 @@ export async function setPlayerReady(
       ready,
       started,
       status: started ? ("playing" as const) : ("waiting" as const),
-      readyCount: active.filter((row) => Boolean(row.player.readyAt)).length,
-      playerCount: active.length,
+      readyCount: freshActive.filter((row) => Boolean(row.player.readyAt)).length,
+      playerCount: freshActive.length,
     };
   });
 }
@@ -548,6 +570,7 @@ export async function submitAnswer(
   user: ApiUser,
   rawCode: string,
   option: QuizOption,
+  questionIndex: number,
 ): Promise<{ accepted: true }> {
   const code = normalizeRoomCode(rawCode);
   if (!isValidRoomCode(code)) throw new ApiError("Kode room tidak valid.", 422);
@@ -555,15 +578,19 @@ export async function submitAnswer(
   const outcome = await db.transaction(async (tx) => {
     const room = await lockRoomByCode(tx, code);
     if (!room) throw new ApiError("Room tidak ditemukan.", 404);
-    if (room.status === "closed") throw new ApiError("Room telah ditutup.", 409);
-    if (room.status === "finished") throw new ApiError("Game sudah selesai.", 409);
-    if (room.status !== "playing") throw new ApiError("Game belum dimulai.", 409);
+    if (room.status === "closed") throw new ApiError("Room telah ditutup.", 409, { code: "ROOM_CLOSED" });
+    if (room.status === "finished") throw new ApiError("Game sudah selesai.", 409, { code: "GAME_FINISHED" });
+    if (room.status !== "playing") {
+      throw new ApiError("Game belum dimulai.", 409, { code: "GAME_NOT_PLAYING" });
+    }
 
     const players = await loadPlayers(tx, room.id);
     const me = players.find((row) => row.player.userId === user.id && !row.player.leftAt);
     if (!me) throw new ApiError("Kamu tidak berada di room ini.", 403);
     // Answers are only accepted while the question phase is still open.
-    if (room.phase !== "question") throw new ApiError("Soal sudah ditutup.", 409);
+    if (room.phase !== "question") {
+      throw new ApiError("Soal sudah ditutup.", 409, { code: "QUESTION_CLOSED" });
+    }
 
     const now = new Date();
     const answersBefore = await loadAnswers(tx, room.id, room.currentQuestionIndex);
@@ -595,30 +622,38 @@ export async function submitAnswer(
     }
 
     if (advanced.timing.status !== "playing" || advanced.timing.phase !== "question") {
-      throw new ApiError("Soal sudah ditutup.", 409);
+      throw new ApiError("Soal sudah ditutup.", 409, { code: "QUESTION_CLOSED" });
     }
 
     const questionStartedAt = advanced.timing.questionStartedAt;
     if (!questionStartedAt || now.getTime() > questionStartedAt.getTime() + MINIGAME_RULES.questionMs) {
-      throw new ApiError("Waktu menjawab sudah habis.", 409);
+      throw new ApiError("Waktu menjawab sudah habis.", 409, { code: "TIME_UP" });
     }
 
-    const questionIndex = advanced.timing.currentQuestionIndex;
-    const questionId = room.questionIds[questionIndex];
+    const currentQuestionIndex = advanced.timing.currentQuestionIndex;
+    // A stale client can still show the previous question; never record that answer
+    // against the question the server is currently on.
+    if (questionIndex !== currentQuestionIndex) {
+      throw new ApiError("Soal sudah berganti. Muat ulang halaman.", 409, { code: "QUESTION_CHANGED" });
+    }
+
+    const questionId = room.questionIds[currentQuestionIndex];
     const question = questionId ? findQuizQuestion(questionId) : null;
     if (!question) throw new ApiError("Soal tidak ditemukan.", 500);
 
     const isCorrect = option === question.correctOption;
-    const existingAnswers = await loadAnswers(tx, room.id, questionIndex);
+    const existingAnswers = await loadAnswers(tx, room.id, currentQuestionIndex);
     if (existingAnswers.has(user.id)) {
-      throw new ApiError("Jawaban sudah terkunci. Kamu tidak bisa mengganti jawaban.", 409);
+      throw new ApiError("Jawaban sudah terkunci. Kamu tidak bisa mengganti jawaban.", 409, {
+        code: "ANSWER_LOCKED",
+      });
     }
     const isFirstSubmission = existingAnswers.size === 0;
     const points = pointsForAnswer(isCorrect, isFirstSubmission);
 
     await tx.insert(gameAnswers).values({
       roomId: room.id,
-      questionIndex,
+      questionIndex: currentQuestionIndex,
       questionId,
       userId: user.id,
       selectedOption: option,
@@ -647,7 +682,7 @@ export async function submitAnswer(
           phaseEndsAt: room.phaseEndsAt,
         };
 
-    const answersAfter = await loadAnswers(tx, room.id, questionIndex);
+    const answersAfter = await loadAnswers(tx, room.id, currentQuestionIndex);
     const allAfter = players
       .filter((row) => !row.player.leftAt)
       .every((row) => answersAfter.has(row.player.userId));
@@ -752,9 +787,75 @@ export async function leaveRoom(user: ApiUser, rawCode: string): Promise<{ finis
   });
 }
 
+interface RoomSnapshot {
+  room: GameRoomRow;
+  players: PlayerRow[];
+  me: PlayerRow;
+  active: PlayerRow[];
+  answers: Map<string, PlayerAnswer>;
+}
+
+/**
+ * Read-only snapshot used by the polling endpoint. It never opens a write
+ * transaction, so four players polling do not block answer/ready writes.
+ */
+async function readRoomSnapshot(dbLike: GameDb, user: ApiUser, code: string): Promise<RoomSnapshot> {
+  const rows = await dbLike.select().from(gameRooms).where(eq(gameRooms.roomCode, code)).limit(1);
+  const room = rows[0];
+  if (!room) throw new ApiError("Room tidak ditemukan.", 404);
+
+  const players = await loadPlayers(dbLike, room.id);
+  const me = players.find((row) => row.player.userId === user.id);
+  if (!me) throw new ApiError("Kamu tidak berada di room ini.", 403);
+
+  const active = players.filter((row) => !row.player.leftAt);
+  const answers = await loadAnswers(dbLike, room.id, room.currentQuestionIndex);
+  return { room, players, me, active, answers };
+}
+
+function needsGameTransition(snapshot: RoomSnapshot, now: Date): boolean {
+  const { room, active, answers } = snapshot;
+
+  if (room.status === "waiting") {
+    if (now.getTime() - room.createdAt.getTime() > MINIGAME_RULES.lobbyTtlMs) return true;
+    return canAutoStart(active.map((row) => ({ isReady: Boolean(row.player.readyAt) })));
+  }
+
+  if (room.status !== "playing") return false;
+
+  const allAnswered = active.length > 0 && active.every((row) => answers.has(row.player.userId));
+  return advanceGame({
+    status: "playing",
+    phase: room.phase as "question" | "reveal",
+    currentQuestionIndex: room.currentQuestionIndex,
+    questionStartedAt: room.questionStartedAt,
+    phaseEndsAt: room.phaseEndsAt,
+    allAnswered,
+    now,
+  }).changed;
+}
+
 export async function getGameState(user: ApiUser, rawCode: string): Promise<GameStateResponse> {
   const code = normalizeRoomCode(rawCode);
   if (!isValidRoomCode(code)) throw new ApiError("Kode room tidak valid.", 422);
+
+  // Fast path: the vast majority of polls need no state transition, so read
+  // without locking and answer immediately.
+  const snapshot = await readRoomSnapshot(db, user, code);
+  if (!needsGameTransition(snapshot, new Date())) {
+    const finished = snapshot.room.status === "finished";
+    if (finished) await awardFinishedXp(snapshot.room.id);
+    const reviewAnswers = finished ? await loadRoomAnswers(db, snapshot.room.id) : null;
+    return buildState(
+      snapshot.room,
+      snapshot.players,
+      snapshot.active,
+      snapshot.answers,
+      reviewAnswers,
+      snapshot.me,
+      new Date(),
+    );
+  }
 
   const outcome = await db.transaction(async (tx) => {
     let room = await lockRoomByCode(tx, code);
