@@ -24,6 +24,7 @@
     "test:minigame": "tsx scripts/validate-minigames.ts",
     "test:smoke": "tsx scripts/smoke-test.ts",
     "test:browser": "node scripts/browser-test.mjs",
+    "test:audio:browser": "node scripts/audio-browser-test.mjs",
     "test:games:browser": "node scripts/games-browser-test.mjs"
   },
   "dependencies": {

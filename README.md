@@ -198,6 +198,7 @@ Default admin (from `.env`):
 | `npx tsx scripts/smoke-test.ts` | End-to-end API smoke test against `localhost:3000` |
 | `node scripts/browser-test.mjs` | Headless Chrome UI test + screenshots in `.screenshots/` (requires a running server) |
 | `node scripts/games-browser-test.mjs` | Two-player Quest Arena browser test (create/join/ready/answer/reveal/podium/review) |
+| `node scripts/audio-browser-test.mjs` | Verify generated listening audio plays in the TOEFL test and the Profile voice picker renders |
 
 ---
 
