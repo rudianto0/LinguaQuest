@@ -401,20 +401,24 @@ export function VocabExplorer({
           type="button"
           onClick={() => setPage(Math.max(1, currentPage - 1))}
           disabled={currentPage <= 1}
-          className="btn-3d btn-white !min-h-10 !px-3 !text-xs"
+          aria-label="Halaman sebelumnya"
+          className="btn-3d btn-white !min-h-10 !px-2.5 !text-[11px] sm:!px-3 sm:!text-xs"
         >
-          <ChevronLeft className="h-4 w-4" /> Sebelumnya
+          <ChevronLeft className="h-4 w-4" />
+          <span className="hidden min-[360px]:inline">Sebelumnya</span>
         </button>
-        <p className="text-xs font-black text-muted">
+        <p className="shrink-0 text-center text-[11px] font-black text-muted sm:text-xs">
           Bagian {currentPage} / {pageCount}
         </p>
         <button
           type="button"
           onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
           disabled={currentPage >= pageCount}
-          className="btn-3d btn-white !min-h-10 !px-3 !text-xs"
+          aria-label="Halaman berikutnya"
+          className="btn-3d btn-white !min-h-10 !px-2.5 !text-[11px] sm:!px-3 sm:!text-xs"
         >
-          Berikutnya <ChevronRight className="h-4 w-4" />
+          <span className="hidden min-[360px]:inline">Berikutnya</span>
+          <ChevronRight className="h-4 w-4" />
         </button>
       </div>
 

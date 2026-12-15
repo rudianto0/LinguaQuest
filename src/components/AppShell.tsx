@@ -115,20 +115,22 @@ export function AppShell({
 
       {/* Mobile header */}
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur md:hidden">
-        <div className="flex h-16 items-center gap-2 px-4">
-          <div className="min-w-0 flex-1">
-            <Logo size="sm" />
-          </div>
-          <span className="flex h-9 items-center gap-1 rounded-xl bg-gold-soft px-2 text-xs font-black text-[#8a6a00]">
-            <Flame className="h-3.5 w-3.5 fill-gold text-gold-shadow" />
-            {user.currentStreak}
-          </span>
-          <span className="flex h-9 items-center gap-1 rounded-xl bg-sky-soft px-2 text-xs font-black text-sky-shadow">
-            <Zap className="h-3.5 w-3.5" />
-            {todayXp}/{user.dailyGoalXp}
-          </span>
-          <LevelSwitcher currentLevel={user.currentLevel} maxUnlockedLevel={user.maxUnlockedLevel} compact />
+        <div className="flex h-12 items-center justify-between gap-2 px-4">
+          <Logo size="sm" />
           <LogoutButton variant="icon" />
+        </div>
+        <div className="flex items-center justify-between gap-2 px-4 pb-2">
+          <div className="flex items-center gap-1.5">
+            <span className="flex h-8 items-center gap-1 rounded-lg bg-gold-soft px-2 text-[11px] font-black text-[#8a6a00]">
+              <Flame className="h-3.5 w-3.5 fill-gold text-gold-shadow" />
+              {user.currentStreak}
+            </span>
+            <span className="flex h-8 items-center gap-1 rounded-lg bg-sky-soft px-2 text-[11px] font-black text-sky-shadow">
+              <Zap className="h-3.5 w-3.5" />
+              {todayXp}/{user.dailyGoalXp}
+            </span>
+          </div>
+          <LevelSwitcher currentLevel={user.currentLevel} maxUnlockedLevel={user.maxUnlockedLevel} compact />
         </div>
       </header>
 
@@ -150,7 +152,7 @@ export function AppShell({
         </div>
       </div>
 
-      <main className="pb-24 md:ml-64 md:pb-10">
+      <main className="overflow-x-clip pb-24 md:ml-64 md:pb-10">
         <div className="mx-auto w-full max-w-[1180px] px-4 py-5 md:px-6 md:py-7">
           {user.mustChangePassword ? (
             <Link
@@ -176,7 +178,7 @@ export function AppShell({
               key={item.href}
               href={item.href}
               className={cn(
-                "flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-[9px] font-black uppercase tracking-wide transition",
+                "flex min-h-[64px] flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[8px] font-black uppercase leading-tight tracking-wide transition min-[360px]:text-[9px]",
                 isActive(item.href) ? NAV_ACTIVE[item.href]?.text : "text-locked-text",
               )}
             >
@@ -188,7 +190,7 @@ export function AppShell({
               >
                 <item.icon className="h-5 w-5" />
               </span>
-              {item.label}
+              <span className="whitespace-nowrap">{item.label}</span>
             </Link>
           ))}
         </div>

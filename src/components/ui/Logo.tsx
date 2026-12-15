@@ -31,7 +31,7 @@ export function Logo({
           />
         </svg>
       </span>
-      <span className={cn("font-black tracking-tight", size === "md" ? "text-xl" : "text-base")}>
+      <span className={cn("font-black tracking-tight", size === "md" ? "text-lg sm:text-xl" : "text-sm sm:text-base")}>
         Lingua<span className="text-brand">Quest</span>
       </span>
     </span>

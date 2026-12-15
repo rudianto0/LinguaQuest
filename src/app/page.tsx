@@ -26,13 +26,13 @@ export default async function LandingPage() {
       <div className="pointer-events-none absolute -left-24 top-24 h-64 w-64 rounded-full bg-sky/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-20 top-40 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
 
-      <header className="container-app relative flex items-center justify-between py-5">
-        <Logo />
-        <nav className="flex items-center gap-2">
-          <Link href="/login" className="btn-3d btn-white !min-h-11 !px-4 !text-xs">
+      <header className="container-app relative flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:py-5">
+        <Logo className="shrink-0" />
+        <nav className="flex items-center gap-2 sm:shrink-0">
+          <Link href="/login" className="btn-3d btn-white flex-1 !min-h-10 !px-3 !text-[11px] sm:flex-none sm:!min-h-11 sm:!px-4 sm:!text-xs">
             Masuk
           </Link>
-          <Link href="/register" className="btn-3d btn-brand !min-h-11 !px-4 !text-xs">
+          <Link href="/register" className="btn-3d btn-brand flex-1 !min-h-10 !px-3 !text-[11px] sm:flex-none sm:!min-h-11 sm:!px-4 sm:!text-xs">
             Daftar gratis
           </Link>
         </nav>

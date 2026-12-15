@@ -42,11 +42,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
 
       <main className="flex min-h-dvh flex-col">
-        <header className="flex items-center justify-between px-5 py-5 lg:justify-end">
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-4 sm:px-5 sm:py-5 lg:justify-end">
           <div className="lg:hidden">
-            <Logo href="/" />
+            <Logo href="/" size="sm" />
           </div>
-          <Link href="/" className="text-xs font-black uppercase tracking-wide text-muted transition hover:text-ink">
+          <Link
+            href="/"
+            className="text-[11px] font-black uppercase tracking-wide text-muted transition hover:text-ink sm:text-xs"
+          >
             Kembali ke beranda
           </Link>
         </header>
