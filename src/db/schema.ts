@@ -304,6 +304,8 @@ export const gamePlayers = pgTable(
     firstBonusCount: integer("first_bonus_count").notNull().default(0),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
     leftAt: timestamp("left_at", { withTimezone: true }),
+    /** Null until the player confirms the lobby rules; all-ready triggers the game. */
+    readyAt: timestamp("ready_at", { withTimezone: true }),
     xpAwardedAt: timestamp("xp_awarded_at", { withTimezone: true }),
   },
   (table) => [

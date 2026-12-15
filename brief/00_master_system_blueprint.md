@@ -19,7 +19,7 @@ Membangun aplikasi web belajar bahasa Inggris yang terasa seperti **Duolingo / B
 | **Fitur Speaking** | **Di luar ruang lingkup (Out of Scope v1)** | Menghindari ketergantungan STT API berbayar dan inkonsistensi browser mobile/iOS. |
 | **Onboarding & Level Guard** | **Onboarding wajib** dengan 2 pilihan: ikut **Placement Test** (menentukan level awal `A1`–`C1`) atau **mulai dari A1** tanpa tes; **Penjagaan Level Ketat** | User **boleh mundur** ke level lebih rendah untuk review, tetapi **diblokir maju** ke level lebih tinggi sebelum lulus `current_level`. Pilihan disimpan di `onboarding_path`; setelah `placement_completed = TRUE`, jalur tidak dapat diubah lagi. |
 | **Simulasi Ujian** | **TOEFL ITP Only** (Listening, Structure, Reading) + mode latihan per seksi | 100% dapat dinilai otomatis (*auto-gradable*) dengan konversi skor resmi 310–677. |
-| **Mini Games Multiplayer** | **Quest Arena**: create/join room dengan kode, 2–4 pemain, 20 soal dari bank 100, timer 20 detik, bonus jawaban benar tercepat | Sinkronisasi **Server-Authoritative Smart Polling** (tanpa WebSocket) agar tetap berjalan di Vercel Free Tier; skor baru dibuka saat game selesai. |
+| **Mini Games Multiplayer** | **Quest Arena**: create/join room dengan kode, 2–4 pemain, 20 soal dari bank 100, timer 12 detik, bonus jawaban benar tercepat, jawaban terkunci, auto-start saat semua pemain siap | Sinkronisasi **Server-Authoritative Smart Polling** (tanpa WebSocket) agar tetap berjalan di Vercel Free Tier; skor baru dibuka saat game selesai. |
 | **Autentikasi & Role** | Username + Password + Display Name + **Recovery Code**; **2 Role (`admin` & `user`)**; **sesi server-side** | Tanpa email/data sensitif; password & recovery code di-hash (`bcryptjs`). User daftar langsung aktif; admin dibuat lewat **seeder** untuk manajemen status & reset password darurat. JWT dibacking tabel `sessions` sehingga bisa dicabut kapan saja. |
 | **Infrastruktur** | 100% Free Tier tanpa VPS | **Vercel Hobby** (hosting & API) + **Neon PostgreSQL** (production). Untuk pengembangan lokal tersedia **Docker Compose** PostgreSQL 17 pada port 5433. |
 
@@ -279,7 +279,7 @@ Spesifikasi lengkap ada di `08_mini_games_multiplayer_brief.md` dan bank soal di
   - rank 2–5: 12 soal level target + 4 lebih mudah + 4 lebih sulit;
   - rank 1: 14 A1 + 6 A2; rank 6: 14 C2 + 6 C1.
   - Urutan 20 soal di-shuffle dan disimpan di `game_rooms.question_ids` agar identik untuk semua pemain.
-- **Timer:** **20 detik** per soal, lalu **reveal 3 detik**, otomatis lanjut. Timer dihitung server (`question_started_at` / `phase_ends_at`) dan hanya menampilkan sisa waktu di client.
+- **Timer:** **12 detik** per soal, lalu **reveal 3 detik**, otomatis lanjut. Timer dihitung server (`question_started_at` / `phase_ends_at`) dan hanya menampilkan sisa waktu di client.
 - **Skor:** jawaban benar **+10**; bonus **+1** hanya untuk **submission pertama secara absolut** pada soal itu **dan** jawabannya benar (total **11**). Jika submission pertama salah, bonus hangus untuk soal tersebut.
 - **Leaderboard:** skor, `correctCount`, dan `firstBonusCount` **disembunyikan selama `status === 'playing'`**; baru dikirim saat `status === 'finished'`. Peringkat: skor desc, lalu bonus tercepat desc. Pemain dengan skor tertinggi (termasuk seri) mendapat **mahkota**; jika semua skor 0, tidak ada mahkota.
 - **XP:** peserta **+25**, juara **+40**, diberikan sekali saat game selesai (guard `finished_at` + `xp_awarded_at`).
@@ -689,7 +689,7 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 6. **Phase 6 — Bank Kata 1.000 Kosakata — SELESAI**
    - Dataset 1.000 kata, 50 grup, flashcard/quiz/listening, SRS, XP caps, 3 badge.
 7. **Phase 7 — Mini Games Multiplayer "Quest Arena" — SELESAI**
-   - Hub `/games`, lobby room 2–4 pemain dengan kode 6 karakter, arena 20 soal, timer 20 detik + reveal 3 detik, leaderboard akhir dengan mahkota.
+   - Hub `/games`, lobby room 2-4 pemain dengan kode 6 karakter (siap semua → mulai otomatis), arena 20 soal, timer 12 detik + reveal 3 detik, jawaban terkunci, leaderboard akhir dengan mahkota + rekap jawaban salah.
    - Bank 100 soal (`09_minigame_quiz_bank_100.md`) dengan pemilihan *Midpoint Band*; skor server-side (+10 benar, +1 bonus submission pertama yang benar).
    - Sinkronisasi polling 1,5 detik, auto-advance, partial unique index untuk bonus, skor tersembunyi sampai selesai.
    - XP +25 peserta / +40 juara.
@@ -700,7 +700,7 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 - `npx tsx scripts/validate-content.ts`, `validate-toefl.ts`, `validate-vocab.ts`, `validate-minigames.ts` — validasi konten.
 - `npx tsx scripts/smoke-test.ts` — **44 smoke checks** (auth, onboarding, placement, level guard, lesson, exam, mistake bank, TOEFL, mini games, admin, session/recovery).
 - `node scripts/browser-test.mjs` — headless Chrome untuk alur utama.
-- `node scripts/games-browser-test.mjs` — uji 2 pemain (create/join/start/answer/reveal/podium) + screenshot.
+- `node scripts/games-browser-test.mjs` - uji 2 pemain (create/join/ready/answer/reveal/podium/rekap) + screenshot.
 - Migration & seed: `npm run db:setup`.
 
 ## 11. Indeks Dokumen Brief Terpisah

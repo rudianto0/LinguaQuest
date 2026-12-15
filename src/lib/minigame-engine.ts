@@ -19,10 +19,10 @@ export const MINIGAME_RULES = {
   minPlayers: 2,
   maxPlayers: 4,
   totalQuestions: 20,
-  questionMs: 20_000,
+  questionMs: 12_000,
   revealMs: 3_000,
   lobbyTtlMs: 2 * 60 * 60 * 1000,
-  pollMs: 1_500,
+  pollMs: 800,
 } as const;
 
 /** Same alphabet as the recovery code: no 0/O/1/I/L ambiguity. */
@@ -67,6 +67,21 @@ export function levelFromRank(rank: number): LevelCode {
 
 export function targetLevelForPlayers(levels: LevelCode[]): LevelCode {
   return levelFromRank(midpointRank(levels));
+}
+
+export interface ReadyState {
+  isReady: boolean;
+}
+
+/**
+ * The host no longer starts the game: it begins as soon as every active player
+ * has confirmed the lobby rules and at least the minimum number of players is present.
+ */
+export function canAutoStart(
+  activePlayers: ReadyState[],
+  minPlayers: number = MINIGAME_RULES.minPlayers,
+): boolean {
+  return activePlayers.length >= minPlayers && activePlayers.every((player) => player.isReady);
 }
 
 function sampleLevel(level: LevelCode, count: number, randomInt: (maxExclusive: number) => number): string[] {

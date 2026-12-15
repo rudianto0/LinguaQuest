@@ -19,6 +19,7 @@ export interface GamePlayerPublic {
   displayName: string;
   level: LevelCode;
   isHost: boolean;
+  isReady: boolean;
   hasAnswered: boolean;
 }
 
@@ -40,6 +41,18 @@ export interface ReviewQuestion {
   options: Record<QuizOption, string>;
   correctOption: QuizOption;
   explanation: string;
+  yourSelectedOption: QuizOption | null;
+  yourCorrect: boolean | null;
+  yourPoints: number;
+}
+
+export interface GameRules {
+  questionMs: number;
+  revealMs: number;
+  totalQuestions: number;
+  minPlayers: number;
+  maxPlayers: number;
+  pollMs: number;
 }
 
 export interface GameStateResponse {
@@ -54,9 +67,13 @@ export interface GameStateResponse {
     questionStartedAt: string | null;
     phaseEndsAt: string | null;
     closedReason: string | null;
+    rules: GameRules;
+    readyCount: number;
+    canStart: boolean;
     you: {
       playerId: string;
       isHost: boolean;
+      isReady: boolean;
       hasAnswered: boolean;
       selectedOption: QuizOption | null;
     };

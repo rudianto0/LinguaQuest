@@ -5,6 +5,7 @@ import {
   MINIGAME_RULES,
   QUIZ_BANK,
   advanceGame,
+  canAutoStart,
   generateRoomCode,
   isValidRoomCode,
   levelFromRank,
@@ -111,6 +112,20 @@ for (let index = 0; index < 200; index += 1) {
 }
 assert(!isValidRoomCode("ABCD1O"), "ambiguous room code should be rejected");
 
+// Timing and ready-gate rules.
+assert(MINIGAME_RULES.questionMs === 12_000, "question timer should be 12 seconds");
+assert(MINIGAME_RULES.revealMs === 3_000, "reveal should stay 3 seconds");
+assert(!canAutoStart([{ isReady: true }]), "a single ready player cannot start the game");
+assert(
+  canAutoStart([{ isReady: true }, { isReady: true }]),
+  "two ready players should start the game automatically",
+);
+assert(
+  !canAutoStart([{ isReady: true }, { isReady: true }, { isReady: false }]),
+  "all active players must be ready before the game starts",
+);
+assert(!canAutoStart([]), "an empty lobby cannot start");
+
 // Timing: a finished reveal must start the next question with a full window, even
 // when every player had answered the previous question (allAnswered must not leak).
 const base = new Date("2026-01-01T00:00:00.000Z");
@@ -159,4 +174,4 @@ assert(allAnsweredCloses.timing.phase === "reveal", "all-answered question moves
 console.log(
   `✓ minigame bank valid: ${raw.length} questions (${LEVELS.map((level) => `${level}:${counts[level]}`).join(", ")})`,
 );
-console.log("✓ midpoint, selection, scoring, timing, and room code checks passed");
+console.log("✓ midpoint, selection, scoring, timing, ready gate, and room code checks passed");

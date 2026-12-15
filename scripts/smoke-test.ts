@@ -104,8 +104,18 @@ type GameState = {
     phase: string;
     targetLevel: string;
     currentQuestionIndex: number;
-    players: Array<{ playerId: string; displayName: string; level: string; isHost: boolean; hasAnswered: boolean }>;
-    you: { playerId: string; isHost: boolean; hasAnswered: boolean; selectedOption: string | null };
+    rules: { questionMs: number; revealMs: number; totalQuestions: number };
+    readyCount: number;
+    canStart: boolean;
+    players: Array<{
+      playerId: string;
+      displayName: string;
+      level: string;
+      isHost: boolean;
+      isReady: boolean;
+      hasAnswered: boolean;
+    }>;
+    you: { playerId: string; isHost: boolean; isReady: boolean; hasAnswered: boolean; selectedOption: string | null };
     question: { id: string; prompt: string; options: Record<string, string> } | null;
     reveal: { correctOption: string; explanation: string; yourCorrect: boolean | null } | null;
     leaderboard: Array<{
@@ -117,7 +127,13 @@ type GameState = {
       rank: number;
       isChampion: boolean;
     }> | null;
-    review: Array<{ id: string }> | null;
+    review: Array<{
+      id: string;
+      correctOption: string;
+      yourSelectedOption: string | null;
+      yourCorrect: boolean | null;
+      yourPoints: number;
+    }> | null;
     closedReason: string | null;
   };
 };
@@ -304,15 +320,22 @@ async function main() {
   assert(beginnerHtml.includes("A1"), "beginner starts at A1");
   pass("beginner path skips placement and unlocks A1");
 
-  // Mini games ("Quest Arena"): create/join/start, hidden score, atomic first bonus, final leaderboard + XP.
+  // Mini games ("Quest Arena"): ready gate auto-start, locked answers, hidden score,
+  // atomic first bonus, final leaderboard + wrong-answer review + XP.
   const createGame = await jar.fetch("/api/games/rooms", { method: "POST" });
   assert(createGame.status === 200, `create game room ${createGame.status}`);
   const createdRoom = await json<{ roomCode: string }>(createGame);
   const roomCode = createdRoom.roomCode;
   assert(/^[A-HJ-NP-Z2-9]{6}$/.test(roomCode), `room code should be 6 unambiguous characters, got ${roomCode}`);
 
-  const lonelyStart = await jar.fetch(`/api/games/rooms/${roomCode}/start`, { method: "POST" });
-  assert(lonelyStart.status === 409, "host cannot start with a single player");
+  const lonelyReady = await jar.fetch(`/api/games/rooms/${roomCode}/ready`, {
+    method: "POST",
+    body: { ready: true },
+  });
+  assert(lonelyReady.status === 200, `single player ready ${lonelyReady.status}`);
+  const lonelyReadyData = await json<{ started: boolean; readyCount: number; playerCount: number }>(lonelyReady);
+  assert(!lonelyReadyData.started, "a single ready player cannot start the game");
+  assert(lonelyReadyData.readyCount === 1 && lonelyReadyData.playerCount === 1, "host readiness is counted");
 
   const waitingState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
@@ -320,6 +343,9 @@ async function main() {
   assert(waitingState.room.status === "waiting", "new room starts in waiting status");
   assert(waitingState.room.players.length === 1, "host is the only player initially");
   assert(waitingState.room.targetLevel === "A2", `expected A2 preview, got ${waitingState.room.targetLevel}`);
+  assert(waitingState.room.rules.questionMs === 12_000, "room exposes the 12 second question timer");
+  assert(waitingState.room.you.isReady, "host readiness is exposed in the room state");
+  assert(!waitingState.room.canStart, "room cannot start before a second player joins");
 
   const joinGame = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/join`, { method: "POST" });
   assert(joinGame.status === 200, `join game room ${joinGame.status}`);
@@ -328,17 +354,30 @@ async function main() {
   );
   assert(lobbyState.room.players.length === 2, "second player occupies the lobby slot");
   assert(lobbyState.room.targetLevel === "A2", "A1 + A2 midpoint should stay A2");
+  assert(lobbyState.room.readyCount === 1, "the new player is not ready yet");
+  assert(!lobbyState.room.canStart, "game waits for the second player to be ready");
 
-  const guestStart = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/start`, { method: "POST" });
-  assert(guestStart.status === 403, "only the host can start the game");
+  const guestReady = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/ready`, {
+    method: "POST",
+    body: { ready: true },
+  });
+  assert(guestReady.status === 200, `guest ready ${guestReady.status}`);
+  const guestReadyData = await json<{ started: boolean; status: string }>(guestReady);
+  assert(
+    guestReadyData.started && guestReadyData.status === "playing",
+    "all players ready starts the game automatically",
+  );
 
-  const startGame = await jar.fetch(`/api/games/rooms/${roomCode}/start`, { method: "POST" });
-  assert(startGame.status === 200, `start game ${startGame.status}`);
+  const lateReady = await jar.fetch(`/api/games/rooms/${roomCode}/ready`, {
+    method: "POST",
+    body: { ready: false },
+  });
+  assert(lateReady.status === 409, "ready status is rejected once the game is playing");
 
   const questionState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
   );
-  assert(questionState.room.status === "playing", "room is playing after start");
+  assert(questionState.room.status === "playing", "room is playing after everyone is ready");
   assert(questionState.room.question !== null, "active question is exposed");
   assert(questionState.room.reveal === null, "correct answer is hidden during the question phase");
   assert(questionState.room.leaderboard === null, "leaderboard is hidden while playing");
@@ -353,30 +392,29 @@ async function main() {
   const correctOption = activeQuestion!.correctOption;
   const wrongOption = ["A", "B", "C", "D"].find((option) => option !== correctOption)!;
 
-  const wrongFirst = await jar.fetch(`/api/games/rooms/${roomCode}/answer`, {
+  const wrongFirst = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
     body: { option: wrongOption },
   });
   assert(wrongFirst.status === 200, `wrong first answer ${wrongFirst.status}`);
 
-  const changedAnswer = await jar.fetch(`/api/games/rooms/${roomCode}/answer`, {
+  const duplicateAnswer = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
     body: { option: correctOption },
   });
-  assert(changedAnswer.status === 200, "a player can change the answer while the question is open");
+  assert(duplicateAnswer.status === 409, "a player cannot change an answer once it is locked");
 
   const midState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
   );
   assert(midState.room.phase === "question", "question stays open until everyone answers or time runs out");
   assert(midState.room.reveal === null, "no reveal before the question closes");
-  assert(midState.room.you.selectedOption === correctOption, "the revised answer replaces the previous one");
 
-  const secondAnswer = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/answer`, {
+  const correctSecond = await jar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
-    body: { option: wrongOption },
+    body: { option: correctOption },
   });
-  assert(secondAnswer.status === 200, `second player answer ${secondAnswer.status}`);
+  assert(correctSecond.status === 200, `correct second answer ${correctSecond.status}`);
 
   const revealState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
@@ -402,13 +440,11 @@ async function main() {
     );
     return result.rows;
   });
-  const hostRow = pointsRows.find((row) => row.username === username);
-  const guestRow = pointsRows.find((row) => row.username === beginnerUsername);
-  assert(Boolean(hostRow && guestRow), "both answers were stored");
-  assert(pointsRows.length === 2, "changing an answer must not create a second row");
-  assert(hostRow!.is_first_submission && hostRow!.is_correct, "first submission keeps its bonus flag");
-  assert(hostRow!.points_awarded === 11, "revised first answer should score 11 after becoming correct");
-  assert(!guestRow!.is_first_submission && guestRow!.points_awarded === 0, "later wrong answer earns 0");
+  const wrongRow = pointsRows.find((row) => row.username === beginnerUsername);
+  const correctRow = pointsRows.find((row) => row.username === username);
+  assert(Boolean(wrongRow && correctRow), "both answers were stored");
+  assert(wrongRow!.is_first_submission && wrongRow!.points_awarded === 0, "first wrong answer earns 0");
+  assert(!correctRow!.is_first_submission && correctRow!.points_awarded === 10, "correct non-first answer earns 10");
 
   const guestClose = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/close`, { method: "POST" });
   assert(guestClose.status === 403, "only the host can close the room");
@@ -436,8 +472,22 @@ async function main() {
   assert(finishedState.room.leaderboard?.length === 2, "leaderboard lists every player");
   const champion = finishedState.room.leaderboard?.find((row) => row.isChampion);
   assert(champion?.displayName === "Smoke Tester", "top scorer receives the crown");
-  assert(champion?.score === 11, `champion score should be 11, got ${champion?.score}`);
+  assert(champion?.score === 10, `champion score should be 10, got ${champion?.score}`);
   assert(finishedState.room.review?.length === 20, "review contains all 20 questions");
+  const hostReview = finishedState.room.review?.[0];
+  assert(
+    hostReview?.yourSelectedOption === correctOption && hostReview?.yourCorrect === true && hostReview?.yourPoints === 10,
+    "review shows the viewer's own answer, correctness, and points",
+  );
+
+  const guestFinishedState = await json<GameState>(
+    await beginnerJar.fetch(`/api/games/rooms/${roomCode}/state`),
+  );
+  const guestReview = guestFinishedState.room.review?.[0];
+  assert(
+    guestReview?.yourSelectedOption === wrongOption && guestReview?.yourCorrect === false,
+    "review includes the viewer's wrong answer",
+  );
 
   const xpAfterRows = await withDb(async (client) => {
     const result = await client.query<{ username: string; total_xp: number }>(
@@ -469,7 +519,7 @@ async function main() {
   assert(closedState.room.status === "closed", "host close is visible to other players");
   assert(closedState.room.closedReason === "host_closed", "closed reason is recorded");
 
-  pass("mini games score first-answer bonus, hide scores, finish with crown, and award XP");
+  pass("mini games auto-start when all ready, lock answers, hide scores, finish with crown, review wrong answers, and award XP");
 
   const switchDown = await jar.fetch("/api/progress/level", {
     method: "PATCH",

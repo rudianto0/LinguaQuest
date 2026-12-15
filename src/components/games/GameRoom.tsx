@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowLeft,
   Check,
   CheckCircle2,
@@ -13,8 +14,8 @@ import {
   Crown,
   DoorOpen,
   Loader2,
+  Lock,
   Medal,
-  Play,
   Sparkles,
   Swords,
   Timer,
@@ -27,10 +28,16 @@ import { Modal } from "@/components/ui/Modal";
 import { useSoundEffects } from "@/hooks/useSoundEffects";
 import { cn } from "@/lib/cn";
 
-const QUESTION_MS = 20_000;
-const REVEAL_MS = 3_000;
-const POLL_MS = 1_500;
 const OPTION_KEYS: QuizOption[] = ["A", "B", "C", "D"];
+const DEFAULT_POLL_MS = 800;
+const FALLBACK_QUESTION_MS = 12_000;
+const FALLBACK_REVEAL_MS = 3_000;
+const REVIEW_FILTERS = [
+  { key: "all", label: "Semua" },
+  { key: "wrong", label: "Salah" },
+  { key: "empty", label: "Kosong" },
+] as const;
+type ReviewFilter = (typeof REVIEW_FILTERS)[number]["key"];
 
 function errorMessage(data: { error?: string; redirectTo?: string } | null): string {
   return data?.error ?? "Terjadi kesalahan. Coba lagi.";
@@ -54,12 +61,14 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
   const [confirm, setConfirm] = useState<"close" | "leave" | null>(null);
   const [clock, setClock] = useState(() => Date.now());
   const [showReview, setShowReview] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
 
   const offsetRef = useRef(0);
   const statusRef = useRef<string>("");
   const fatalRef = useRef(false);
   const revealKeyRef = useRef("");
   const finishedSoundRef = useRef(false);
+  const pollMsRef = useRef(DEFAULT_POLL_MS);
 
   const refresh = useCallback(async () => {
     try {
@@ -78,6 +87,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
       setState(data as GameStateResponse);
       offsetRef.current = new Date(data.room.serverNow).getTime() - Date.now();
       statusRef.current = data.room.status;
+      pollMsRef.current = data.room.rules?.pollMs ?? DEFAULT_POLL_MS;
       setError(null);
     } catch {
       setError("Tidak dapat terhubung ke server.");
@@ -94,7 +104,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
       await refresh();
       if (cancelled || fatalRef.current) return;
       if (statusRef.current === "finished" || statusRef.current === "closed") return;
-      timer = window.setTimeout(loop, POLL_MS);
+      timer = window.setTimeout(loop, pollMsRef.current);
     };
 
     void loop();
@@ -139,15 +149,28 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
   const now = clock + offsetRef.current;
   const room = state?.room;
   const isReveal = room?.phase === "reveal";
+  const questionMs = room?.rules.questionMs ?? FALLBACK_QUESTION_MS;
+  const revealMs = room?.rules.revealMs ?? FALLBACK_REVEAL_MS;
   const questionEndsAtMs = room?.questionStartedAt
-    ? new Date(room.questionStartedAt).getTime() + QUESTION_MS
+    ? new Date(room.questionStartedAt).getTime() + questionMs
     : 0;
   const remaining = isReveal
     ? remainingMs(room?.phaseEndsAt ?? null, now)
     : Math.max(0, questionEndsAtMs - now);
-  const totalForPhase = isReveal ? REVEAL_MS : QUESTION_MS;
+  const totalForPhase = isReveal ? revealMs : questionMs;
   const progress = Math.min(100, Math.max(0, (remaining / totalForPhase) * 100));
   const seconds = Math.ceil(remaining / 1000);
+  const questionSeconds = Math.round(questionMs / 1000);
+
+  const reviewItems = room?.review ?? [];
+  const reviewCorrect = reviewItems.filter((item) => item.yourCorrect === true).length;
+  const reviewWrong = reviewItems.filter((item) => item.yourCorrect === false).length;
+  const reviewEmpty = reviewItems.filter((item) => item.yourSelectedOption === null).length;
+  const visibleReview = reviewItems.filter((item) => {
+    if (reviewFilter === "wrong") return item.yourCorrect === false;
+    if (reviewFilter === "empty") return item.yourSelectedOption === null;
+    return true;
+  });
 
   const post = async (action: string, body?: unknown) => {
     const response = await fetch(`/api/games/rooms/${code}/${action}`, {
@@ -160,14 +183,14 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
     return data;
   };
 
-  const startGame = async () => {
+  const setReady = async (ready: boolean) => {
     setBusy(true);
     setError(null);
     try {
-      await post("start");
+      await post("ready", { ready });
       await refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Gagal memulai game.");
+      setError(caught instanceof Error ? caught.message : "Gagal mengubah status siap.");
     } finally {
       setBusy(false);
     }
@@ -198,9 +221,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
   };
 
   const answer = async (option: QuizOption) => {
-    if (!room || room.status !== "playing" || isReveal || busy || room.players.length < 2) return;
-    const currentOption = selected ?? room.you.selectedOption;
-    if (currentOption === option) return;
+    if (!room || room.status !== "playing" || isReveal || room.you.hasAnswered || busy) return;
     setSelected(option);
     setBusy(true);
     playTap();
@@ -345,7 +366,9 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                 </p>
               </div>
               <p className="mt-4 text-[11px] font-semibold text-white/70">
-                2–4 pemain · 20 soal · 20 detik per soal · bonus +1 untuk jawaban benar tercepat.
+                {room.rules.minPlayers}–{room.rules.maxPlayers} pemain · {room.totalQuestions} soal ·{" "}
+                {questionSeconds} detik per soal · bonus +1 untuk jawaban benar tercepat. Jawaban terkunci
+                setelah dipilih.
               </p>
             </section>
 
@@ -354,15 +377,20 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                 <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-muted">
                   <Users className="h-4 w-4" /> Pemain
                 </h2>
-                <span className="chip bg-slate-100 text-muted">{room.players.length}/4</span>
+                <span className="chip bg-slate-100 text-muted">{room.players.length}/{room.rules.maxPlayers}</span>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                {Array.from({ length: 4 }).map((_, index) => {
+                {Array.from({ length: room.rules.maxPlayers }).map((_, index) => {
                   const player = room.players[index];
                   return player ? (
                     <div
                       key={player.playerId}
-                      className="rounded-2xl border border-toefl/20 bg-toefl-soft/40 p-3"
+                      className={cn(
+                        "rounded-2xl border p-3",
+                        player.isReady
+                          ? "border-brand/40 bg-brand-soft/60"
+                          : "border-toefl/20 bg-toefl-soft/40",
+                      )}
                     >
                       <div className="flex items-center gap-2">
                         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-black text-toefl-shadow">
@@ -374,11 +402,20 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                         </span>
                         {player.isHost ? <Crown className="h-4 w-4 shrink-0 text-gold-shadow" /> : null}
                       </div>
+                      <p
+                        className={cn(
+                          "mt-2 flex items-center gap-1 text-[10px] font-black uppercase tracking-wide",
+                          player.isReady ? "text-brand-shadow" : "text-locked-text",
+                        )}
+                      >
+                        {player.isReady ? <Check className="h-3 w-3" /> : null}
+                        {player.isReady ? "Siap" : "Belum siap"}
+                      </p>
                     </div>
                   ) : (
                     <div
                       key={`slot-${index}`}
-                      className="flex min-h-[62px] items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 p-3 text-[10px] font-bold text-locked-text"
+                      className="flex min-h-[84px] items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 p-3 text-[10px] font-bold text-locked-text"
                     >
                       Slot kosong
                     </div>
@@ -386,28 +423,46 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                 })}
               </div>
 
-              {room.you.isHost ? (
-                <div className="mt-4 space-y-2">
-                  <button
-                    type="button"
-                    onClick={startGame}
-                    disabled={busy || room.players.length < 2}
-                    className="btn-3d btn-brand w-full"
-                  >
-                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-                    Mulai Game
-                  </button>
-                  {room.players.length < 2 ? (
-                    <p className="text-center text-[11px] font-bold text-muted">
-                      Minimal 2 pemain untuk memulai.
-                    </p>
-                  ) : null}
+              <div className="mt-4 space-y-3">
+                <div className="rounded-2xl border border-gold/50 bg-gold-soft p-3.5 text-[#6b5200]">
+                  <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide">
+                    <AlertTriangle className="h-3.5 w-3.5" /> Aturan main
+                  </p>
+                  <ul className="mt-1.5 space-y-1 text-[11px] font-semibold leading-snug">
+                    <li className="flex items-start gap-1.5">
+                      <Lock className="mt-0.5 h-3 w-3 shrink-0" />
+                      <span>
+                        <strong className="font-black">Jawaban terkunci setelah dipilih</strong> — tidak bisa
+                        diganti.
+                      </span>
+                    </li>
+                    <li>
+                      • {room.totalQuestions} soal acak sesuai level room · {questionSeconds} detik per soal ·
+                      bonus +1 untuk jawaban benar tercepat.
+                    </li>
+                    <li>• Game mulai otomatis saat semua pemain menekan &quot;Saya siap&quot;.</li>
+                  </ul>
                 </div>
-              ) : (
-                <div className="mt-4 rounded-xl bg-slate-50 p-3 text-center text-[11px] font-bold text-muted">
-                  Menunggu Host memulai permainan...
-                </div>
-              )}
+
+                <button
+                  type="button"
+                  onClick={() => setReady(!room.you.isReady)}
+                  disabled={busy}
+                  className={cn("btn-3d w-full", room.you.isReady ? "btn-white" : "btn-brand")}
+                >
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                  {room.you.isReady ? "Batalkan siap" : "Saya sudah baca & siap"}
+                </button>
+
+                <p className="text-center text-[11px] font-bold text-muted">
+                  {room.readyCount}/{room.players.length} pemain siap
+                  {room.players.length < room.rules.minPlayers
+                    ? ` · butuh minimal ${room.rules.minPlayers} pemain`
+                    : room.canStart
+                      ? " · memulai game..."
+                      : " · menunggu pemain lain siap"}
+                </p>
+              </div>
             </section>
           </motion.div>
         ) : null}
@@ -495,7 +550,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                       type="button"
                       onClick={() => answer(option)}
                       disabled={
-                        isReveal || busy || room.players.length < 2
+                        isReveal || busy || room.you.hasAnswered || room.players.length < 2
                       }
                       className={cn(
                         "flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3.5 text-left text-sm font-bold leading-snug transition sm:text-base",
@@ -505,6 +560,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                         !isReveal &&
                           !isSelected &&
                           "border-slate-200 hover:border-toefl/50 hover:bg-toefl-soft/30",
+                        !isReveal && room.you.hasAnswered && !isSelected && "opacity-50",
                         isReveal && !isCorrect && !isWrong && "border-slate-200 opacity-60",
                       )}
                     >
@@ -523,6 +579,9 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                         {option}
                       </span>
                       <span className="flex-1">{value}</span>
+                      {!isReveal && isSelected && room.you.hasAnswered ? (
+                        <Lock className="h-4 w-4 shrink-0 text-toefl-shadow" />
+                      ) : null}
                       {isCorrect ? <CheckCircle2 className="h-5 w-5 text-brand-shadow" /> : null}
                       {isWrong ? <XCircle className="h-5 w-5 text-coral-shadow" /> : null}
                     </button>
@@ -532,11 +591,9 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
 
               {!isReveal && room.you.hasAnswered ? (
                 <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-slate-50 p-3 text-center text-xs font-bold text-muted">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-brand-shadow" />
+                  <Lock className="h-3.5 w-3.5 text-toefl-shadow" />
+                  <span>Jawaban terkunci.</span>
                   <span>Menunggu pemain lain...</span>
-                  <span className="text-toefl-shadow">
-                    Jawaban masih bisa diganti selama waktu tersisa.
-                  </span>
                 </p>
               ) : null}
 
@@ -630,7 +687,8 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                         {row.isChampion ? <Crown className="h-3.5 w-3.5 text-gold-shadow" /> : null}
                       </p>
                       <p className="text-[10px] font-semibold text-muted">
-                        {row.correctCount}/20 benar · {row.firstBonusCount} bonus tercepat · Level {row.level}
+                        {row.correctCount}/{room.totalQuestions} benar · {row.firstBonusCount} bonus tercepat ·
+                        Level {row.level}
                       </p>
                     </div>
                     <div className="text-right">
@@ -650,37 +708,144 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                   className="flex w-full items-center justify-between gap-2 p-4 text-left"
                 >
                   <span className="flex items-center gap-2 text-sm font-black">
-                    <Medal className="h-4 w-4 text-toefl-shadow" /> Lihat Pembahasan 20 Soal
+                    <Medal className="h-4 w-4 text-toefl-shadow" /> Rekap &amp; Pembahasan {reviewItems.length} Soal
                   </span>
                   <ChevronDown
                     className={cn("h-4 w-4 text-muted transition", showReview && "rotate-180")}
                   />
                 </button>
                 {showReview ? (
-                  <div className="space-y-2 border-t border-slate-100 p-4">
-                    {room.review.map((item) => (
-                      <div key={`${item.id}-${item.index}`} className="rounded-2xl bg-slate-50 p-3">
-                        <p className="text-xs font-black leading-snug">
-                          {item.index}. {item.prompt}
+                  <div className="border-t border-slate-100 p-4">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="rounded-xl bg-brand-soft p-2.5 text-center">
+                        <p className="text-lg font-black text-brand-shadow">{reviewCorrect}</p>
+                        <p className="text-[10px] font-black uppercase tracking-wide text-brand-shadow">Benar</p>
+                      </div>
+                      <div className="rounded-xl bg-coral-soft p-2.5 text-center">
+                        <p className="text-lg font-black text-coral-shadow">{reviewWrong}</p>
+                        <p className="text-[10px] font-black uppercase tracking-wide text-coral-shadow">Salah</p>
+                      </div>
+                      <div className="rounded-xl bg-slate-100 p-2.5 text-center">
+                        <p className="text-lg font-black text-muted">{reviewEmpty}</p>
+                        <p className="text-[10px] font-black uppercase tracking-wide text-muted">Kosong</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {REVIEW_FILTERS.map((filter) => {
+                        const count =
+                          filter.key === "wrong"
+                            ? reviewWrong
+                            : filter.key === "empty"
+                              ? reviewEmpty
+                              : reviewItems.length;
+                        return (
+                          <button
+                            key={filter.key}
+                            type="button"
+                            onClick={() => setReviewFilter(filter.key)}
+                            className={cn(
+                              "rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition",
+                              reviewFilter === filter.key
+                                ? "bg-ink text-white"
+                                : "bg-slate-100 text-muted hover:bg-slate-200",
+                            )}
+                          >
+                            {filter.label} ({count})
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-3 space-y-2">
+                      {visibleReview.length === 0 ? (
+                        <p className="rounded-xl bg-slate-50 p-4 text-center text-xs font-bold text-muted">
+                          Tidak ada soal pada filter ini.
                         </p>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {OPTION_KEYS.map((option) => (
+                      ) : null}
+                      {visibleReview.map((item) => (
+                        <div key={`${item.id}-${item.index}`} className="rounded-2xl bg-slate-50 p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-black leading-snug">
+                              {item.index}. {item.prompt}
+                            </p>
                             <span
-                              key={option}
                               className={cn(
-                                "rounded-lg px-2 py-1 text-[10px] font-bold",
-                                option === item.correctOption
+                                "chip shrink-0 text-[10px]",
+                                item.yourCorrect === true
                                   ? "bg-brand-soft text-brand-shadow"
-                                  : "bg-white text-muted",
+                                  : item.yourCorrect === false
+                                    ? "bg-coral-soft text-coral-shadow"
+                                    : "bg-white text-muted ring-1 ring-slate-200",
                               )}
                             >
-                              {option}. {item.options[option]}
+                              {item.yourCorrect === true
+                                ? `Benar +${item.yourPoints}`
+                                : item.yourCorrect === false
+                                  ? "Salah"
+                                  : "Kosong"}
                             </span>
-                          ))}
+                          </div>
+                          <div className="mt-1.5 space-y-1">
+                            {OPTION_KEYS.map((option) => {
+                              const isCorrect = option === item.correctOption;
+                              const isYours = option === item.yourSelectedOption;
+                              return (
+                                <div
+                                  key={option}
+                                  className={cn(
+                                    "flex items-start gap-2 rounded-lg px-2 py-1.5 text-[11px] font-bold",
+                                    isCorrect
+                                      ? "bg-brand-soft text-brand-shadow"
+                                      : isYours
+                                        ? "bg-coral-soft text-coral-shadow"
+                                        : "bg-white text-muted",
+                                  )}
+                                >
+                                  <span className="font-black">{option}.</span>
+                                  <span className="flex-1">{item.options[option]}</span>
+                                  {isYours ? (
+                                    <span className="shrink-0 text-[9px] font-black uppercase tracking-wide">
+                                      {isCorrect ? "Jawabanmu" : "Jawabanmu · salah"}
+                                    </span>
+                                  ) : isCorrect ? (
+                                    <span className="shrink-0 text-[9px] font-black uppercase tracking-wide">
+                                      Benar
+                                    </span>
+                                  ) : null}
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <p
+                            className={cn(
+                              "mt-2 text-[11px] font-black",
+                              item.yourCorrect === true
+                                ? "text-brand-shadow"
+                                : item.yourCorrect === false
+                                  ? "text-coral-shadow"
+                                  : "text-muted",
+                            )}
+                          >
+                            {item.yourSelectedOption
+                              ? `Jawabanmu: ${item.yourSelectedOption}. ${
+                                  item.options[item.yourSelectedOption]
+                                } — ${item.yourCorrect ? "benar" : "salah"}.`
+                              : "Kamu tidak menjawab soal ini."}
+                          </p>
+                          <p className="mt-0.5 text-[11px] font-bold text-ink">
+                            Jawaban benar:{" "}
+                            <span className="font-black">
+                              {item.correctOption}. {item.options[item.correctOption]}
+                            </span>
+                          </p>
+                          <p className="mt-1.5 rounded-lg bg-white p-2 text-[11px] font-semibold leading-relaxed text-muted">
+                            <span className="font-black text-ink">Kenapa? </span>
+                            {item.explanation}
+                          </p>
                         </div>
-                        <p className="mt-1 text-[10px] font-semibold text-muted">{item.explanation}</p>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 ) : null}
               </section>

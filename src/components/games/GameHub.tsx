@@ -22,8 +22,15 @@ import { cn } from "@/lib/cn";
 
 const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{6}$/;
 
-export function GameHub({ matches }: { matches: RecentMatch[] }) {
+export function GameHub({
+  matches,
+  rules,
+}: {
+  matches: RecentMatch[];
+  rules: { minPlayers: number; maxPlayers: number; totalQuestions: number; questionMs: number };
+}) {
   const router = useRouter();
+  const questionSeconds = Math.round(rules.questionMs / 1000);
   const [code, setCode] = useState("");
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
@@ -94,18 +101,19 @@ export function GameHub({ matches }: { matches: RecentMatch[] }) {
             <br className="hidden sm:block" /> rebut mahkota room.
           </h1>
           <p className="mt-2 max-w-xl text-sm font-semibold leading-relaxed text-muted">
-            Main bareng 2–4 orang. 20 soal acak sesuai level tengah room, 20 detik per soal, dan bonus +1
-            untuk jawaban benar tercepat.
+            Main bareng {rules.minPlayers}–{rules.maxPlayers} orang. {rules.totalQuestions} soal acak sesuai level
+            tengah room, {questionSeconds} detik per soal, dan bonus +1 untuk jawaban benar tercepat. Jawaban
+            terkunci setelah dipilih.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <span className="chip bg-white text-toefl-shadow ring-1 ring-toefl/20">
-              <Users className="h-3.5 w-3.5" /> 2–4 pemain
+              <Users className="h-3.5 w-3.5" /> {rules.minPlayers}–{rules.maxPlayers} pemain
             </span>
             <span className="chip bg-white text-toefl-shadow ring-1 ring-toefl/20">
-              <Gamepad2 className="h-3.5 w-3.5" /> 20 soal
+              <Gamepad2 className="h-3.5 w-3.5" /> {rules.totalQuestions} soal
             </span>
             <span className="chip bg-white text-coral-shadow ring-1 ring-coral/20">
-              <Timer className="h-3.5 w-3.5" /> 20 detik
+              <Timer className="h-3.5 w-3.5" /> {questionSeconds} detik
             </span>
             <span className="chip bg-white text-[#8a6a00] ring-1 ring-gold/30">
               <Trophy className="h-3.5 w-3.5" /> +11 poin tercepat
@@ -231,7 +239,7 @@ export function GameHub({ matches }: { matches: RecentMatch[] }) {
                 <div className="text-right">
                   <p className="text-sm font-black text-ink">{match.score} poin</p>
                   <p className="text-[10px] font-semibold text-muted">
-                    {match.correctCount}/20 benar · {match.firstBonusCount} bonus
+                    {match.correctCount}/{rules.totalQuestions} benar · {match.firstBonusCount} bonus
                   </p>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0 text-muted" />

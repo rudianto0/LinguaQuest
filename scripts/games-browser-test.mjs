@@ -111,12 +111,18 @@ async function main() {
   await pageB.fill("#room-code", code);
   await pageB.getByRole("button", { name: /^Gabung$/i }).click();
   await pageB.waitForURL(`**/games/${code}`, { timeout: 20000 });
-  await pageB.getByText(/Menunggu Host/i).waitFor({ timeout: 20000 });
+  await pageB.getByRole("button", { name: /Saya sudah baca & siap/i }).waitFor({ timeout: 20000 });
+  await pageB.getByText(/Jawaban terkunci setelah dipilih/i).first().waitFor({ timeout: 20000 });
 
   await pageA.getByText(/2\/4/).waitFor({ timeout: 20000 });
   await pageA.screenshot({ path: `${shots}/games-lobby-2.png`, fullPage: false });
 
-  await pageA.getByRole("button", { name: /Mulai Game/i }).click();
+  await pageA.getByText(/Jawaban terkunci setelah dipilih/i).first().waitFor({ timeout: 20000 });
+  await pageA.getByText(/12 detik per soal/i).first().waitFor({ timeout: 20000 });
+
+  await pageA.getByRole("button", { name: /Saya sudah baca & siap/i }).click();
+  await pageA.getByText(/1\/2 pemain siap/i).waitFor({ timeout: 20000 });
+  await pageB.getByRole("button", { name: /Saya sudah baca & siap/i }).click();
   await Promise.all([
     pageA.getByText(/Soal 1\/20/).waitFor({ timeout: 20000 }),
     pageB.getByText(/Soal 1\/20/).waitFor({ timeout: 20000 }),
@@ -144,6 +150,9 @@ async function main() {
 
   await pageA.getByText(/Hasil Akhir/i).waitFor({ timeout: 20000 });
   await pageA.getByText(/Kembali ke Hub Arena/i).waitFor({ timeout: 20000 });
+  await pageA.getByRole("button", { name: /Rekap & Pembahasan/i }).click();
+  await pageA.getByText(/^Jawabanmu:/i).first().waitFor({ timeout: 20000 });
+  await pageA.getByText(/Kenapa\?/i).first().waitFor({ timeout: 20000 });
   await pageA.screenshot({ path: `${shots}/games-result.png`, fullPage: false });
 
   await browser.close();
