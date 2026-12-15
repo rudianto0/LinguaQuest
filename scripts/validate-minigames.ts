@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   MINIGAME_RULES,
   QUIZ_BANK,
+  advanceGame,
   generateRoomCode,
   isValidRoomCode,
   levelFromRank,
@@ -110,7 +111,52 @@ for (let index = 0; index < 200; index += 1) {
 }
 assert(!isValidRoomCode("ABCD1O"), "ambiguous room code should be rejected");
 
+// Timing: a finished reveal must start the next question with a full window, even
+// when every player had answered the previous question (allAnswered must not leak).
+const base = new Date("2026-01-01T00:00:00.000Z");
+const nextAt = new Date(base.getTime() + 2);
+const advanced = advanceGame({
+  status: "playing",
+  phase: "reveal",
+  currentQuestionIndex: 0,
+  questionStartedAt: new Date(base.getTime() - MINIGAME_RULES.questionMs),
+  phaseEndsAt: new Date(base.getTime() + 1),
+  now: nextAt,
+  allAnswered: true,
+});
+assert(advanced.changed, "expired reveal should advance the game");
+assert(advanced.timing.phase === "question", "next question must open in question phase");
+assert(advanced.timing.currentQuestionIndex === 1, "reveal should advance exactly one question");
+assert(
+  advanced.timing.questionStartedAt?.getTime() === nextAt.getTime(),
+  "the new question clock starts when the question opens",
+);
+
+const stillOpen = advanceGame({
+  status: "playing",
+  phase: "question",
+  currentQuestionIndex: 1,
+  questionStartedAt: nextAt,
+  phaseEndsAt: null,
+  now: new Date(nextAt.getTime() + 1_000),
+  allAnswered: false,
+});
+assert(!stillOpen.changed, "a fresh question must stay open for the whole timer");
+assert(stillOpen.timing.phase === "question", "a fresh question must not jump to reveal");
+
+const allAnsweredCloses = advanceGame({
+  status: "playing",
+  phase: "question",
+  currentQuestionIndex: 1,
+  questionStartedAt: nextAt,
+  phaseEndsAt: null,
+  now: new Date(nextAt.getTime() + 1_000),
+  allAnswered: true,
+});
+assert(allAnsweredCloses.changed, "all-answered question should close early");
+assert(allAnsweredCloses.timing.phase === "reveal", "all-answered question moves to reveal");
+
 console.log(
   `✓ minigame bank valid: ${raw.length} questions (${LEVELS.map((level) => `${level}:${counts[level]}`).join(", ")})`,
 );
-console.log("✓ midpoint, selection, scoring, and room code checks passed");
+console.log("✓ midpoint, selection, scoring, timing, and room code checks passed");

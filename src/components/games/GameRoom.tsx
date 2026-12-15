@@ -198,7 +198,9 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
   };
 
   const answer = async (option: QuizOption) => {
-    if (!room || room.status !== "playing" || isReveal || room.you.hasAnswered || busy) return;
+    if (!room || room.status !== "playing" || isReveal || busy || room.players.length < 2) return;
+    const currentOption = selected ?? room.you.selectedOption;
+    if (currentOption === option) return;
     setSelected(option);
     setBusy(true);
     playTap();
@@ -493,7 +495,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                       type="button"
                       onClick={() => answer(option)}
                       disabled={
-                        isReveal || room.you.hasAnswered || busy || room.players.length < 2
+                        isReveal || busy || room.players.length < 2
                       }
                       className={cn(
                         "flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3.5 text-left text-sm font-bold leading-snug transition sm:text-base",
@@ -529,8 +531,12 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
               </div>
 
               {!isReveal && room.you.hasAnswered ? (
-                <p className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-slate-50 p-3 text-xs font-bold text-muted">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Menunggu pemain lain...
+                <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-slate-50 p-3 text-center text-xs font-bold text-muted">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-brand-shadow" />
+                  <span>Menunggu pemain lain...</span>
+                  <span className="text-toefl-shadow">
+                    Jawaban masih bisa diganti selama waktu tersisa.
+                  </span>
                 </p>
               ) : null}
 

@@ -181,6 +181,9 @@ export function advanceGame(input: AdvanceGameInput): AdvanceGameResult {
           timing.phase = "question";
           timing.questionStartedAt = new Date(input.now.getTime());
           timing.phaseEndsAt = null;
+          // "allAnswered" only applies to the question it was computed for. Carrying it
+          // over would instantly close the fresh question and skip it to reveal.
+          allAnswered = false;
         } else {
           timing.status = "finished";
           timing.phase = "reveal";

@@ -15,7 +15,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     const user = await getGameUser();
     const { code } = await params;
 
-    const limit = checkRateLimit(`games:answer:${user.id}`, 30, 60_000);
+    // Answers can be revised during the open question, so the budget covers retries.
+    const limit = checkRateLimit(`games:answer:${user.id}`, 60, 60_000);
     if (!limit.allowed) {
       throw new ApiError("Terlalu banyak mengirim jawaban. Coba lagi sebentar.", 429, {
         retryAfterSeconds: limit.retryAfterSeconds,

@@ -45,6 +45,7 @@ interface PlayerAnswer {
   userId: string;
   selectedOption: QuizOption;
   isCorrect: boolean;
+  isFirstSubmission: boolean;
 }
 
 function asLevel(value: string | null | undefined): LevelCode {
@@ -96,6 +97,7 @@ async function loadAnswers(
       userId: gameAnswers.userId,
       selectedOption: gameAnswers.selectedOption,
       isCorrect: gameAnswers.isCorrect,
+      isFirstSubmission: gameAnswers.isFirstSubmission,
     })
     .from(gameAnswers)
     .where(and(eq(gameAnswers.roomId, roomId), eq(gameAnswers.questionIndex, questionIndex)));
@@ -103,7 +105,12 @@ async function loadAnswers(
   return new Map(
     rows.map((row) => [
       row.userId,
-      { userId: row.userId, selectedOption: row.selectedOption as QuizOption, isCorrect: row.isCorrect },
+      {
+        userId: row.userId,
+        selectedOption: row.selectedOption as QuizOption,
+        isCorrect: row.isCorrect,
+        isFirstSubmission: row.isFirstSubmission,
+      },
     ]),
   );
 }
@@ -455,6 +462,8 @@ export async function submitAnswer(
     const players = await loadPlayers(tx, room.id);
     const me = players.find((row) => row.player.userId === user.id && !row.player.leftAt);
     if (!me) throw new ApiError("Kamu tidak berada di room ini.", 403);
+    // Answers may be revised, but only while the question phase is still open.
+    if (room.phase !== "question") throw new ApiError("Soal sudah ditutup.", 409);
 
     const now = new Date();
     const answersBefore = await loadAnswers(tx, room.id, room.currentQuestionIndex);
@@ -501,30 +510,57 @@ export async function submitAnswer(
 
     const isCorrect = option === question.correctOption;
     const existingAnswers = await loadAnswers(tx, room.id, questionIndex);
-    if (existingAnswers.has(user.id)) {
-      throw new ApiError("Kamu sudah menjawab soal ini.", 409);
-    }
-    const isFirstSubmission = existingAnswers.size === 0;
+    const previousAnswer = existingAnswers.get(user.id);
+    // A revision keeps the original "first submission" flag so the speed bonus stays
+    // race-free, but score/correctness are recomputed from the latest choice.
+    const isFirstSubmission = previousAnswer
+      ? previousAnswer.isFirstSubmission
+      : existingAnswers.size === 0;
     const points = pointsForAnswer(isCorrect, isFirstSubmission);
+    const previousPoints = previousAnswer
+      ? pointsForAnswer(previousAnswer.isCorrect, previousAnswer.isFirstSubmission)
+      : 0;
+    const firstBonus = isFirstSubmission && isCorrect ? 1 : 0;
+    const previousFirstBonus =
+      previousAnswer && previousAnswer.isFirstSubmission && previousAnswer.isCorrect ? 1 : 0;
 
-    await tx.insert(gameAnswers).values({
-      roomId: room.id,
-      questionIndex,
-      questionId,
-      userId: user.id,
-      selectedOption: option,
-      isCorrect,
-      isFirstSubmission,
-      pointsAwarded: points,
-      answeredAt: now,
-    });
+    if (previousAnswer) {
+      await tx
+        .update(gameAnswers)
+        .set({
+          selectedOption: option,
+          isCorrect,
+          pointsAwarded: points,
+          answeredAt: now,
+        })
+        .where(
+          and(
+            eq(gameAnswers.roomId, room.id),
+            eq(gameAnswers.questionIndex, questionIndex),
+            eq(gameAnswers.userId, user.id),
+          ),
+        );
+    } else {
+      await tx.insert(gameAnswers).values({
+        roomId: room.id,
+        questionIndex,
+        questionId,
+        userId: user.id,
+        selectedOption: option,
+        isCorrect,
+        isFirstSubmission,
+        pointsAwarded: points,
+        answeredAt: now,
+      });
+    }
 
     await tx
       .update(gamePlayers)
       .set({
-        score: me.player.score + points,
-        correctCount: me.player.correctCount + (isCorrect ? 1 : 0),
-        firstBonusCount: me.player.firstBonusCount + (isCorrect && isFirstSubmission ? 1 : 0),
+        score: me.player.score + (points - previousPoints),
+        correctCount:
+          me.player.correctCount + (isCorrect ? 1 : 0) - (previousAnswer?.isCorrect ? 1 : 0),
+        firstBonusCount: me.player.firstBonusCount + firstBonus - previousFirstBonus,
       })
       .where(eq(gamePlayers.id, me.player.id));
 
