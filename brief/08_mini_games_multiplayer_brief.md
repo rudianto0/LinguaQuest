@@ -76,7 +76,7 @@ Karena Vercel Serverless Functions tidak mendukung *persistent WebSocket server*
 4. **Host Menutup Room (`POST /api/games/rooms/[code]/close`):**
    - Hanya boleh dipanggil oleh `host_user_id`.
    - Mengubah `status = 'closed'` dan `closed_reason = 'host_closed'`.
-   - Pada siklus polling berikutnya (maks 1.5 detik), semua pemain lain langsung menerima status `'closed'`, melihat toast notifikasi *"Host telah menutup room"*, dan diarahkan kembali ke `/games`.
+   - Pada siklus polling berikutnya (maks ±0.8 detik, satu interval `MINIGAME_RULES.pollMs`), semua pemain lain langsung menerima status `'closed'`, melihat toast notifikasi *"Host telah menutup room"*, dan diarahkan kembali ke `/games`.
 5. **Player Non-Host Keluar (`POST /api/games/rooms/[code]/leave`):**
    - Jika masih di lobby (`'waiting'`): hapus baris dari `game_players` agar slot terbuka kembali.
    - Jika sedang bermain (`'playing'`): tandai `left_at = NOW()` (tidak lagi dihitung dalam syarat *all-answered*). Jika pemain aktif tersisa `< 2`, game otomatis diselesaikan (`status = 'finished'`).
@@ -102,6 +102,7 @@ CREATE TABLE game_rooms (
   question_started_at TIMESTAMPTZ,
   phase_ends_at TIMESTAMPTZ,
   closed_reason VARCHAR(32),
+  finished_at TIMESTAMPTZ,                     -- guard XP (idempotensi hadiah)
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -118,6 +119,7 @@ CREATE TABLE game_players (
   joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   left_at TIMESTAMPTZ,
   ready_at TIMESTAMPTZ,                         -- NULL = belum siap; game mulai otomatis saat semua terisi
+  xp_awarded_at TIMESTAMPTZ,                    -- guard XP (idempotensi hadiah)
   UNIQUE(room_id, user_id)
 );
 
@@ -150,13 +152,15 @@ Semua endpoint wajib memverifikasi sesi login aktif (`is_active === true` dan `p
 | :--- | :--- |
 | `POST /api/games/rooms` | Membuat room baru, mengembalikan `roomCode` dan detail room. |
 | `POST /api/games/rooms/[code]/join` | Bergabung ke room yang sedang `'waiting'` dan belum penuh (< 4 pemain). |
-| `GET /api/games/rooms/[code]/state` | Mengambil state real-time room (daftar pemain & status sudah menjawab, fase, sisa timer, soal aktif **tanpa `correctOption`** selama `phase === 'question'`). **Selama `status === 'playing'`, field `score`, `correctCount`, dan `firstBonusCount` WAJIB disembunyikan (`null`/dihilangkan)**; seluruh skor & urutan leaderboard baru dikirim saat `status === 'finished'`. |
-| `POST /api/games/rooms/[code]/ready` | Semua pemain aktif: menandai siap/batal siap (`{ ready: boolean }`). Saat semua pemain aktif siap (`>= 2`), game otomatis dimulai. |
-| `POST /api/games/rooms/[code]/answer` | Mengirim jawaban `A/B/C/D` (hanya sekali per soal; jawaban berikutnya ditolak `409`), menghitung poin secara atomik (`0`, `10`, atau `11`), dan update total skor `game_players`. |
+| `GET /api/games/rooms/[code]/state` | Mengambil state real-time room (daftar pemain & status sudah menjawab, fase, sisa timer, `room.rules` berisi `questionMs`/`revealMs`/`pollMs`, soal aktif **tanpa `correctOption`** selama `phase === 'question'`). **Selama `status === 'playing'`, field `score`, `correctCount`, dan `firstBonusCount` WAJIB disembunyikan (`null`/dihilangkan)**; seluruh skor & urutan leaderboard baru dikirim saat `status === 'finished'`. Path `/state` memakai **lock-free fast path** (tanpa row lock) dan hanya membuka transaksi ber-row-lock saat auto-advance/transisi benar-benar diperlukan, sehingga polling 800 ms tidak memblokir write answer/ready. |
+| `POST /api/games/rooms/[code]/ready` | Semua pemain aktif: menandai siap/batal siap (`{ ready: boolean }`). Saat semua pemain aktif siap (`>= 2`), game otomatis dimulai secara atomik. **Idempoten** bila room sudah `'playing'` (tidak error). |
+| `POST /api/games/rooms/[code]/answer` | Mengirim jawaban dengan body `{ option: "A"\|"B"\|"C"\|"D", questionIndex: number }`. Hanya sekali per soal: jawaban berikutnya ditolak `409 ANSWER_LOCKED`; `questionIndex` yang tidak cocok dengan soal aktif ditolak `409 QUESTION_CHANGED`. Menghitung poin secara atomik (`0`, `10`, atau `11`), dan update total skor `game_players`. |
 | `POST /api/games/rooms/[code]/close` | Khusus Host: menutup room (`status = 'closed'`) sehingga semua pemain otomatis keluar. |
 | `POST /api/games/rooms/[code]/leave` | Khusus Non-Host: keluar dari room. |
 
 *Catatan Keamanan Anti-Cheat & Blind Score:* Endpoint `/state` **TIDAK BOLEH** mengirim `correctOption`/`explanation` selama `phase === 'question'`, dan **TIDAK BOLEH** mengirim `score`/`correctCount`/`firstBonusCount` selama `status === 'playing'`. Seluruh rincian skor & ranking baru dikirim server ketika `status === 'finished'`.
+
+*Kontrak Error 409 Ter-kode:* seluruh konflik game memakai HTTP `409` dengan `code` yang stabil: `ROOM_CLOSED`, `ROOM_FULL`, `GAME_ALREADY_STARTED`, `GAME_FINISHED`, `ROOM_NOT_WAITING`, `GAME_NOT_PLAYING`, `QUESTION_CLOSED`, `QUESTION_CHANGED`, `ANSWER_LOCKED`, `TIME_UP`. Client menangani kode race yang benign (mis. `QUESTION_CHANGED`/`QUESTION_CLOSED`/`ANSWER_LOCKED`/`TIME_UP`) dengan resync diam-diam, bukan banner error merah. Client juga: mengabaikan response `/state` yang datang tidak berurutan (dikoalesi per sequence), mengunci opsi terpilih secara lokal per soal, memakai in-flight guard sinkron untuk answer/ready, dan menonaktifkan opsi saat timer lokal mencapai nol.
 
 ## 7. Desain UI/UX ("Editorial Bento Quest" — Mobile & Desktop Friendly)
 
@@ -192,7 +196,7 @@ Tambahkan menu **Arena** (ikon `Swords` / `Gamepad2`) di Top Navbar (Desktop) da
 3. **Step 3 — UI Hub, Lobby, Arena & Podium:** Bangun `/games` dan `/games/[code]` mengikuti gaya **Editorial Bento Quest**, tambahkan link menu **Arena** di Navbar/Bottom Bar, lalu uji skenario 2–4 tab browser secara bersamaan (create, join, start guard < 2 player, first-answer benar vs salah, dan host close room).
 
 ## 9. Catatan Implementasi (14 Des 2026)
-- Endpoint jawaban menerima body `{ "option": "A" | "B" | "C" | "D" }`.
+- Endpoint jawaban menerima body `{ "option": "A" | "B" | "C" | "D", "questionIndex": number }` (`questionIndex` wajib sejak hardening `739c828`).
 - Dua kolom tambahan dipakai untuk idempotensi hadiah: `game_rooms.finished_at` dan `game_players.xp_awarded_at`.
 - Migrasi dibuat dengan `npm run db:generate` → `drizzle/0004_amused_bloodstrike.sql`, lalu diterapkan dengan `npm run db:migrate` (bukan `drizzle-kit push`).
 - Verifikasi implementasi: `npm run minigame:validate`, `npm run test:smoke` (termasuk skenario bonus jawaban pertama & mahkota), dan `npm run test:games:browser` (2 pemain + screenshot lobby/arena/podium).
@@ -203,3 +207,12 @@ Tambahkan menu **Arena** (ikon `Swords` / `Gamepad2`) di Top Navbar (Desktop) da
 - Lobby memakai mekanisme **ready** (`game_players.ready_at`, `POST /api/games/rooms/[code]/ready`); endpoint `/start` dihapus. Semua pemain aktif siap (`>= 2`) → game mulai otomatis (row lock + transaksi).
 - Rekap akhir memuat jawaban pemain sendiri per soal (`yourSelectedOption`, `yourCorrect`, `yourPoints`), ringkasan benar/salah/kosong, dan filter.
 - Migrasi: `drizzle/0005_acoustic_blob.sql` (`game_players.ready_at`).
+- **Skema aktual juga memuat** `game_rooms.finished_at` dan `game_players.xp_awarded_at` (guard idempotensi hadiah XP) — sudah tercantum di snippet §5.
+
+## 11. Catatan Implementasi (15 Des 2026 — Hardening Sinkronisasi)
+- `/state` memakai **lock-free fast path** dan hanya membuka transaksi ber-row-lock saat transisi fase/soal diperlukan; polling 800 ms tidak lagi memblokir write `answer`/`ready`.
+- Client mengabaikan response `/state` yang datang tidak berurutan (dikoalesi per sequence), menjaga pilihan jawaban terkunci secara lokal per soal, memakai in-flight guard sinkron untuk `answer`/`ready`, dan menonaktifkan opsi saat timer lokal habis.
+- `answer` sekarang mengirim `questionIndex`; server menolak jawaban untuk soal yang sudah lewat dengan `409 QUESTION_CHANGED`.
+- Semua konflik game mengembalikan HTTP 409 dengan `code` stabil (`ROOM_CLOSED`, `ROOM_FULL`, `GAME_ALREADY_STARTED`, `GAME_FINISHED`, `ROOM_NOT_WAITING`, `GAME_NOT_PLAYING`, `QUESTION_CLOSED`, `QUESTION_CHANGED`, `ANSWER_LOCKED`, `TIME_UP`). Client menangani kode race benign dengan resync diam-diam (tanpa red banner).
+- `POST /ready` idempoten saat room sudah `playing`.
+- Verifikasi: `npm run minigame:validate`, `npm run test:smoke`, `npm run test:games:browser`.

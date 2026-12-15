@@ -15,7 +15,7 @@ Membangun aplikasi web belajar bahasa Inggris yang terasa seperti **Duolingo / B
 | :--- | :--- | :--- |
 | **Platform** | Responsive Web App (Mobile-First, Non-PWA) | Satu *codebase* web murni yang nyaman dan responsif di desktop maupun mobile browser (Chrome Android/Safari iOS) tanpa perlu instalasi/service worker. |
 | **Target Skala** | Personal & orang terdekat (< 50 user aktif) | Sangat aman di dalam kuota *free tier* selamanya. |
-| **Fitur Audio** | **Listening + Word Pronunciation** (100% tanpa API key) | Memakai browser **Web Speech API (`speechSynthesis`)** + panduan fonetik **IPA** & **cara baca Indonesia** + mode lambat (0.68x). |
+| **Fitur Audio** | **Listening + Word Pronunciation** (100% tanpa API key, tanpa rekaman manusia) | Audio natural **pre-generated offline dengan Piper** (MP3 statis di `public/audio` + `manifest.json`, di-commit ke repo) untuk dialog TOEFL, lesson, dan kosakata; **fallback Web Speech API (`speechSynthesis`)** dengan pemilihan suara sadar-gender untuk teks tanpa file; plus panduan fonetik **IPA** & **cara baca Indonesia** + mode lambat (0.68x). |
 | **Fitur Speaking** | **Di luar ruang lingkup (Out of Scope v1)** | Menghindari ketergantungan STT API berbayar dan inkonsistensi browser mobile/iOS. |
 | **Onboarding & Level Guard** | **Onboarding wajib** dengan 2 pilihan: ikut **Placement Test** (menentukan level awal `A1`–`C1`) atau **mulai dari A1** tanpa tes; **Penjagaan Level Ketat** | User **boleh mundur** ke level lebih rendah untuk review, tetapi **diblokir maju** ke level lebih tinggi sebelum lulus `current_level`. Pilihan disimpan di `onboarding_path`; setelah `placement_completed = TRUE`, jalur tidak dapat diubah lagi. |
 | **Simulasi Ujian** | **TOEFL ITP Only** (Listening, Structure, Reading) + mode latihan per seksi | 100% dapat dinilai otomatis (*auto-gradable*) dengan konversi skor resmi 310–677. |
@@ -37,7 +37,7 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 | **ORM & Driver** | **Drizzle ORM + `pg` driver** | *Type-safe*, ringan untuk serverless, migrasi SQL sederhana; `pg` mendukung Neon maupun Postgres lokal. |
 | **Auth & Security** | **`bcryptjs` + `jose` (JWT HTTP-Only Cookie) + tabel `sessions`** | Custom auth ringan tanpa email; JWT berisi `sid` sehingga sesi bisa dicabut, dibatasi idle timeout, dan dibatasi per user. Mendukung RBAC (`admin`/`user`). |
 | **Validasi** | **Zod** | Validasi payload request di semua API route. |
-| **Audio Engine** | **Web Speech API (`speechSynthesis`) + Web Audio API** | TTS gratis untuk materi bahasa Inggris + *synthesized SFX* (ding/buzz/fanfare) tanpa file MP3 berat. |
+| **Audio Engine** | **MP3 statis (Piper, pre-generated) + Web Speech API (`speechSynthesis`) + Web Audio API** | Pipeline offline `npm run audio:generate` (Piper neural voices `en_US-amy-medium` female/narrator, `en_US-ryan-medium` male) menulis `public/audio/manifest.json`; player memutar MP3 statis bila ada dan jatuh ke Web Speech API (gender-aware) bila tidak; *synthesized SFX* (ding/buzz/fanfare) dibuat via `AudioContext`. |
 | **Runtime** | **Node.js 22+** | Versi yang diuji pada repo (22.22.2). |
 | **Hosting & CI/CD** | **Vercel (Hobby Free Tier)** | Terhubung langsung ke GitHub, otomatis deploy setiap `git push`. |
 
@@ -45,8 +45,8 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 ```text
 /
 ├── brief/                     # Dokumen spesifikasi ini (00–09)
-├── drizzle/                   # Migrasi SQL + snapshot (0000–0004)
-├── public/                    # favicon, aset statis
+├── drizzle/                   # Migrasi SQL + snapshot (0000–0005)
+├── public/                    # favicon, aset statis + audio/ (MP3 Piper + manifest.json)
 ├── scripts/                   # Seed/validate/build/smoke-test/browser-test
 │   ├── curriculum/            # Seed + builder A1–C2
 │   ├── toefl/                 # Seed paket TOEFL
@@ -57,8 +57,12 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 │   ├── validate-toefl.ts
 │   ├── validate-vocab.ts
 │   ├── validate-minigames.ts
+│   ├── validate-speech.ts     # Validasi gender voice, ranking natural, audio key, manifest
+│   ├── generate-audio.ts      # Generator MP3 Piper + public/audio/manifest.json
+│   ├── piper_worker.py        # Worker sintesis Piper (Python, dev machine)
 │   ├── smoke-test.ts
 │   ├── browser-test.mjs
+│   ├── audio-browser-test.mjs
 │   └── games-browser-test.mjs
 ├── src/
 │   ├── app/
@@ -93,7 +97,7 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 │   │   ├── schema.ts          # Sumber kebenaran skema (Drizzle)
 │   │   └── seed-admin.ts      # Seeder admin idempoten
 │   ├── hooks/
-│   │   ├── useSpeechEngine.ts # Web Speech API (en-US/en-GB, 1.0x/0.68x, 3 role suara)
+│   │   ├── useSpeechEngine.ts # MP3 statis (manifest) → fallback Web Speech API (gender-aware, 1.0x/0.68x, 3 role)
 │   │   └── useSoundEffects.ts # Web Audio API SFX
 │   └── lib/
 │       ├── auth.ts            # JWT + validasi sesi + RBAC
@@ -103,6 +107,9 @@ Stack ini dipilih karena paling stabil, dokumentasinya sangat matang untuk *vibe
 │       ├── grading.ts         # Penilaian jawaban
 │       ├── gamification.ts    # XP, streak, badge, mistake bank
 │       ├── progress.ts        # Snapshot progres & path
+│       ├── speech/
+│       │   ├── audio.ts       # Normalisasi teks + hash key audio (role|text) + URL manifest
+│       │   └── voices.ts      # Klasifikasi gender voice, ranking natural, preferensi user
 │       ├── toefl/             # tipe, scoring, review
 │       ├── vocab/             # tipe, progress SRS, util
 │       ├── minigame-engine.ts # Aturan game, midpoint level, pemilihan soal
@@ -265,8 +272,9 @@ Level (A1, A2, B1, B2, C1, C2)
 
 ### 4.5 Bank Kata — 1.000 Kosakata
 - Dataset: `src/data/vocab/bank-1000.json` (ID `v0001`–`v1000`), 5 kategori, dibagi **50 grup × 20 kata**.
-- Setiap kata: teks Inggris, IPA, panduan baca Indonesia, arti, part of speech, contoh kalimat EN/ID, audio Web Speech (1.0× & 0.68×).
-- **Mode:** flashcard (tandai hafal/belum), quiz `word → meaning` 10 soal, dan listening (dengar kata → pilih arti).
+- Setiap kata: teks Inggris, IPA, panduan baca Indonesia, arti, part of speech, contoh kalimat EN/ID, audio natural (MP3 Piper bila tersedia di manifest, fallback Web Speech API) normal (1.0×) & lambat (0.68×).
+- **Mode:** flashcard (tandai hafal/belum; attempt 20 kata dicatat sebagai `flashcard`, sesi parsial sebagai `flashcard-partial`), quiz `word → meaning` 10 soal, dan listening (dengar kata → pilih arti).
+- **Kontrak mode kuis:** UI menamai mode kuis sebagai `"quiz"`, tetapi client memetakannya ke mode kanonik API `"word-to-meaning"` sebelum `POST /api/vocab/quiz` (schema API menerima `word-to-meaning` | `listening`). Attempt tersimpan di `vocab_quiz_attempts.mode` dengan nilai `flashcard`, `flashcard-partial`, `word-to-meaning`, atau `listening`. Validasi payload mengembalikan pesan error Indonesia yang ramah (bukan raw Zod error).
 - **SRS ringan:** status `new → learning → mastered`; benar 3× berturut-turut menjadi `mastered`; jawaban salah mengembalikan kata dalam 10 menit; interval review 1/3/7 hari.
 - Progress tersimpan server-side di `vocab_progress`; attempt tersimpan di `vocab_quiz_attempts`.
 
@@ -284,19 +292,34 @@ Spesifikasi lengkap ada di `08_mini_games_multiplayer_brief.md` dan bank soal di
 - **Leaderboard:** skor, `correctCount`, dan `firstBonusCount` **disembunyikan selama `status === 'playing'`**; baru dikirim saat `status === 'finished'`. Peringkat: skor desc, lalu bonus tercepat desc. Pemain dengan skor tertinggi (termasuk seri) mendapat **mahkota**; jika semua skor 0, tidak ada mahkota.
 - **XP:** peserta **+25**, juara **+40**, diberikan sekali saat game selesai (guard `finished_at` + `xp_awarded_at`).
 - **Lifecycle:** `waiting` → `playing` → `finished`, atau `closed` (host menutup / host keluar dari lobby / lobby >2 jam). Pemain non-host boleh keluar; jika pemain aktif tersisa <2 saat bermain, game langsung selesai.
-- **Sinkronisasi:** client polling `GET /api/games/rooms/[code]/state` setiap **1,5 detik** (tanpa WebSocket). Server melakukan *lazy auto-advance* di endpoint state/answer dengan **row lock** pada room, sehingga aman untuk multi-instance/serverless.
+- **Sinkronisasi:** client polling `GET /api/games/rooms/[code]/state` setiap **800 ms** (`MINIGAME_RULES.pollMs`, tanpa WebSocket); nilai `questionMs` / `revealMs` / `pollMs` dibaca client dari `room.rules` di response `/state`. Server melakukan *lazy auto-advance* di endpoint state/answer: `/state` memakai **lock-free fast path** dan hanya membuka transaksi ber-row-lock saat transisi fase/soal benar-benar dibutuhkan, sehingga polling tidak memblokir write answer/ready. Client mengabaikan response `/state` yang datang tidak berurutan (dikoalesi per sequence), mengunci pilihan jawaban secara lokal per soal, memakai in-flight guard sinkron untuk answer/ready, menonaktifkan opsi saat timer lokal habis, dan resync diam-diam untuk race benign.
+- **Kontrak jawaban & error ter-kode:** `POST /api/games/rooms/[code]/answer` menerima body `{ option, questionIndex }`; jawaban untuk soal yang sudah lewat ditolak `409 QUESTION_CHANGED`. Seluruh konflik game memakai HTTP 409 dengan kode: `ROOM_CLOSED`, `ROOM_FULL`, `GAME_ALREADY_STARTED`, `GAME_FINISHED`, `ROOM_NOT_WAITING`, `GAME_NOT_PLAYING`, `QUESTION_CLOSED`, `QUESTION_CHANGED`, `ANSWER_LOCKED`, `TIME_UP`. `POST /ready` idempoten saat room sudah `playing`.
 - **Anti-cheat:** `correctOption` dan explanation tidak dikirim saat fase question; skor tidak dikirim saat playing; satu jawaban per pemain per soal (unique index); bonus pertama dijamin **partial unique index** `(room_id, question_index) WHERE is_first_submission`.
 
 ## 5. Spesifikasi Audio & Pelafalan (100% Tanpa API Key)
 
-Direalisasikan melalui `useSpeechEngine.ts` (Web Speech API `window.speechSynthesis`) dan `useSoundEffects.ts` (Web Audio API):
-- **Seleksi Suara Otomatis:** Prioritas suara natural `en-US` / `en-GB` (dapat dipilih user di Profil).
-- **2 Kecepatan Pemutaran:** Normal (`1.0x`) dan Slow Mode / Kura-kura (`0.68x`) di setiap kartu kata & soal listening.
+Direalisasikan melalui `src/hooks/useSpeechEngine.ts`, `src/lib/speech/*` (`audio.ts`, `voices.ts`), `src/hooks/useSoundEffects.ts` (Web Audio API), dan pipeline generator `scripts/generate-audio.ts` + `scripts/piper_worker.py`.
+
+### 5.1 Pipeline Audio Natural (Piper, pre-generated offline)
+- `npm run audio:generate` memindai `src/data/toefl/*.json`, `src/data/curriculum/*.json`, dan `src/data/vocab/bank-1000.json`, menormalisasi teks, lalu membuat kunci deterministik `speechAudioKey(text, role)` = hash FNV-1a dari `role|text` (role: `female` | `male` | `narrator`).
+- Piper (open-source, berjalan lokal di mesin dev; `pip install piper-tts lameenc`) menyintesis MP3 32 kbps ke `public/audio/` memakai `en_US-amy-medium` (female & narrator) dan `en_US-ryan-medium` (male), lalu menulis `public/audio/manifest.json` (`{ version, generatedAt, voices, files }`).
+- **Aktual:** **1.896 baris unik / 1.896 MP3 (± 14,8 MB)** sudah di-commit di `public/audio/` dan tercatat di manifest (129 baris TOEFL, 842 baris curriculum, 925 kata vocab bank setelah dedupe lintas dataset). Tidak ada master storage rekaman manusia, tidak ada tabel DB audio, tidak ada API TTS berbayar.
+- Regenerasi inkremental secara default (hanya file yang belum ada); `--force` menulis ulang semua file (diff biner besar); `--dry-run` hanya menghitung. Aset statis dilayani langsung oleh Next.js dari `public/`.
+
+### 5.2 Urutan Pemilihan Audio di Runtime
+1. Jika user memilih voice browser sendiri di Profil (`readPreferredVoiceURI()`, disimpan di `localStorage`), audio statis diabaikan dan seluruh audio memakai Web Speech API dengan voice tersebut.
+2. Jika tidak, `useSpeechEngine.speak()` / `speakSequence()` mencari file di manifest via `speechAudioKey`. Untuk dialog, **semua** segmen harus ada di manifest agar diputar berurutan sebagai MP3; jika satu segmen saja tidak ada, seluruh dialog disintesis. Jika file gagal diputar (`onerror` / `play()` ditolak), sisa dialog otomatis jatuh ke sintesis.
+3. Jika teks tidak ada di manifest → Web Speech API (`speechSynthesis`).
+- **Seleksi Suara (fallback Web Speech):** `voices.ts` mengklasifikasi gender dari nama voice, meranking suara natural `en-US` / `en-GB`, lalu memilih per role (`female` / `male` / `narrator`); voice asli bergender diprioritaskan sehingga pembicara tidak pernah tertukar. Pitch shift ringan hanya dipakai bila device tidak punya voice gender yang diminta (`0.88` male / `1.12` female; pitch `1.0` normal). Accent & voice dapat dipilih di Profil.
+- **2 Kecepatan Pemutaran:** Normal (`1.0x`) dan Slow Mode / Kura-kura (`0.68x` single, `0.72x` dialog) — diterapkan via `playbackRate` pada MP3 statis maupun `utterance.rate` pada sintesis.
 - **Kartu Pelafalan Visual:** Menampilkan Kata Inggris, **Fonetik IPA** (`/ˈskedʒ.uːl/`), **Cara Baca Indonesia** (`SKE-jul`), arti Indonesia, dan contoh kalimat yang bisa diputar audionya.
-- **Future-Proof Audio Override:** Field `audioUrl?: string | null` di JSON; jika diisi MP3 statis, player memutar MP3, jika `null` otomatis pakai `speechSynthesis`.
 - **Synthesized SFX:** Nada benar, salah, dan fanfare kelulusan dibuat lewat `AudioContext` (0 file MP3 eksternal, ada toggle Mute).
 
-**Status implementasi:** seluruh poin di atas sudah aktif (`useSpeechEngine`, `useSoundEffects`, `AudioButton`). Tiga profil suara memakai pitch `0.92` (male), `1.08` (female), dan `1.0` (narrator); tombol audio memiliki label yang bisa dilokalkan (dipakai Placement Test versi English). Transkrip dialog tidak ditampilkan saat ujian TOEFL berlangsung dan baru tersedia di halaman review.
+### 5.3 Catatan Kontrak & Gap
+- **`audioUrl?: string | null`** tetap ada di tipe/JSON (`VocabItem`, `ExerciseItem`) sebagai field reserved, tetapi **tidak dibaca oleh engine audio saat ini**; override audio aktif dilakukan lewat manifest hash di atas. Jangan andalkan `audioUrl` untuk memutar MP3.
+- **`pauseAfterMs`** (`SpeechSegment`) dideklarasikan di tipe dan diisi pemanggil (`ExerciseRenderer`: 600 ms untuk Narrator / 250 ms lainnya; `ToeflTestRunner`: 250 ms), tetapi **belum diproses** di `useSpeechEngine.ts` — masih gap implementasi. Brief 07 masih menyebut jeda 600 ms; perlakukan sebagai target, bukan perilaku saat ini.
+- Tombol audio memiliki label yang bisa dilokalkan (dipakai Placement Test versi English). Transkrip dialog tidak ditampilkan saat ujian TOEFL berlangsung dan baru tersedia di halaman review.
+- Verifikasi audio: `npm run speech:validate` dan `npm run test:audio:browser` (lihat §10.1).
 
 ## 6. Spesifikasi 7 Tipe Latihan Interaktif
 
@@ -307,7 +330,7 @@ Direalisasikan melalui `useSpeechEngine.ts` (Web Speech API `window.speechSynthe
 | `multiple_choice` | Pilihan ganda 4 opsi untuk grammar, vocabulary in context, atau sinonim. | Semua level & TOEFL |
 | `sentence_builder` | *Tap-the-word* ala Duolingo: menyusun kata acak menjadi kalimat benar (ada kata pengecoh). | A1–B2 (struktur kalimat) |
 | `fill_in_blank` | Melengkapi bagian kosong (`___`) lewat pilihan atau input teks (*case-insensitive*). | Grammar, tense, collocations |
-| `listening_dialogue` | Dialog 2 orang (2 *pitch/voice* berbeda dari Web Speech API) + pertanyaan pemahaman. | A2–C2 & TOEFL Listening |
+| `listening_dialogue` | Dialog 2 orang dengan 2 role suara berbeda (`female`/`male`) — MP3 Piper bila tersedia di manifest, fallback voice Web Speech API yang dipilih berdasarkan gender — + pertanyaan pemahaman. | A2–C2 & TOEFL Listening |
 | `reading_passage` | Kartu teks bacaan (dengan glosarium kata kunci) + 1–3 pertanyaan pemahaman. | A1–C2 & TOEFL Reading |
 
 Ketujuh tipe sudah diimplementasikan di `src/components/lesson/ExerciseRenderer.tsx` dan dipakai oleh lesson, unit exam, review, placement, dan (subset) TOEFL. Varian UI tambahan: `hidePrompt`, `revealed`, dan `uiLocale` (label audio EN/ID).
@@ -497,6 +520,7 @@ CREATE TABLE game_players (
   first_bonus_count INT NOT NULL DEFAULT 0,
   joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   left_at TIMESTAMPTZ,
+  ready_at TIMESTAMPTZ,                        -- NULL = belum siap; migrasi 0005
   xp_awarded_at TIMESTAMPTZ,                   -- tambahan implementasi (guard XP)
   UNIQUE(room_id, user_id)
 );
@@ -521,7 +545,7 @@ CREATE UNIQUE INDEX idx_one_first_submission
   WHERE is_first_submission = TRUE;
 ```
 
-> **Sumber kebenaran skema:** `src/db/schema.ts` (Drizzle). Blok SQL di atas adalah ringkasan; migrasi aktual ada di `drizzle/0000`–`drizzle/0004`, dan `npm run db:generate` dipakai untuk membuat migrasi baru.
+> **Sumber kebenaran skema:** `src/db/schema.ts` (Drizzle). Blok SQL di atas adalah ringkasan; **13 tabel** aktual, dan migrasi aktual ada di `drizzle/0000`–`drizzle/0005` (`0005_acoustic_blob.sql` menambah `game_players.ready_at`). `npm run db:generate` dipakai untuk membuat migrasi baru.
 
 ## 8. Kontrak JSON Schema Kurikulum (TypeScript Interfaces)
 
@@ -537,7 +561,7 @@ export interface VocabItem {
   partOfSpeech: string;
   exampleEn: string;
   exampleId: string;
-  audioUrl?: string | null;
+  audioUrl?: string | null; // reserved: tidak dibaca engine audio (lihat §5.3)
 }
 
 export type ExerciseType =
@@ -560,7 +584,7 @@ export interface ExerciseItem {
   type: ExerciseType;
   prompt: string;
   audioText?: string;
-  audioUrl?: string | null;
+  audioUrl?: string | null; // reserved: tidak dibaca engine audio (lihat §5.3)
   dialogue?: DialogueLine[];
   passage?: string;
   vocabCard?: VocabItem;
@@ -661,7 +685,7 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 | **Canvas** | `#F7F9FC` | Latar halaman aplikasi. |
 
 ### 9.2 Navigasi Responsif
-- **Mobile (`< 768px`):** Top Header (Logo, Level Switcher, Streak, Daily XP, Logout) + Bottom Bar **6 tab** (**Belajar**, **Arena**, **Bank Kata**, **Review**, **TOEFL**, **Profil**) dengan grid `grid-cols-6`.
+- **Mobile (`< 768px`):** Top Header **2 baris** (baris brand: Logo; baris stats: Level Switcher, Streak, Daily XP, Logout) agar elemen tidak saling menimpa, + Bottom Bar **6 tab** (**Belajar**, **Arena**, **Bank Kata**, **Review**, **TOEFL**, **Profil**) dengan grid `grid-cols-6` (label dipendekkan agar muat satu baris; pagination Bank Kata dipadatkan untuk layar 320px).
 - **Focus mode (`(focus)` group):** menyembunyikan AppShell sepenuhnya untuk `/onboarding`, `/placement`, `/lesson/[id]`, `/exam/[unitId]`, `/review`, `/toefl/test/[packageId]`, dan `/vocab/practice`.
 - **Desktop (`>= 768px`):** Left Sidebar (6 tab + **Admin Panel** khusus admin), area konten `max-width: 1180px`. Tidak ada panel widget kanan; Daily Goal dan Streak Calendar ditampilkan sebagai kartu di halaman `/learn`.
 - **Halaman `/admin`:** ringkasan jumlah user (Total, Aktif, Nonaktif), pencarian, filter status, dan aksi cepat **Aktif/Nonaktif** serta **Reset Password**.
@@ -670,7 +694,7 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 ## 10. Roadmap Eksekusi & Status Implementasi
 
 1. **Phase 1 — Foundation, Auth, RBAC, Admin Seeder & Database — SELESAI**
-   - Next.js 15 (App Router, TS), Tailwind v4, Framer Motion, Drizzle + `pg`, migrasi 0000–0004.
+   - Next.js 15 (App Router, TS), Tailwind v4, Framer Motion, Drizzle + `pg`, migrasi 0000–0005.
    - `/register`, `/login`, `/recover`, middleware RBAC, `/admin`.
    - **Sesi server-side** (`sessions`): idle timeout, peringatan, batas sesi, revoke, logout multi-tab.
    - Recovery code hashing + rotasi + pencabutan sesi.
@@ -691,16 +715,22 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 7. **Phase 7 — Mini Games Multiplayer "Quest Arena" — SELESAI**
    - Hub `/games`, lobby room 2-4 pemain dengan kode 6 karakter (siap semua → mulai otomatis), arena 20 soal, timer 12 detik + reveal 3 detik, jawaban terkunci, leaderboard akhir dengan mahkota + rekap jawaban salah.
    - Bank 100 soal (`09_minigame_quiz_bank_100.md`) dengan pemilihan *Midpoint Band*; skor server-side (+10 benar, +1 bonus submission pertama yang benar).
-   - Sinkronisasi polling 1,5 detik, auto-advance, partial unique index untuk bonus, skor tersembunyi sampai selesai.
+   - Sinkronisasi polling **800 ms** dengan lock-free `/state` + row lock hanya saat transisi, auto-advance, partial unique index untuk bonus, skor tersembunyi sampai selesai, kode error 409 ter-kode (`QUESTION_CHANGED`, `ANSWER_LOCKED`, dll).
    - XP +25 peserta / +40 juara.
+8. **Phase 8 — Natural Listening Audio (Piper, 15 Des) — SELESAI**
+   - Generator offline `npm run audio:generate` (`scripts/generate-audio.ts` + `scripts/piper_worker.py`); 1.896 MP3 di `public/audio/` + `manifest.json` dengan role `female` / `male` / `narrator` (hash `role|text`).
+   - `useSpeechEngine` memutar MP3 statis lebih dulu lalu fallback Web Speech API gender-aware; voice settings di Profil (`localStorage`); verifikasi via `npm run speech:validate` dan `npm run test:audio:browser`.
+   - **Gap:** `pauseAfterMs` belum diproses engine; `audioUrl` reserved/unused (lihat §5.3).
 
 ### 10.1 Verifikasi & Testing
 - `npm run typecheck` — TypeScript strict.
 - `npm run build` — production build.
 - `npx tsx scripts/validate-content.ts`, `validate-toefl.ts`, `validate-vocab.ts`, `validate-minigames.ts` — validasi konten.
-- `npx tsx scripts/smoke-test.ts` — **44 smoke checks** (auth, onboarding, placement, level guard, lesson, exam, mistake bank, TOEFL, mini games, admin, session/recovery).
+- `npx tsx scripts/smoke-test.ts` — seluruh smoke checks (jumlah dicetak dinamis di akhir; saat ini ±170 situs assertion mencakup auth, onboarding, placement, level guard, lesson, exam, mistake bank, TOEFL, mini games termasuk concurrency & race 409, vocab quiz, admin, session/recovery).
 - `node scripts/browser-test.mjs` — headless Chrome untuk alur utama.
+- `node scripts/audio-browser-test.mjs` — uji audio statis Piper + voice settings Profil.
 - `node scripts/games-browser-test.mjs` - uji 2 pemain (create/join/ready/answer/reveal/podium/rekap) + screenshot.
+- `npm run speech:validate` dan `npm run audio:generate` — validasi/regenerasi audio (lihat §5).
 - Migration & seed: `npm run db:setup`.
 
 ## 11. Indeks Dokumen Brief Terpisah
@@ -715,5 +745,6 @@ Mengadopsi gaya **Playful Modern EdTech** (Duolingo / Binguo): bersih, kontras t
 9. `09_minigame_quiz_bank_100.md` — Bank 100 soal pilihan ganda untuk Mini Games.
 
 ## 12. Riwayat Perubahan Brief
-- **14 Des 2026** — Sinkronisasi dengan implementasi: onboarding 2 jalur (placement opsional), sesi server-side + revocation, Placement Test English, Bank Kata 1.000 kosakata, TOEFL Section Practice, skema DB aktual (10 tabel), struktur kurikulum 46 unit/pool 23/L4 8 soal, navigasi 5 tab, dan status testing. Target konten yang belum terpenuhi ditandai sebagai *gap* di brief 01–06 dan 07.
+- **14 Des 2026** — Sinkronisasi dengan implementasi: onboarding 2 jalur (placement opsional), sesi server-side + revocation, Placement Test English, Bank Kata 1.000 kosakata, TOEFL Section Practice, skema DB aktual (10 tabel saat itu; menjadi 13 setelah Quest Arena), struktur kurikulum 46 unit/pool 23/L4 8 soal, navigasi 5 tab (menjadi 6 setelah Quest Arena), dan status testing. Target konten yang belum terpenuhi ditandai sebagai *gap* di brief 01–06 dan 07.
 - **14 Des 2026** — Implementasi Mini Games Multiplayer "Quest Arena" (brief 08 & 09): 3 tabel baru, bank 100 soal, API `/api/games/rooms/*`, halaman `/games`, navigasi 6 tab, dan testing 2 pemain.
+- **15 Des 2026** — Sinkronisasi dengan perbaikan pasca-`782ec51`: pipeline audio natural Piper + fallback Web Speech gender-aware + voice settings Profil (§1.2, §2, §5), kontrak mode kuis Bank Kata (`word-to-meaning`, pesan validasi Indonesia, §4.5), hardening Quest Arena (polling 800 ms, lock-free `/state`, kode error 409, body answer `{ option, questionIndex }`, §4.6), kolom `game_players.ready_at` + migrasi `0005` (total 13 tabel), header mobile 2 baris (§9.2), Phase 8 audio, serta daftar verifikasi/testing (§10.1). `audioUrl` ditandai reserved dan `pauseAfterMs` dicatat sebagai gap.

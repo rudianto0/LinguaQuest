@@ -25,10 +25,12 @@ Implementasi aktual:
 - **Part A — Short Dialogues (Soal 1–30):** Percakapan singkat 2 orang (2–3 baris) + 1 pertanyaan oleh Narrator.
 - **Part B — Longer Conversations (Soal 31–38):** 2 percakapan panjang (8–12 baris) di lingkungan kampus, masing-masing 4 pertanyaan.
 - **Part C — Talks / Mini-Lectures (Soal 39–50):** 3 monolog kuliah/pengumuman kampus (~150–200 kata), masing-masing 4 pertanyaan.
-- **Implementasi Multi-Voice TTS (Tanpa API Key):**
-  - Gunakan `window.speechSynthesis` untuk memilih hingga **3 profil suara berbeda**: `Male` (pitch `0.92`), `Female` (pitch `1.08`), dan `Narrator` (pitch `1.0`, jeda `600ms` sebelum pertanyaan).
+- **Implementasi Multi-Voice (Tanpa API Key):**
+  - **Sumber utama: MP3 natural pre-generated (Piper)** di `public/audio/` + `manifest.json`, dipilih per baris dialog berdasarkan role `female` / `male` / `narrator` lewat hash deterministik `speechAudioKey(text, role)` (`src/lib/speech/audio.ts`). Generator offline: `scripts/generate-audio.ts` + `scripts/piper_worker.py` dengan voice `en_US-amy-medium` (female/narrator) dan `en_US-ryan-medium` (male). Detail di brief 00 §5.
+  - **Fallback: Web Speech API** — `src/lib/speech/voices.ts` memilih voice asli bergender sesuai role berdasarkan nama voice; pitch shift ringan hanya dipakai bila device tidak memiliki voice gender tersebut (`0.88` male / `1.12` female; selain itu `1.0`). Bila user memilih voice browser sendiri di Profil, audio statis diabaikan dan Web Speech dipakai untuk semua teks. File yang gagal diputar otomatis jatuh ke sintesis (termasuk sisa dialog pada `speakSequence`).
   - Tampilkan indikator gelombang suara + label pembicara aktif (`Man`, `Woman`, `Narrator`), **tanpa transkrip saat ujian berlangsung** (transkrip baru terbuka di halaman *Post-Exam Review*).
   - **Aturan Pemutaran:** Mode *Full Simulation* dan *Mini Diagnostic* hanya mengizinkan **1 kali putar** per grup audio; mode *Section Practice* boleh diputar ulang.
+  - **Gap:** field `pauseAfterMs` sudah diisi pemanggil (`ToeflTestRunner`: 250 ms; `ExerciseRenderer`: 600 ms untuk Narrator) tetapi belum diproses `useSpeechEngine.ts` — jeda antar-segmen belum berlaku (target, bukan perilaku saat ini).
 
 ### Section 2: Structure & Written Expression (40 Soal — 25 Menit)
 - **Part A — Structure / Sentence Completion (Soal 1–15):** Kalimat rumpang (`___`), pilih 1 dari 4 opsi (A/B/C/D).
