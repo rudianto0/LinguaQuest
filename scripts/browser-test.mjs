@@ -92,9 +92,19 @@ async function main() {
 
   await page.goto(`${BASE}/vocab/practice?mode=quiz&group=1`, { waitUntil: "networkidle" });
   await page.getByText(/Soal 1 \/ 10/i).waitFor({ timeout: 20000 });
-  await page.getByRole("button", { name: /^A\s/ }).first().click();
-  await page.getByRole("button", { name: /Soal berikutnya|Lihat hasil/i }).waitFor({ timeout: 10000 });
-  await page.screenshot({ path: `${shots}/vocab-quiz.png`, fullPage: false });
+  for (let index = 0; index < 10; index += 1) {
+    await page.getByRole("button", { name: /^A\s/ }).first().click();
+    const next = page.getByRole("button", { name: /Soal berikutnya|Lihat hasil/i }).first();
+    await next.waitFor({ timeout: 10000 });
+    if (index === 0) {
+      await page.screenshot({ path: `${shots}/vocab-quiz.png`, fullPage: false });
+    }
+    await next.click();
+    await page.waitForTimeout(150);
+  }
+  await page.getByText(/Sesi selesai/i).waitFor({ timeout: 20000 });
+  await page.getByText(/benar dari 10 · Kuis/i).waitFor({ timeout: 20000 });
+  await page.screenshot({ path: `${shots}/vocab-result.png`, fullPage: false });
 
   await page.goto(`${BASE}/learn`, { waitUntil: "networkidle" });
   await page.getByText(/Jalur belajar/i).first().waitFor({ timeout: 20000 });

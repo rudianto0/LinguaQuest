@@ -299,6 +299,21 @@ async function main() {
   assert(vocabQuizData.score === 2 && vocabQuizData.total === 2, "vocab quiz grades answers");
   assert(vocabQuizData.percent === 100, "vocab quiz percent is correct");
   assert(vocabQuizData.xpAwarded === 15, `expected 15 vocab XP, got ${vocabQuizData.xpAwarded}`);
+
+  const invalidQuizMode = await jar.fetch("/api/vocab/quiz", {
+    method: "POST",
+    body: {
+      mode: "quiz",
+      durationSeconds: 1,
+      answers: [{ wordId: "v0005", selectedId: "v0005" }],
+    },
+  });
+  assert(invalidQuizMode.status === 422, `invalid quiz mode should be rejected, got ${invalidQuizMode.status}`);
+  const invalidQuizModeData = await json<{ error?: string }>(invalidQuizMode);
+  assert(
+    invalidQuizModeData.error === "Mode tes tidak valid.",
+    `expected a readable quiz mode error, got ${invalidQuizModeData.error}`,
+  );
   pass("vocab quiz grades answers and awards XP");
 
   // Beginner onboarding path: no placement test, straight to A1.

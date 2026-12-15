@@ -233,6 +233,8 @@ export function VocabPractice({
 
   const finishQuiz = async (allAnswers: Array<{ wordId: string; selectedId: string }>) => {
     if (!mode || mode === "flashcard") return;
+    // The API stores canonical quiz modes; the UI labels the word -> meaning quiz as "quiz".
+    const apiMode = mode === "quiz" ? "word-to-meaning" : mode;
     setSubmitting(true);
     setError(null);
     try {
@@ -240,7 +242,7 @@ export function VocabPractice({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mode,
+          mode: apiMode,
           durationSeconds: Math.round((Date.now() - startedAtRef.current) / 1000),
           answers: allAnswers,
         }),

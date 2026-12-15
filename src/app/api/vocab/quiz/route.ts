@@ -8,13 +8,13 @@ import { getVocabWord } from "@/lib/vocab";
 import { applyVocabResults, countVocabAttemptsToday, recordVocabAttempt } from "@/lib/vocab/progress";
 
 const schema = z.object({
-  mode: z.enum(["word-to-meaning", "listening"]),
+  mode: z.enum(["word-to-meaning", "listening"], { error: "Mode tes tidak valid." }),
   durationSeconds: z.number().int().min(0).max(3600).default(0),
   answers: z
     .array(
       z.object({
-        wordId: z.string().regex(/^v\d{4}$/),
-        selectedId: z.string().regex(/^v\d{4}$/),
+        wordId: z.string().regex(/^v\d{4}$/, "ID kata tidak valid."),
+        selectedId: z.string().regex(/^v\d{4}$/, "ID kata tidak valid."),
       }),
     )
     .min(1, "Minimal satu jawaban.")
