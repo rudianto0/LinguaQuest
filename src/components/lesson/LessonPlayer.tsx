@@ -169,9 +169,9 @@ export function LessonPlayer({
 
   const scoreColor = useMemo(() => {
     if (!result) return "text-ink";
-    if (result.score >= 80) return "text-brand-shadow";
-    if (result.score >= 60) return "text-sky-shadow";
-    return "text-coral-shadow";
+    if (result.score >= 80) return "text-success";
+    if (result.score >= 60) return "text-sky";
+    return "text-coral";
   }, [result]);
 
   if (!current) {
@@ -206,7 +206,7 @@ export function LessonPlayer({
 
           <div className="mt-6 grid grid-cols-2 gap-2">
             <div className="rounded-2xl bg-gold-soft p-3">
-              <p className="flex items-center justify-center gap-1 text-[10px] font-black uppercase tracking-wide text-[#8a6a00]">
+              <p className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wide text-gold-shadow">
                 <Zap className="h-3.5 w-3.5" /> XP didapat
               </p>
               <p className="mt-0.5 text-xl font-black text-ink">+{result.xpEarned}</p>
@@ -225,7 +225,7 @@ export function LessonPlayer({
             </p>
           ) : null}
           {result.goalMet ? (
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1.5 text-xs font-black text-[#8a6a00]">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold-shadow">
               <CheckCircle2 className="h-3.5 w-3.5" /> Daily goal tercapai!
             </p>
           ) : null}
@@ -264,12 +264,12 @@ export function LessonPlayer({
         </Link>
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-locked">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-brand to-[#8ee000]"
+            className="h-full rounded-full bg-brand"
             animate={{ width: `${progress}%` }}
             transition={{ type: "spring", stiffness: 120, damping: 20 }}
           />
         </div>
-        <span className="chip bg-gold-soft text-[10px] text-[#8a6a00]">
+        <span className="chip bg-gold-soft font-mono text-[10px] text-gold-shadow">
           <Zap className="h-3 w-3" /> +{lesson.xpReward}
         </span>
       </header>
@@ -335,26 +335,31 @@ export function LessonPlayer({
             animate={{ y: 0 }}
             exit={{ y: 120 }}
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
-            className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white shadow-[0_-8px_30px_rgba(15,23,42,0.08)]"
+            className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface shadow-[0_-8px_30px_rgba(15,23,42,0.08)]"
           >
             <div className="mx-auto max-w-2xl px-4 py-4">
-              <div className="flex items-start gap-3">
+              <div
+                className={cn(
+                  "flex items-start gap-3 border-l-4 pl-3",
+                  feedback.correct ? "border-success" : "border-coral",
+                )}
+              >
                 <span
                   className={cn(
                     "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                    feedback.correct ? "bg-brand-soft text-brand-shadow" : "bg-coral-soft text-coral-shadow",
+                    feedback.correct ? "bg-success-soft text-success" : "bg-coral-soft text-coral-shadow",
                   )}
                 >
-                  {feedback.correct ? <Check className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
+                  {feedback.correct ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className={cn("text-sm font-black", feedback.correct ? "text-brand-shadow" : "text-coral-shadow")}>
+                  <p className={cn("text-sm font-bold", feedback.correct ? "text-success" : "text-coral-shadow")}>
                     {feedback.correct ? "Benar! Pertahankan." : "Belum tepat."}
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold leading-relaxed text-muted">{feedback.explanation}</p>
+                  <p className="mt-0.5 text-base font-medium leading-[1.6] text-muted">{feedback.explanation}</p>
                   {!feedback.correct ? (
-                    <p className="mt-1.5 text-xs font-black text-ink">
-                      Jawaban benar: <span className="text-brand-shadow">{formatAnswer(feedback.correctAnswer)}</span>
+                    <p className="mt-1.5 text-xs font-bold text-ink">
+                      Jawaban benar: <span className="text-success">{formatAnswer(feedback.correctAnswer)}</span>
                     </p>
                   ) : null}
                 </div>
@@ -375,7 +380,7 @@ export function LessonPlayer({
       </AnimatePresence>
 
       {submitting && !feedback ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/70 backdrop-blur-sm">
           <div className="card flex items-center gap-3 px-5 py-4">
             <Loader2 className="h-5 w-5 animate-spin text-brand" />
             <p className="text-sm font-black">Menyimpan hasil...</p>

@@ -75,7 +75,7 @@ function ProgressRing({ percent, label }: { percent: number; label: string }) {
           cy="50"
           r={radius}
           fill="none"
-          stroke="var(--color-brand, #58cc02)"
+          stroke="var(--color-brand, #3b5bdb)"
           strokeWidth="9"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -213,7 +213,7 @@ export function VocabExplorer({
 
   return (
     <section className="container-app py-5">
-      <div className="relative overflow-hidden rounded-3xl border border-brand/20 bg-gradient-to-br from-brand-soft via-white to-sky-soft p-5 sm:p-6">
+      <div className="relative overflow-hidden rounded-2xl border border-brand/20 bg-gradient-to-br from-brand-soft to-sky-soft p-5 sm:p-6">
         <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-brand/10 blur-2xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -235,7 +235,7 @@ export function VocabExplorer({
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           { label: "Sudah hafal", value: summary.mastered, tone: "text-brand-shadow", icon: CheckCircle2 },
-          { label: "Sedang belajar", value: summary.learning, tone: "text-[#8a6a00]", icon: Target },
+          { label: "Sedang belajar", value: summary.learning, tone: "text-gold-shadow", icon: Target },
           { label: "Belum disentuh", value: summary.newCount, tone: "text-muted", icon: Circle },
           { label: "Jatuh tempo", value: summary.due, tone: "text-coral-shadow", icon: Sparkles },
         ].map((stat) => (
@@ -444,7 +444,7 @@ export function VocabExplorer({
                       {syllable}
                     </span>
                   ))}
-                  <span className="ml-1 text-xs font-bold text-muted">/{selectedWord.phonetic}/</span>
+                  <span className="ml-1 font-mono text-xs font-medium text-muted">/{selectedWord.phonetic}/</span>
                 </div>
               </div>
               <span className={cn("chip", VOCAB_CATEGORY_THEME[selectedWord.category].chip)}>

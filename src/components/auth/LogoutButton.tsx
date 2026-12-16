@@ -9,9 +9,9 @@ type Variant = "sidebar" | "icon" | "menu";
 
 const STYLES: Record<Variant, string> = {
   sidebar:
-    "flex w-full items-center gap-3 rounded-2xl border border-slate-200 px-2.5 py-2.5 text-xs font-black text-muted transition hover:border-coral/40 hover:text-coral-shadow",
-  icon: "flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-muted transition hover:bg-coral-soft hover:text-coral-shadow",
-  menu: "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-black uppercase tracking-wide text-muted transition hover:bg-slate-50 hover:text-ink",
+    "flex w-full items-center gap-3 rounded-xl border border-border px-2.5 py-2.5 text-xs font-semibold text-muted transition hover:border-coral/40 hover:bg-coral-soft/40 hover:text-coral-shadow",
+  icon: "flex h-9 w-9 items-center justify-center rounded-lg bg-canvas text-muted transition hover:bg-coral-soft hover:text-coral-shadow",
+  menu: "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted transition hover:bg-canvas hover:text-ink",
 };
 
 export function LogoutButton({

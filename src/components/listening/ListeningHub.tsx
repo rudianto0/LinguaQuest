@@ -73,7 +73,7 @@ export function ListeningHub({
             <span className="chip bg-white text-brand-shadow ring-1 ring-brand/20">
               <CheckCircle2 className="h-3.5 w-3.5" /> {completedCount}/{sessions.length} selesai
             </span>
-            <span className="chip bg-white text-[#8a6a00] ring-1 ring-gold/30">
+            <span className="chip bg-white text-gold-shadow ring-1 ring-gold/30">
               <Sparkles className="h-3.5 w-3.5" /> +15 XP per sesi
             </span>
           </div>
@@ -201,7 +201,7 @@ export function ListeningHub({
         </div>
       )}
 
-      <section className="card flex items-start gap-3 border-toefl/20 bg-gradient-to-br from-toefl-soft/70 to-white p-4">
+      <section className="card flex items-start gap-3 border-toefl/20 bg-toefl-soft p-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-toefl-shadow ring-1 ring-toefl/20">
           <Sparkles className="h-5 w-5" />
         </span>

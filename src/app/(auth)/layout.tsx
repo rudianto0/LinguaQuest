@@ -5,16 +5,16 @@ import { Logo } from "@/components/ui/Logo";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[1.05fr_0.95fr]">
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#3fa800] via-[#58CC02] to-[#8ee000] p-10 text-white lg:flex lg:flex-col">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-24 -left-12 h-80 w-80 rounded-full bg-black/10" />
-        <Logo href="/" className="relative [&_span:last-child]:text-white" />
+      <aside className="relative hidden overflow-hidden border-r border-border bg-surface p-10 lg:flex lg:flex-col">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-brand-soft blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-sky-soft blur-3xl" />
+        <Logo href="/" className="relative" />
 
         <div className="relative my-auto max-w-md">
-          <h2 className="text-4xl font-black leading-tight">
-            Satu langkah kecil setiap hari, <span className="text-gold">level baru</span> setiap bulan.
+          <h2 className="font-display text-4xl font-bold leading-tight text-ink">
+            Satu langkah kecil setiap hari, <span className="text-brand">level baru</span> setiap bulan.
           </h2>
-          <p className="mt-4 text-sm font-semibold leading-relaxed text-white/85">
+          <p className="mt-4 text-sm font-medium leading-[1.6] text-muted">
             Placement test, 46 unit kurikulum A1–C2, latihan audio, mistake bank, dan simulasi TOEFL ITP. Semua
             tersimpan dalam progres akunmu.
           </p>
@@ -26,17 +26,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               { icon: Flame, text: "Streak harian, XP, dan badge unit" },
               { icon: ShieldCheck, text: "Recovery code aman tanpa email" },
             ].map((item) => (
-              <li key={item.text} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur-sm">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20">
+              <li key={item.text} className="flex items-center gap-3 rounded-xl border border-border bg-canvas px-4 py-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand">
                   <item.icon className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-bold">{item.text}</span>
+                <span className="text-sm font-semibold text-ink">{item.text}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-xs font-semibold text-white/70">
+        <p className="relative text-xs font-medium text-muted">
           Belajar mandiri, tanpa iklan, tanpa biaya. Progresmu milikmu.
         </p>
       </aside>
@@ -48,7 +48,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
           <Link
             href="/"
-            className="text-[11px] font-black uppercase tracking-wide text-muted transition hover:text-ink sm:text-xs"
+            className="text-[11px] font-semibold uppercase tracking-wide text-muted transition hover:text-ink sm:text-xs"
           >
             Kembali ke beranda
           </Link>

@@ -16,9 +16,9 @@ export function AdminShell({ displayName, children }: { displayName: string; chi
   ];
   return (
     <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-surface px-4 py-5 lg:flex">
         <Logo />
-        <span className="mt-4 inline-flex w-fit items-center gap-1 rounded-lg bg-toefl-soft px-2 py-1 text-[10px] font-black uppercase tracking-wide text-toefl-shadow">
+        <span className="mt-4 inline-flex w-fit items-center gap-1 rounded-lg bg-toefl-soft px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-toefl-shadow">
           <Settings className="h-3 w-3" /> Admin Panel
         </span>
         <nav className="mt-6 space-y-1">
@@ -27,8 +27,8 @@ export function AdminShell({ displayName, children }: { displayName: string; chi
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-black uppercase tracking-wide transition",
-                pathname === item.href ? "bg-toefl-soft text-toefl-shadow" : "text-muted hover:bg-slate-50",
+                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
+                pathname === item.href ? "bg-brand-soft text-brand" : "text-muted hover:bg-canvas hover:text-ink",
               )}
             >
               <item.icon className="h-5 w-5" />
@@ -37,15 +37,15 @@ export function AdminShell({ displayName, children }: { displayName: string; chi
           ))}
         </nav>
         <div className="mt-auto space-y-3">
-          <div className="rounded-2xl border border-slate-200 p-3">
-            <p className="text-[10px] font-black uppercase tracking-wider text-muted">Masuk sebagai</p>
-            <p className="mt-1 truncate text-sm font-black">{displayName}</p>
+          <div className="rounded-xl border border-border p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Masuk sebagai</p>
+            <p className="mt-1 truncate text-sm font-bold">{displayName}</p>
           </div>
           <LogoutButton variant="sidebar" />
         </div>
       </aside>
 
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
         <Logo size="sm" />
         <div className="flex items-center gap-2">
           <span className="chip bg-toefl-soft text-toefl-shadow">Admin</span>

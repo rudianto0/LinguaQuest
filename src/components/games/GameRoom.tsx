@@ -416,28 +416,28 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
             animate={{ opacity: 1, y: 0 }}
             className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]"
           >
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-toefl to-[#4f46e5] p-6 text-white sm:p-8">
-              <div className="pointer-events-none absolute -right-10 -top-14 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">Room Code</p>
-              <p className="mt-1 text-5xl font-black tracking-[0.22em] sm:text-6xl">{code}</p>
+            <section className="card relative overflow-hidden border-toefl/25 p-6 sm:p-8">
+              <div className="pointer-events-none absolute -right-12 -top-16 h-52 w-52 rounded-full bg-toefl-soft blur-3xl" />
+              <p className="relative text-[10px] font-bold uppercase tracking-[0.2em] text-toefl-shadow">Room Code</p>
+              <p className="relative mt-1 font-mono text-5xl font-semibold tracking-[0.22em] text-ink sm:text-6xl">{code}</p>
               <button
                 type="button"
                 onClick={copyCode}
-                className="btn-3d mt-4 bg-white/15 !border-b-white/20 text-white backdrop-blur hover:bg-white/20"
+                className="btn-3d btn-toefl relative mt-4"
               >
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied ? "Tersalin" : "Copy Kode"}
               </button>
-              <div className="mt-6 rounded-2xl bg-black/15 p-4">
-                <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-white/80">
+              <div className="relative mt-6 rounded-xl border border-toefl/20 bg-toefl-soft p-4">
+                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-toefl-shadow">
                   <Sparkles className="h-3.5 w-3.5" /> Estimasi Level Soal
                 </p>
-                <p className="mt-1 text-2xl font-black">{room.targetLevel}</p>
-                <p className="text-[11px] font-semibold text-white/70">
+                <p className="mt-1 font-display text-2xl font-bold text-ink">{room.targetLevel}</p>
+                <p className="text-[11px] font-medium text-muted">
                   Dihitung dari level tengah seluruh pemain di room.
                 </p>
               </div>
-              <p className="mt-4 text-[11px] font-semibold text-white/70">
+              <p className="relative mt-4 text-[11px] font-medium leading-[1.6] text-muted">
                 {room.rules.minPlayers}–{room.rules.maxPlayers} pemain · {room.totalQuestions} soal ·{" "}
                 {questionSeconds} detik per soal · bonus +1 untuk jawaban benar tercepat. Jawaban terkunci
                 setelah dipilih.
@@ -496,7 +496,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
               </div>
 
               <div className="mt-4 space-y-3">
-                <div className="rounded-2xl border border-gold/50 bg-gold-soft p-3.5 text-[#6b5200]">
+                <div className="rounded-2xl border border-gold/50 bg-gold-soft p-3.5 text-gold-shadow">
                   <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide">
                     <AlertTriangle className="h-3.5 w-3.5" /> Aturan main
                   </p>
@@ -548,14 +548,12 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                 </span>
                 <span
                   className={cn(
-                    "chip",
+                    "chip font-mono",
                     isReveal
-                      ? "bg-gold-soft text-[#8a6a00]"
+                      ? "bg-gold-soft text-gold-shadow"
                       : progress > 50
                         ? "bg-toefl-soft text-toefl-shadow"
-                        : progress > 20
-                          ? "bg-coral-soft text-coral-shadow"
-                          : "bg-[#ffe4e6] text-[#be123c]",
+                        : "bg-coral-soft text-coral-shadow",
                   )}
                 >
                   <Timer className="h-3.5 w-3.5" />
@@ -625,27 +623,27 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                         isReveal || busy || answered || timeUp || room.players.length < 2
                       }
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3.5 text-left text-sm font-bold leading-snug transition sm:text-base",
-                        isCorrect && "border-brand bg-brand-soft",
+                        "flex w-full items-center gap-3 rounded-xl border-[1.5px] bg-white p-3.5 text-left text-sm font-medium leading-snug transition sm:text-base",
+                        isCorrect && "border-success bg-success-soft",
                         isWrong && "border-coral bg-coral-soft",
                         !isReveal && isSelected && "border-toefl bg-toefl-soft",
                         !isReveal &&
                           !isSelected &&
-                          "border-slate-200 hover:border-toefl/50 hover:bg-toefl-soft/30",
+                          "border-border hover:border-toefl/50 hover:bg-toefl-soft/30",
                         !isReveal && answered && !isSelected && "opacity-50",
-                        isReveal && !isCorrect && !isWrong && "border-slate-200 opacity-60",
+                        isReveal && !isCorrect && !isWrong && "border-border opacity-60",
                       )}
                     >
                       <span
                         className={cn(
-                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black",
+                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
                           isCorrect
-                            ? "bg-brand text-white"
+                            ? "bg-success text-white dark:text-[#0F141E]"
                             : isWrong
-                              ? "bg-coral text-white"
+                              ? "bg-coral text-white dark:text-[#0F141E]"
                               : isSelected
-                                ? "bg-toefl text-white"
-                                : "bg-slate-100 text-muted",
+                                ? "bg-toefl text-white dark:text-[#0F141E]"
+                                : "bg-canvas text-muted",
                         )}
                       >
                         {option}
@@ -654,7 +652,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                       {!isReveal && isSelected && answered ? (
                         <Lock className="h-4 w-4 shrink-0 text-toefl-shadow" />
                       ) : null}
-                      {isCorrect ? <CheckCircle2 className="h-5 w-5 text-brand-shadow" /> : null}
+                      {isCorrect ? <CheckCircle2 className="h-5 w-5 text-success" /> : null}
                       {isWrong ? <XCircle className="h-5 w-5 text-coral-shadow" /> : null}
                     </button>
                   );
@@ -681,17 +679,17 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                   className={cn(
                     "mt-4 rounded-2xl p-4",
                     room.reveal.yourCorrect === true
-                      ? "bg-brand-soft"
+                      ? "bg-success-soft"
                       : room.reveal.yourCorrect === false
                         ? "bg-coral-soft"
-                        : "bg-slate-50",
+                        : "bg-canvas",
                   )}
                 >
                   <p
                     className={cn(
-                      "text-sm font-black",
+                      "text-sm font-bold",
                       room.reveal.yourCorrect === true
-                        ? "text-brand-shadow"
+                        ? "text-success"
                         : room.reveal.yourCorrect === false
                           ? "text-coral-shadow"
                           : "text-muted",
@@ -748,7 +746,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                     className={cn(
                       "flex items-center gap-3 rounded-2xl border p-3",
                       row.isChampion
-                        ? "border-gold/50 bg-gradient-to-r from-gold-soft/80 to-white"
+                        ? "border-gold/50 bg-gold-soft"
                         : "border-slate-200 bg-white",
                     )}
                   >

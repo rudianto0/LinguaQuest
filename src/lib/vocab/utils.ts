@@ -55,9 +55,9 @@ export const VOCAB_CATEGORY_THEME: Record<
     bar: "bg-sky",
   },
   adjectives: {
-    chip: "bg-gold-soft text-[#8a6a00]",
+    chip: "bg-gold-soft text-gold-shadow",
     soft: "bg-gold-soft",
-    text: "text-[#8a6a00]",
+    text: "text-gold-shadow",
     border: "border-gold/40",
     bar: "bg-gold",
   },

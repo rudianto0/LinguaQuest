@@ -40,7 +40,7 @@ export function OnboardingChoice({ displayName }: { displayName: string }) {
 
   return (
     <main className="relative min-h-dvh overflow-hidden">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-[#eaf9df] via-[#f7fbf3] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-brand-soft via-canvas to-transparent" />
       <div className="container-app relative max-w-3xl py-6">
         <header className="flex items-center justify-between">
           <Logo />

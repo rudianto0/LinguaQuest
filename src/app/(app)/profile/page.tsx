@@ -27,20 +27,20 @@ export default async function ProfilePage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a9de0] via-[#1CB0F6] to-[#58CC02] p-5 text-white sm:p-6">
-        <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10" />
+      <section className="card relative overflow-hidden p-5 sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-brand-soft blur-2xl" />
         <div className="relative flex flex-wrap items-center gap-4">
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 text-2xl font-black backdrop-blur-sm">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-soft font-display text-2xl font-bold text-brand">
             {user.displayName.slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/70">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
               {user.role === "admin" ? "Administrator" : "Student"}
             </p>
-            <h1 className="truncate text-2xl font-black">{user.displayName}</h1>
-            <p className="text-sm font-semibold text-white/80">@{user.username}</p>
+            <h1 className="truncate font-display text-2xl font-bold text-ink">{user.displayName}</h1>
+            <p className="text-sm font-medium text-muted">@{user.username}</p>
           </div>
-          <span className="chip bg-white/20 text-white">
+          <span className="chip bg-brand-soft text-brand">
             <GraduationCap className="h-3.5 w-3.5" /> {level} · {LEVEL_LABELS[level]}
           </span>
         </div>
@@ -51,11 +51,11 @@ export default async function ProfilePage({
             { icon: Trophy, label: "Unit lulus", value: totalUnits },
             { icon: Star, label: "Lesson selesai", value: totalLessons },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-white/15 p-3 backdrop-blur-sm">
-              <p className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-white/75">
+            <div key={stat.label} className="rounded-xl border border-border bg-canvas p-3">
+              <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-muted">
                 <stat.icon className="h-3 w-3" /> {stat.label}
               </p>
-              <p className="mt-0.5 text-lg font-black">{stat.value}</p>
+              <p className="mt-0.5 font-display text-lg font-bold text-ink">{stat.value}</p>
             </div>
           ))}
         </div>
@@ -98,12 +98,12 @@ export default async function ProfilePage({
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {snapshot.badges.map((badge) => (
               <div key={badge.badgeCode} className="flex items-center gap-3 rounded-xl border border-gold/30 bg-gold-soft/60 p-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-[#4a3800]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-[#0F141E]">
                   <Trophy className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-black">{badge.title}</p>
-                  <p className="text-[10px] font-semibold text-[#8a6a00]">
+                  <p className="truncate text-xs font-bold">{badge.title}</p>
+                  <p className="text-[10px] font-medium text-gold-shadow">
                     <CalendarDays className="mr-1 inline h-3 w-3" />
                     {formatDateId(badge.earnedAt)}
                   </p>

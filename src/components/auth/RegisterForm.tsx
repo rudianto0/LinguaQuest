@@ -99,7 +99,7 @@ export function RegisterForm() {
 
   return (
     <div>
-      <span className="chip bg-gold-soft text-[#8a6a00]">
+      <span className="chip bg-gold-soft text-gold-shadow">
         <Sparkles className="h-3.5 w-3.5" /> Gratis selamanya
       </span>
       <h1 className="mt-4 text-3xl font-black tracking-tight">Buat akun baru</h1>

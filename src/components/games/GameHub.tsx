@@ -115,7 +115,7 @@ export function GameHub({
             <span className="chip bg-white text-coral-shadow ring-1 ring-coral/20">
               <Timer className="h-3.5 w-3.5" /> {questionSeconds} detik
             </span>
-            <span className="chip bg-white text-[#8a6a00] ring-1 ring-gold/30">
+            <span className="chip bg-white text-gold-shadow ring-1 ring-gold/30">
               <Trophy className="h-3.5 w-3.5" /> +11 poin tercepat
             </span>
           </div>
@@ -132,20 +132,20 @@ export function GameHub({
         <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="overflow-hidden rounded-3xl bg-gradient-to-br from-toefl to-[#4f46e5] p-6 text-white shadow-[0_10px_30px_-16px_rgba(79,70,229,0.9)]"
+          className="card border-toefl/25 bg-toefl-soft/70 p-6"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-toefl text-white dark:text-[#0F141E]">
             <Plus className="h-6 w-6" />
           </span>
-          <h2 className="mt-4 text-2xl font-black">Buat Room Baru</h2>
-          <p className="mt-1 text-sm font-semibold leading-relaxed text-white/80">
+          <h2 className="mt-4 font-display text-2xl font-bold text-ink">Buat Room Baru</h2>
+          <p className="mt-1 text-sm font-medium leading-[1.6] text-muted">
             Jadi host, dapatkan kode 6 karakter, lalu undang temanmu masuk lobby.
           </p>
           <button
             type="button"
             onClick={createRoom}
             disabled={creating}
-            className="btn-3d mt-5 w-full bg-white text-toefl-shadow !border-b-[#d9d7fb] hover:bg-white/95"
+            className="btn-3d btn-toefl mt-5 w-full"
           >
             {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gamepad2 className="h-4 w-4" />}
             {creating ? "Membuat room..." : "Create Room"}
@@ -222,7 +222,7 @@ export function GameHub({
                   className={cn(
                     "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-black",
                     match.rank === 1
-                      ? "bg-gold-soft text-[#8a6a00]"
+                      ? "bg-gold-soft text-gold-shadow"
                       : "bg-slate-100 text-muted",
                   )}
                 >

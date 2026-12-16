@@ -549,12 +549,12 @@ export function ToeflTestRunner({
         </div>
         <div
           className={cn(
-            "flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-black",
+            "flex items-center gap-1.5 rounded-xl px-3 py-2 font-mono text-sm font-semibold",
             timerDanger
               ? "bg-coral-soft text-coral-shadow"
               : timerWarning
-                ? "bg-gold-soft text-[#8a6a00]"
-                : "bg-white text-ink ring-1 ring-slate-200",
+                ? "bg-gold-soft text-gold-shadow"
+                : "bg-white text-ink ring-1 ring-border",
           )}
         >
           <Clock className="h-4 w-4" />
@@ -642,7 +642,7 @@ export function ToeflTestRunner({
       </div>
 
       {notice ? (
-        <div className="mt-3 flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft p-3 text-xs font-bold text-[#6b5200]">
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft p-3 text-xs font-bold text-gold-shadow">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {notice}
         </div>
       ) : null}

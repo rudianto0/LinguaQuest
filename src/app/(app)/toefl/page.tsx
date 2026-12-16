@@ -54,26 +54,26 @@ function ScoreChart({ attempts }: { attempts: Array<{ totalScore: number; create
               x2={width - paddingX}
               y1={y(value)}
               y2={y(value)}
-              stroke="#eef2f7"
+              stroke="var(--color-border)"
               strokeWidth="1"
             />
-            <text x={4} y={y(value) + 3} fontSize="9" fontWeight="700" fill="#9ca3af">
+            <text x={4} y={y(value) + 3} fontSize="9" fontWeight="700" fill="var(--color-muted)">
               {value}
             </text>
           </g>
         ))}
         {points.length > 0 ? (
-          <path d={path} fill="none" stroke="#6366F1" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+          <path d={path} fill="none" stroke="var(--color-toefl)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         ) : null}
         {points.map((attempt, index) => (
           <g key={attempt.id}>
-            <circle cx={x(index)} cy={y(attempt.totalScore)} r="4.5" fill="#fff" stroke="#6366F1" strokeWidth="2.5" />
+            <circle cx={x(index)} cy={y(attempt.totalScore)} r="4.5" fill="var(--color-surface)" stroke="var(--color-toefl)" strokeWidth="2.5" />
             <text
               x={x(index)}
               y={y(attempt.totalScore) - 10}
               fontSize="9"
               fontWeight="800"
-              fill="#4f46e5"
+              fill="var(--color-toefl-shadow)"
               textAnchor="middle"
             >
               {attempt.totalScore}
@@ -107,39 +107,40 @@ export default async function ToeflDashboardPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4f46e5] via-[#6366F1] to-[#8b8ff8] p-5 text-white sm:p-6">
-        <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-black/10" />
+      <section className="card relative overflow-hidden p-5 sm:p-6">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-52 w-52 rounded-full bg-toefl-soft blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.16em] text-white/75">
+            <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.16em] text-toefl-shadow">
               <ShieldCheck className="h-3.5 w-3.5" /> Simulasi TOEFL ITP
             </p>
-            <h1 className="mt-1 text-2xl font-black sm:text-3xl">Ukur kemampuanmu di skala 310–677</h1>
-            <p className="mt-2 max-w-lg text-sm font-semibold leading-relaxed text-white/80">
+            <h1 className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">
+              Ukur kemampuanmu di skala 310–677
+            </h1>
+            <p className="mt-2 max-w-lg text-sm font-medium leading-[1.6] text-muted">
               Listening, Structure, dan Reading yang dinilai otomatis. Skor tidak mengubah level CEFR, tetapi menjadi
               tolok ukur progres independen.
             </p>
           </div>
-          <div className="rounded-2xl bg-white/15 px-5 py-3 text-center backdrop-blur-sm">
-            <p className="text-[9px] font-black uppercase tracking-wider text-white/70">
+          <div className="rounded-2xl border border-toefl/20 bg-toefl-soft px-5 py-3 text-center">
+            <p className="text-[9px] font-bold uppercase tracking-wider text-muted">
               {latest ? "Skor terakhir" : "Belum ada skor"}
             </p>
-            <p className="text-4xl font-black">{latest ? latest.totalScore : "—"}</p>
-            <p className="text-[10px] font-bold text-white/70">Best: {best || "—"}</p>
+            <p className="font-display text-4xl font-bold text-toefl-shadow">{latest ? latest.totalScore : "—"}</p>
+            <p className="text-[10px] font-semibold text-muted">Best: {best || "—"}</p>
           </div>
         </div>
         {recommendation ? (
-          <div className="relative mt-4 rounded-2xl bg-white/15 p-3 backdrop-blur-sm">
-            <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-white/75">
+          <div className="relative mt-4 rounded-xl border border-toefl/20 bg-toefl-soft p-3">
+            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-toefl-shadow">
               <Target className="h-3.5 w-3.5" /> Estimasi CEFR {recommendation.cefr} · {recommendation.title}
             </p>
-            <p className="mt-1 text-xs font-semibold text-white/90">{recommendation.recommendation}</p>
+            <p className="mt-1 text-xs font-medium text-ink">{recommendation.recommendation}</p>
           </div>
         ) : (
-          <div className="relative mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-white/15 p-3 backdrop-blur-sm">
+          <div className="relative mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-toefl/20 bg-toefl-soft p-3 text-toefl-shadow">
             <Sparkles className="h-4 w-4" />
-            <p className="text-xs font-bold">Mulai dengan Mini Diagnostic 35 soal untuk mendapatkan baseline cepat.</p>
+            <p className="text-xs font-semibold">Mulai dengan Mini Diagnostic 35 soal untuk mendapatkan baseline cepat.</p>
           </div>
         )}
       </section>
@@ -172,7 +173,7 @@ export default async function ToeflDashboardPage() {
         </Link>
 
         <div className="card p-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-soft text-[#8a6a00]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-soft text-gold-shadow">
             <ListChecks className="h-5 w-5" />
           </span>
           <h2 className="mt-3 text-base font-black">Section Practice</h2>
@@ -188,7 +189,7 @@ export default async function ToeflDashboardPage() {
               <Link
                 key={section.key}
                 href={`/toefl/test/toefl-full-1?mode=practice&section=${section.key}`}
-                className="flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-black text-muted transition hover:bg-gold-soft hover:text-[#8a6a00]"
+                className="flex items-center gap-1 rounded-lg bg-canvas px-2 py-1 text-[10px] font-semibold text-muted transition hover:bg-toefl-soft hover:text-toefl-shadow"
               >
                 <section.icon className="h-3 w-3" /> {section.label}
               </Link>

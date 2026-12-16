@@ -60,7 +60,7 @@ export function RecoveryCodeDialog({
           type="checkbox"
           checked={checked}
           onChange={(event) => setChecked(event.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 accent-[#58CC02]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
         />
         Saya sudah mencatat kode ini di tempat aman dan memahami bahwa kode tidak dapat dilihat lagi.
       </label>

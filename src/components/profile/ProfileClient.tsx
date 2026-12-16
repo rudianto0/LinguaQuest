@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, Loader2, LogOut, Save, ShieldCheck, Volume2, VolumeX } from "lucide-react";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/cn";
 import { requestLogout } from "@/lib/client-session";
 import { dailyGoalLabel, recommendedGoalMinutes } from "@/lib/xp";
@@ -165,10 +166,10 @@ export function ProfileClient({
     <div className="space-y-4">
       {mustChangePassword || forceChange ? (
         <div className="flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold-soft p-4">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#8a6a00]" />
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-gold-shadow" />
           <div>
-            <p className="text-sm font-black text-[#6b5200]">Password sementara aktif</p>
-            <p className="mt-0.5 text-xs font-semibold text-[#8a6a00]">
+            <p className="text-sm font-bold text-gold-shadow">Password sementara aktif</p>
+            <p className="mt-0.5 text-xs font-medium text-gold-shadow">
               Admin telah mereset password akunmu. Ganti password sekarang agar akun tetap aman.
             </p>
           </div>
@@ -312,6 +313,10 @@ export function ProfileClient({
                 : "Belum ada suara yang termuat. Coba muat ulang halaman atau gunakan browser lain."
               : "Browser ini tidak mendukung suara bawaan."}
           </p>
+        </div>
+
+        <div className="mt-4 border-t border-border pt-4">
+          <ThemeToggle />
         </div>
       </section>
 

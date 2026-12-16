@@ -277,7 +277,7 @@ export function AdminPanel() {
                         {user.isActive ? "Aktif" : "Nonaktif"}
                       </span>
                       {user.mustChangePassword ? (
-                        <span className="chip w-fit bg-gold-soft text-[9px] text-[#8a6a00]">Harus ganti password</span>
+                        <span className="chip w-fit bg-gold-soft text-[9px] text-gold-shadow">Harus ganti password</span>
                       ) : null}
                     </div>
                   </td>
@@ -400,7 +400,7 @@ export function AdminPanel() {
             type="checkbox"
             checked={useCustom}
             onChange={(event) => setUseCustom(event.target.checked)}
-            className="h-4 w-4 accent-[#58CC02]"
+            className="h-4 w-4 accent-brand"
           />
           Gunakan password sementara buatan sendiri
         </label>

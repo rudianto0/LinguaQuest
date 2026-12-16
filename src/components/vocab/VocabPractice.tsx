@@ -633,7 +633,7 @@ export function VocabPractice({
 
       {phase === "result" && result ? (
         <section className="mt-5">
-          <div className="rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft via-white to-gold-soft p-6 text-center">
+          <div className="rounded-2xl border border-brand/30 bg-brand-soft p-6 text-center">
             <span className="chip bg-white text-brand-shadow">
               <Trophy className="h-3.5 w-3.5" /> Sesi selesai
             </span>
@@ -642,7 +642,7 @@ export function VocabPractice({
               {result.score} benar dari {result.total} · {result.mode === "listening" ? "Listening" : result.mode === "quiz" ? "Kuis" : "Flashcard"}
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-              <span className="chip bg-gold-soft text-[#8a6a00]">+{result.xpAwarded} XP</span>
+              <span className="chip bg-gold-soft text-gold-shadow">+{result.xpAwarded} XP</span>
               {result.wrong.length > 0 ? (
                 <span className="chip bg-coral-soft text-coral-shadow">{result.wrong.length} perlu diulang</span>
               ) : (

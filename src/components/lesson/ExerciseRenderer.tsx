@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Check, Headphones, Pause, Play, Sparkles, Volume2 } from "lucide-react";
 import type { PublicExercise } from "@/lib/curriculum/types";
@@ -48,8 +48,8 @@ function Letter({ index, active }: { index: number; active: boolean }) {
   return (
     <span
       className={cn(
-        "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black transition",
-        active ? "bg-sky text-white" : "bg-slate-100 text-muted",
+        "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition",
+        active ? "bg-brand text-white dark:text-[#0F141E]" : "bg-canvas text-muted",
       )}
     >
       {String.fromCharCode(65 + index)}
@@ -73,6 +73,25 @@ function ChoiceList({
   correctAnswer?: string | string[];
 }) {
   const expected = typeof correctAnswer === "string" ? correctAnswer : undefined;
+
+  useEffect(() => {
+    if (disabled || revealed) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      const key = event.key.toLowerCase();
+      const index = "abcd".includes(key) ? "abcd".indexOf(key) : "1234".includes(key) ? "1234".indexOf(key) : -1;
+      const option = options[index];
+      if (index >= 0 && option !== undefined) {
+        event.preventDefault();
+        onChange(option);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [disabled, revealed, options, onChange]);
+
   return (
     <div className="space-y-2.5">
       {options.map((option, index) => {
@@ -86,17 +105,17 @@ function ChoiceList({
             disabled={disabled || revealed}
             onClick={() => onChange(option)}
             className={cn(
-              "flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3.5 text-left text-sm font-bold leading-snug transition sm:text-base",
-              selected && !revealed && "border-sky bg-sky-soft",
-              !selected && !revealed && "border-slate-200 hover:border-sky/60 hover:bg-sky-soft/40",
-              isCorrect && "border-brand bg-brand-soft",
+              "flex w-full items-center gap-3 rounded-xl border-[1.5px] bg-white p-3.5 text-left text-sm font-medium leading-snug transition sm:text-base",
+              selected && !revealed && "border-brand bg-brand-soft",
+              !selected && !revealed && "border-border hover:border-brand/50 hover:bg-brand-soft/40",
+              isCorrect && "border-success bg-success-soft",
               isWrong && "border-coral bg-coral-soft",
-              revealed && !isCorrect && !isWrong && "border-slate-200 opacity-60",
+              revealed && !isCorrect && !isWrong && "border-border opacity-60",
             )}
           >
             <Letter index={index} active={selected || Boolean(isCorrect)} />
             <span className="flex-1">{option}</span>
-            {isCorrect ? <Check className="h-5 w-5 text-brand-shadow" /> : null}
+            {isCorrect ? <Check className="h-5 w-5 text-success" /> : null}
           </button>
         );
       })}
@@ -117,15 +136,15 @@ function VocabFlashcard({
   const copy = EXERCISE_TEXT[uiLocale];
   if (!card) return null;
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div className="bg-gradient-to-br from-sky-soft via-white to-brand-soft p-5 sm:p-7">
+    <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+      <div className="bg-gradient-to-br from-sky-soft to-brand-soft p-5 sm:p-7">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-sky-shadow">{card.partOfSpeech}</p>
-            <h2 className="mt-1 text-4xl font-black tracking-tight sm:text-5xl">{card.word}</h2>
-            <p className="mt-2 flex flex-col gap-0.5 text-sm font-bold text-muted sm:flex-row sm:items-center sm:gap-2">
-              <span className="text-ink">{card.ipa}</span>
-              <span className="hidden text-slate-300 sm:inline">•</span>
+            <h2 className="mt-1 font-display text-4xl font-bold tracking-tight sm:text-5xl">{card.word}</h2>
+            <p className="mt-2 flex flex-col gap-0.5 text-sm font-semibold text-muted sm:flex-row sm:items-center sm:gap-2">
+              <span className="font-mono text-ink">{card.ipa}</span>
+              <span className="hidden text-locked-text sm:inline">•</span>
               <span>
                 {copy.howToRead} <span className="text-sky-shadow">{card.indoGuide}</span>
               </span>
@@ -273,12 +292,12 @@ function DialoguePlayer({
 
 function ReadingPassage({ exercise }: { exercise: PublicExercise }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5">
-        <p className="text-[10px] font-black uppercase tracking-wider text-muted">Reading passage</p>
-        {exercise.passageTitle ? <p className="text-xs font-black text-ink">{exercise.passageTitle}</p> : null}
+    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+      <div className="flex items-center justify-between border-b border-border bg-canvas px-4 py-2.5">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Reading passage</p>
+        {exercise.passageTitle ? <p className="text-xs font-bold text-ink">{exercise.passageTitle}</p> : null}
       </div>
-      <div className="scrollbar-thin max-h-72 overflow-y-auto p-4 text-sm font-semibold leading-7 text-ink sm:text-[15px]">
+      <div className="scrollbar-thin prose-reading max-h-72 overflow-y-auto p-4 text-ink">
         {exercise.passage}
       </div>
     </div>
@@ -317,7 +336,7 @@ function SentenceBuilder({
     <div>
       <div
         className={cn(
-          "min-h-24 rounded-2xl border-2 border-dashed border-slate-300 bg-white p-3",
+          "min-h-24 rounded-2xl border-[1.5px] border-dashed border-border bg-surface p-3",
           revealed && "border-solid",
         )}
       >
@@ -333,7 +352,7 @@ function SentenceBuilder({
                 type="button"
                 disabled={disabled || revealed}
                 onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}
-                className="rounded-xl border-2 border-sky bg-sky-soft px-3 py-2 text-sm font-black text-ink transition active:translate-y-0.5"
+                className="rounded-xl border-[1.5px] border-brand bg-brand-soft px-3 py-2 text-sm font-semibold text-ink transition active:scale-[0.98]"
                 title={copy.removeWord}
               >
                 {word}
@@ -353,8 +372,8 @@ function SentenceBuilder({
               disabled={disabled || revealed || used}
               onClick={() => onChange([...value, word])}
               className={cn(
-                "rounded-xl border-2 bg-white px-3 py-2 text-sm font-black shadow-[0_2px_0_#e2e8f0] transition active:translate-y-0.5",
-                used ? "border-slate-100 text-slate-300" : "border-slate-200 text-ink hover:border-sky",
+                "rounded-xl border-[1.5px] bg-surface px-3 py-2 text-sm font-semibold shadow-sm transition active:scale-[0.98]",
+                used ? "border-border text-locked-text" : "border-border text-ink hover:border-brand/50 hover:bg-brand-soft/40",
               )}
             >
               {word}
@@ -465,8 +484,8 @@ export function ExerciseRenderer({
         ) : exercise.type === "fill_in_blank" ? (
           <input
             className={cn(
-              "input-field text-center text-lg font-black",
-              revealed && "border-brand bg-brand-soft",
+              "input-field text-center text-lg font-semibold",
+              revealed && "border-success bg-success-soft",
             )}
             placeholder={copy.typeAnswer}
             value={stringValue}

@@ -214,7 +214,7 @@ export function PlacementRunner({
             <p className="text-sm font-black">Find your starting level</p>
           </div>
         </div>
-        <span className="chip bg-white text-muted ring-1 ring-slate-200">
+        <span className="chip bg-white font-mono text-muted ring-1 ring-border">
           <Clock className="h-3.5 w-3.5" />
           {minutes}:{String(seconds).padStart(2, "0")}
         </span>
@@ -229,7 +229,7 @@ export function PlacementRunner({
         </div>
         <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-locked">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-sky to-brand"
+            className="h-full rounded-full bg-brand"
             animate={{ width: `${progress}%` }}
             transition={{ type: "spring", stiffness: 120, damping: 20 }}
           />

@@ -46,7 +46,7 @@ export function Modal({
           <motion.div
             role="dialog"
             aria-modal="true"
-            className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
+            className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-border bg-surface p-5 shadow-2xl sm:rounded-2xl sm:p-6"
             initial={{ y: 40, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0, scale: 0.98 }}
@@ -54,13 +54,13 @@ export function Modal({
           >
             {(title || dismissible) && (
               <div className="mb-4 flex items-start justify-between gap-4">
-                {title ? <h2 className="text-lg font-black leading-snug">{title}</h2> : <span />}
+                {title ? <h2 className="font-display text-lg font-bold leading-snug">{title}</h2> : <span />}
                 {dismissible ? (
                   <button
                     type="button"
                     onClick={onClose}
                     aria-label="Tutup"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-muted transition hover:bg-slate-200"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-canvas text-muted transition hover:bg-locked hover:text-ink"
                   >
                     <X className="h-4 w-4" />
                   </button>

@@ -14,8 +14,8 @@ export function Logo({
     <span className={cn("inline-flex items-center gap-2", className)}>
       <span
         className={cn(
-          "relative flex items-center justify-center rounded-2xl bg-brand text-white shadow-[0_3px_0_#46a302]",
-          size === "md" ? "h-10 w-10" : "h-8 w-8 rounded-xl",
+          "relative flex items-center justify-center rounded-xl bg-brand text-white shadow-sm dark:text-[#0F141E]",
+          size === "md" ? "h-10 w-10" : "h-8 w-8",
         )}
       >
         <svg viewBox="0 0 24 24" fill="none" className={size === "md" ? "h-5 w-5" : "h-4 w-4"} aria-hidden>
@@ -31,7 +31,7 @@ export function Logo({
           />
         </svg>
       </span>
-      <span className={cn("font-black tracking-tight", size === "md" ? "text-lg sm:text-xl" : "text-sm sm:text-base")}>
+      <span className={cn("font-display font-bold tracking-tight", size === "md" ? "text-lg sm:text-xl" : "text-sm sm:text-base")}>
         Lingua<span className="text-brand">Quest</span>
       </span>
     </span>

@@ -184,17 +184,17 @@ export function ExamPlayer({
 
           {result.promoted ? (
             <div className="mt-3 rounded-2xl border border-gold/40 bg-gold-soft p-3">
-              <p className="flex items-center justify-center gap-1.5 text-sm font-black text-[#8a6a00]">
+              <p className="flex items-center justify-center gap-1.5 text-sm font-black text-gold-shadow">
                 <Sparkles className="h-4 w-4" /> Level {result.newLevel} terbuka!
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-[#8a6a00]">
+              <p className="mt-0.5 text-[11px] font-semibold text-gold-shadow">
                 Kamu naik level. Kembali ke peta belajar untuk mulai.
               </p>
             </div>
           ) : null}
           {result.completedMastery ? (
             <div className="mt-3 rounded-2xl border border-gold/40 bg-gold-soft p-3">
-              <p className="flex items-center justify-center gap-1.5 text-sm font-black text-[#8a6a00]">
+              <p className="flex items-center justify-center gap-1.5 text-sm font-black text-gold-shadow">
                 <Trophy className="h-4 w-4" /> Badge CEFR C2 Master diraih!
               </p>
             </div>
@@ -202,7 +202,7 @@ export function ExamPlayer({
 
           <div className="mt-5 grid grid-cols-3 gap-2">
             <div className="rounded-xl bg-gold-soft p-2.5">
-              <p className="text-[9px] font-black uppercase tracking-wide text-[#8a6a00]">XP</p>
+              <p className="text-[9px] font-black uppercase tracking-wide text-gold-shadow">XP</p>
               <p className="text-base font-black">+{result.xpEarned}</p>
             </div>
             <div className="rounded-xl bg-sky-soft p-2.5">
@@ -253,7 +253,7 @@ export function ExamPlayer({
             <p className="truncate text-sm font-black">{unitTitle}</p>
           </div>
         </div>
-        <span className="chip bg-white text-muted ring-1 ring-slate-200">
+        <span className="chip bg-white font-mono text-muted ring-1 ring-border">
           {minutes}:{String(seconds).padStart(2, "0")}
         </span>
       </header>
@@ -267,7 +267,7 @@ export function ExamPlayer({
         </div>
         <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-locked">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-gold to-brand"
+            className="h-full rounded-full bg-brand"
             animate={{ width: `${progress}%` }}
             transition={{ type: "spring", stiffness: 120, damping: 20 }}
           />

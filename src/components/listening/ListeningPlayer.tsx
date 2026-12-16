@@ -206,19 +206,19 @@ export function ListeningPlayer({
         </div>
       ) : null}
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#4338ca] p-5 text-white shadow-[0_14px_34px_-18px_rgba(49,46,129,0.9)] sm:p-6">
-        <div className="pointer-events-none absolute -right-12 -top-14 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-16 -left-10 h-48 w-48 rounded-full bg-coral/20 blur-2xl" />
+      <section className="card relative overflow-hidden border-toefl/20 p-5 sm:p-6">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-52 w-52 rounded-full bg-toefl-soft blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-16 -left-10 h-48 w-48 rounded-full bg-sky-soft blur-2xl" />
         <div className="relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-white/65">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-toefl-shadow">
                 Audio Studio · Listen First Mode
               </p>
-              <p className="mt-1 text-lg font-black leading-snug sm:text-xl">{session.title}</p>
-              <p className="mt-1 text-xs font-semibold text-white/70">
+              <p className="mt-1 font-display text-lg font-bold leading-snug text-ink sm:text-xl">{session.title}</p>
+              <p className="mt-1 text-xs font-medium text-muted">
                 {isStory ? "Narator tunggal" : "Multi-suara percakapan"} · kecepatan{" "}
-                {player.rate.toFixed(2)}x
+                <span className="font-mono">{player.rate.toFixed(2)}x</span>
               </p>
             </div>
             <div className="flex items-end gap-1.5" aria-hidden="true">
@@ -226,7 +226,7 @@ export function ListeningPlayer({
                 <span
                   key={bar}
                   className={cn(
-                    "w-2 origin-bottom rounded-full bg-gradient-to-t from-[#a5b4fc] to-white",
+                    "w-2 origin-bottom rounded-full bg-toefl",
                     player.isPlaying
                       ? "animate-eq h-14"
                       : player.isPaused
@@ -240,7 +240,7 @@ export function ListeningPlayer({
           </div>
 
           {!player.supported ? (
-            <p className="mt-4 rounded-2xl bg-white/10 px-3 py-2.5 text-xs font-bold text-white/85">
+            <p className="mt-4 rounded-xl border border-gold/30 bg-gold-soft px-3 py-2.5 text-xs font-semibold text-gold-shadow">
               Browser ini tidak mendukung Web Speech API. Kamu tetap bisa membaca transkrip dan mengerjakan kuis
               pemahaman di bawah.
             </p>
@@ -251,7 +251,7 @@ export function ListeningPlayer({
               type="button"
               onClick={player.restart}
               disabled={!player.supported}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-muted transition hover:border-toefl/40 hover:bg-toefl-soft hover:text-toefl-shadow disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Putar ulang dari awal"
               title="Restart"
             >
@@ -261,35 +261,35 @@ export function ListeningPlayer({
               type="button"
               onClick={player.toggle}
               disabled={!player.supported}
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-toefl-shadow shadow-lg transition hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-16 w-16 items-center justify-center rounded-full bg-toefl text-white shadow-sm transition hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#0F141E]"
               aria-label={player.isPlaying ? "Jeda" : "Putar"}
               title={player.isPlaying ? "Pause" : "Play"}
             >
               {player.isPlaying ? (
-                <Pause className="h-7 w-7 fill-toefl-shadow" />
+                <Pause className="h-7 w-7 fill-current" />
               ) : (
-                <Play className="ml-1 h-7 w-7 fill-toefl-shadow" />
+                <Play className="ml-1 h-7 w-7 fill-current" />
               )}
             </button>
             <div className="min-w-[120px]">
-              <p className="text-[10px] font-black uppercase tracking-wider text-white/60">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
                 {player.isPlaying ? "Sedang memutar..." : player.isPaused ? "Dijeda" : "Siap diputar"}
               </p>
-              <p className="mt-0.5 text-sm font-black">
-                Kalimat {lineNumber}/{session.lines.length}
+              <p className="mt-0.5 text-sm font-bold text-ink">
+                Kalimat <span className="font-mono">{lineNumber}/{session.lines.length}</span>
               </p>
             </div>
           </div>
 
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15">
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-toefl-soft">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#a5b4fc] to-white transition-all"
+              className="h-full rounded-full bg-toefl transition-all"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-white/60">Kecepatan</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Kecepatan</span>
             <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Kecepatan audio">
               {SPEED_OPTIONS.map((option) => {
                 const active = player.speedOverride === option.value;
@@ -305,10 +305,10 @@ export function ListeningPlayer({
                         : undefined
                     }
                     className={cn(
-                      "rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide transition",
+                      "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide transition",
                       active
-                        ? "bg-white text-toefl-shadow"
-                        : "bg-white/10 text-white/80 hover:bg-white/20",
+                        ? "bg-toefl text-white dark:text-[#0F141E]"
+                        : "bg-canvas text-muted hover:bg-toefl-soft hover:text-toefl-shadow",
                     )}
                   >
                     {option.label}
@@ -353,7 +353,7 @@ export function ListeningPlayer({
         <button
           type="button"
           onClick={scrollToQuiz}
-          className="sm:ml-auto inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-gold/50 bg-gold-soft px-3.5 py-1.5 text-[11px] font-black uppercase tracking-wide text-[#8a6a00] transition hover:border-gold"
+          className="sm:ml-auto inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-gold/50 bg-gold-soft px-3.5 py-1.5 text-[11px] font-black uppercase tracking-wide text-gold-shadow transition hover:border-gold"
         >
           Lanjut ke Kuis Pemahaman <ArrowDown className="h-4 w-4" />
         </button>
@@ -464,7 +464,7 @@ export function ListeningPlayer({
                   <Volume2 className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-1 text-[11px] font-bold text-toefl-shadow">{vocab.ipa}</p>
+              <p className="mt-1 font-mono text-[11px] font-medium text-toefl-shadow">{vocab.ipa}</p>
               <p className="text-[11px] font-semibold text-muted">Cara baca: {vocab.indoGuide}</p>
               <p className="mt-2 text-xs font-bold text-ink">{vocab.meaningId}</p>
             </div>
@@ -486,7 +486,7 @@ export function ListeningPlayer({
         </div>
 
         {result ? (
-          <div className="animate-pop mt-4 rounded-3xl border-2 border-brand/30 bg-gradient-to-br from-brand-soft via-white to-gold-soft p-5 text-center">
+          <div className="animate-pop mt-4 rounded-2xl border border-brand/30 bg-brand-soft p-5 text-center">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand text-white shadow-lg">
               <Trophy className="h-8 w-8" />
             </span>
@@ -500,7 +500,7 @@ export function ListeningPlayer({
               <span className="chip bg-white text-sm text-toefl-shadow ring-1 ring-toefl/20">
                 Skor {result.scorePercent}%
               </span>
-              <span className="chip bg-gold text-sm text-[#4a3800]">
+              <span className="chip bg-gold text-sm text-[#0F141E]">
                 <Sparkles className="h-4 w-4" /> +{result.xpAwarded} XP
               </span>
               {result.award ? (

@@ -134,42 +134,42 @@ export function ToeflReviewClient({
         </span>
       </div>
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4f46e5] via-[#6366F1] to-[#8b8ff8] p-5 text-white sm:p-6">
-        <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10" />
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/70">Hasil simulasi</p>
-        <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
+      <section className="card relative overflow-hidden p-5 sm:p-6">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-52 w-52 rounded-full bg-toefl-soft blur-3xl" />
+        <p className="relative text-[10px] font-bold uppercase tracking-[0.16em] text-toefl-shadow">Hasil simulasi</p>
+        <div className="relative mt-1 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-xl font-black sm:text-2xl">{packageTitle}</h1>
-            <p className="mt-1 text-xs font-semibold text-white/75">
+            <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">{packageTitle}</h1>
+            <p className="mt-1 text-xs font-medium text-muted">
               {attempt.durationSeconds > 0
                 ? `${Math.floor(attempt.durationSeconds / 60)} menit ${attempt.durationSeconds % 60} detik`
                 : "Durasi tidak tercatat"}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] font-black uppercase tracking-wider text-white/70">Total score</p>
-            <p className="text-5xl font-black">{attempt.totalScore}</p>
-            <p className="text-[10px] font-bold text-white/70">skala 310–677</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Total score</p>
+            <p className="font-display text-5xl font-bold text-toefl-shadow">{attempt.totalScore}</p>
+            <p className="text-[10px] font-semibold text-muted">skala 310–677</p>
           </div>
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-2">
+        <div className="relative mt-4 grid grid-cols-3 gap-2">
           {[
             { label: "Listening", raw: attempt.s1Raw, scaled: attempt.s1Scaled, total: totals.listening },
             { label: "Structure", raw: attempt.s2Raw, scaled: attempt.s2Scaled, total: totals.structure },
             { label: "Reading", raw: attempt.s3Raw, scaled: attempt.s3Scaled, total: totals.reading },
           ].map((item) => (
-            <div key={item.label} className="rounded-xl bg-white/15 p-2.5 backdrop-blur-sm">
-              <p className="text-[9px] font-black uppercase tracking-wider text-white/70">{item.label}</p>
-              <p className="text-lg font-black">{item.scaled}</p>
-              <p className="text-[9px] font-semibold text-white/70">
+            <div key={item.label} className="rounded-xl border border-toefl/20 bg-toefl-soft p-2.5">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-muted">{item.label}</p>
+              <p className="font-mono text-lg font-semibold text-toefl-shadow">{item.scaled}</p>
+              <p className="text-[9px] font-medium text-muted">
                 {item.raw}/{item.total} benar
               </p>
             </div>
           ))}
         </div>
-        <div className="mt-3 rounded-xl bg-white/15 p-3 backdrop-blur-sm">
-          <p className="text-[10px] font-black uppercase tracking-wider text-white/70">Estimasi CEFR {recommendation.cefr}</p>
-          <p className="mt-0.5 text-xs font-semibold text-white/90">{recommendation.recommendation}</p>
+        <div className="relative mt-3 rounded-xl border border-toefl/20 bg-toefl-soft p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-toefl-shadow">Estimasi CEFR {recommendation.cefr}</p>
+          <p className="mt-0.5 text-xs font-medium text-ink">{recommendation.recommendation}</p>
         </div>
       </section>
 
@@ -259,7 +259,7 @@ export function ToeflReviewClient({
                     type="checkbox"
                     checked={selected.has(row.questionId)}
                     onChange={() => toggleSelected(row.questionId)}
-                    className="h-3.5 w-3.5 accent-[#FF4B4B]"
+                    className="h-3.5 w-3.5 accent-coral"
                   />
                   pilih
                 </label>

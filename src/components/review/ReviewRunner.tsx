@@ -146,7 +146,7 @@ export function ReviewRunner({
               {result.correctAnswers}/{result.totalQuestions} benar · {result.mastered} soal dikuasai
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <span className="chip bg-gold-soft text-[#8a6a00]">
+              <span className="chip bg-gold-soft text-gold-shadow">
                 <Zap className="h-3.5 w-3.5" /> +{result.xpEarned} XP
               </span>
               <span className="chip bg-sky-soft text-sky-shadow">
