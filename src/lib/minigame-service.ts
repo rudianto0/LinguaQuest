@@ -14,19 +14,22 @@ import { awardXp } from "@/lib/gamification";
 import { LEVEL_ORDER, type LevelCode } from "@/lib/level-guard";
 import {
   MINIGAME_RULES,
-  advanceGame,
   canAutoStart,
   findQuizQuestion,
   generateRoomCode,
+  isLateAnswer,
   isValidRoomCode,
   levelFromRank,
   midpointRank,
   normalizeRoomCode,
   pointsForAnswer,
+  questionDeadline,
   rankGamePlayers,
+  resolveGameSchedule,
   selectQuestionIds,
 } from "@/lib/minigame-engine";
 import type {
+  AnswerResult,
   GameStateResponse,
   LeaderboardRow,
   QuizOption,
@@ -49,6 +52,11 @@ interface PlayerAnswer {
   selectedOption: QuizOption;
   isCorrect: boolean;
   pointsAwarded: number;
+  isLate: boolean;
+}
+
+function gameStartOf(room: GameRoomRow): Date {
+  return room.gameStartedAt ?? room.questionStartedAt ?? room.updatedAt;
 }
 
 function asLevel(value: string | null | undefined): LevelCode {
@@ -101,6 +109,7 @@ async function loadAnswers(
       selectedOption: gameAnswers.selectedOption,
       isCorrect: gameAnswers.isCorrect,
       pointsAwarded: gameAnswers.pointsAwarded,
+      isLate: gameAnswers.isLate,
     })
     .from(gameAnswers)
     .where(and(eq(gameAnswers.roomId, roomId), eq(gameAnswers.questionIndex, questionIndex)));
@@ -113,6 +122,7 @@ async function loadAnswers(
         selectedOption: row.selectedOption as QuizOption,
         isCorrect: row.isCorrect,
         pointsAwarded: row.pointsAwarded,
+        isLate: row.isLate,
       },
     ]),
   );
@@ -130,6 +140,7 @@ async function loadRoomAnswers(
       selectedOption: gameAnswers.selectedOption,
       isCorrect: gameAnswers.isCorrect,
       pointsAwarded: gameAnswers.pointsAwarded,
+      isLate: gameAnswers.isLate,
     })
     .from(gameAnswers)
     .where(eq(gameAnswers.roomId, roomId));
@@ -146,6 +157,7 @@ async function loadRoomAnswers(
       selectedOption: row.selectedOption as QuizOption,
       isCorrect: row.isCorrect,
       pointsAwarded: row.pointsAwarded,
+      isLate: row.isLate,
     });
   }
   return byQuestion;
@@ -275,20 +287,20 @@ function buildState(
     ? asLevel(room.targetLevel)
     : targetLevelForPreview(activeLevels);
 
-  const questionId = room.questionIds[room.currentQuestionIndex];
+  const totalQuestions = room.questionIds.length || MINIGAME_RULES.totalQuestions;
+  const startedAt = gameStartOf(room);
+  const schedule =
+    room.status === "playing" || room.status === "finished"
+      ? resolveGameSchedule({ gameStartedAt: startedAt, now, totalQuestions })
+      : null;
+  const phase: GameStateResponse["room"]["phase"] =
+    room.status === "finished" ? "finished" : schedule?.phase ?? "question";
+  const currentQuestionIndex = schedule?.currentQuestionIndex ?? room.currentQuestionIndex;
+
+  const questionId = room.questionIds[currentQuestionIndex];
   const question = questionId ? findQuizQuestion(questionId) : null;
   const myAnswer = answers.get(me.player.userId) ?? null;
-  const showQuestion = room.status === "playing" && question !== null;
-
-  const reveal =
-    showQuestion && room.phase === "reveal" && question
-      ? {
-          correctOption: question.correctOption,
-          explanation: question.explanation,
-          yourSelected: myAnswer?.selectedOption ?? null,
-          yourCorrect: myAnswer ? myAnswer.isCorrect : null,
-        }
-      : null;
+  const showQuestion = room.status === "playing" && phase === "question" && question !== null;
 
   const finished = room.status === "finished";
   const readyCount = activePlayers.filter((row) => Boolean(row.player.readyAt)).length;
@@ -300,17 +312,20 @@ function buildState(
     room: {
       code: room.roomCode,
       status: room.status as GameStateResponse["room"]["status"],
-      phase: room.phase as GameStateResponse["room"]["phase"],
+      phase,
       targetLevel,
-      currentQuestionIndex: room.currentQuestionIndex,
-      totalQuestions: room.questionIds.length || MINIGAME_RULES.totalQuestions,
+      currentQuestionIndex,
+      totalQuestions,
       serverNow: now.toISOString(),
-      questionStartedAt: room.questionStartedAt?.toISOString() ?? null,
-      phaseEndsAt: room.phaseEndsAt?.toISOString() ?? null,
+      gameStartedAt:
+        room.status === "playing" || room.status === "finished" ? startedAt.toISOString() : null,
+      questionStartedAt: schedule?.questionStartedAt?.toISOString() ?? null,
+      questionEndsAt: schedule?.questionEndsAt?.toISOString() ?? null,
+      phaseEndsAt: schedule?.phaseEndsAt?.toISOString() ?? null,
       closedReason: room.closedReason,
       rules: {
         questionMs: MINIGAME_RULES.questionMs,
-        revealMs: MINIGAME_RULES.revealMs,
+        settleMs: MINIGAME_RULES.settleMs,
         totalQuestions: MINIGAME_RULES.totalQuestions,
         minPlayers: MINIGAME_RULES.minPlayers,
         maxPlayers: MINIGAME_RULES.maxPlayers,
@@ -333,15 +348,13 @@ function buildState(
         isReady: Boolean(row.player.readyAt),
         hasAnswered: Boolean(answers.get(row.player.userId)),
       })),
-      question:
-        room.status === "playing" && question
-          ? {
-              id: question.id,
-              prompt: question.prompt,
-              options: question.options,
-            }
-          : null,
-      reveal,
+      question: showQuestion && question
+        ? {
+            id: question.id,
+            prompt: question.prompt,
+            options: question.options,
+          }
+        : null,
       leaderboard: finished ? buildLeaderboard(players) : null,
       review: finished
         ? room.questionIds
@@ -359,6 +372,7 @@ function buildState(
                 yourSelectedOption: myReviewAnswer?.selectedOption ?? null,
                 yourCorrect: myReviewAnswer ? myReviewAnswer.isCorrect : null,
                 yourPoints: myReviewAnswer?.pointsAwarded ?? 0,
+                yourLate: myReviewAnswer?.isLate ?? false,
               };
             })
             .filter((item): item is NonNullable<typeof item> => Boolean(item))
@@ -491,6 +505,7 @@ async function beginGame(
       status: "playing",
       targetLevel: levelFromRank(targetRank),
       questionIds,
+      gameStartedAt: now,
       currentQuestionIndex: 0,
       phase: "question",
       questionStartedAt: now,
@@ -571,15 +586,17 @@ export async function submitAnswer(
   rawCode: string,
   option: QuizOption,
   questionIndex: number,
-): Promise<{ accepted: true }> {
+): Promise<AnswerResult> {
   const code = normalizeRoomCode(rawCode);
   if (!isValidRoomCode(code)) throw new ApiError("Kode room tidak valid.", 422);
 
-  const outcome = await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const room = await lockRoomByCode(tx, code);
     if (!room) throw new ApiError("Room tidak ditemukan.", 404);
     if (room.status === "closed") throw new ApiError("Room telah ditutup.", 409, { code: "ROOM_CLOSED" });
-    if (room.status === "finished") throw new ApiError("Game sudah selesai.", 409, { code: "GAME_FINISHED" });
+    if (room.status === "finished") {
+      throw new ApiError("Game sudah selesai.", 409, { code: "GAME_FINALIZED" });
+    }
     if (room.status !== "playing") {
       throw new ApiError("Game belum dimulai.", 409, { code: "GAME_NOT_PLAYING" });
     }
@@ -587,130 +604,79 @@ export async function submitAnswer(
     const players = await loadPlayers(tx, room.id);
     const me = players.find((row) => row.player.userId === user.id && !row.player.leftAt);
     if (!me) throw new ApiError("Kamu tidak berada di room ini.", 403);
-    // Answers are only accepted while the question phase is still open.
-    if (room.phase !== "question") {
-      throw new ApiError("Soal sudah ditutup.", 409, { code: "QUESTION_CLOSED" });
-    }
 
     const now = new Date();
-    const answersBefore = await loadAnswers(tx, room.id, room.currentQuestionIndex);
-    const active = players.filter((row) => !row.player.leftAt);
-    const allAnswered = active.length > 0 && active.every((row) => answersBefore.has(row.player.userId));
-    const advanced = advanceGame({
-      status: room.status as "playing",
-      phase: room.phase as "question" | "reveal",
-      currentQuestionIndex: room.currentQuestionIndex,
-      questionStartedAt: room.questionStartedAt,
-      phaseEndsAt: room.phaseEndsAt,
-      allAnswered,
-      now,
-    });
+    const startedAt = gameStartOf(room);
+    const totalQuestions = room.questionIds.length || MINIGAME_RULES.totalQuestions;
+    const schedule = resolveGameSchedule({ gameStartedAt: startedAt, now, totalQuestions });
 
-    if (advanced.changed) {
-      await tx
-        .update(gameRooms)
-        .set({
-          status: advanced.timing.status,
-          phase: advanced.timing.phase,
-          currentQuestionIndex: advanced.timing.currentQuestionIndex,
-          questionStartedAt: advanced.timing.questionStartedAt,
-          phaseEndsAt: advanced.timing.phaseEndsAt,
-          finishedAt: advanced.finished ? now : room.finishedAt,
-          updatedAt: now,
-        })
-        .where(eq(gameRooms.id, room.id));
+    // Answers close only at finalization, after the settle window. Every question
+    // already shown stays answerable so delayed outbox retries are never dropped.
+    if (schedule.finished) {
+      throw new ApiError("Game sudah selesai.", 409, { code: "GAME_FINALIZED" });
+    }
+    if (questionIndex < 0 || questionIndex >= totalQuestions) {
+      throw new ApiError("Indeks soal tidak valid.", 422, { code: "INVALID_QUESTION_INDEX" });
+    }
+    if (schedule.phase === "question" && questionIndex > schedule.currentQuestionIndex) {
+      throw new ApiError("Soal belum dimulai.", 409, { code: "FUTURE_QUESTION" });
     }
 
-    if (advanced.timing.status !== "playing" || advanced.timing.phase !== "question") {
-      throw new ApiError("Soal sudah ditutup.", 409, { code: "QUESTION_CLOSED" });
-    }
-
-    const questionStartedAt = advanced.timing.questionStartedAt;
-    if (!questionStartedAt || now.getTime() > questionStartedAt.getTime() + MINIGAME_RULES.questionMs) {
-      throw new ApiError("Waktu menjawab sudah habis.", 409, { code: "TIME_UP" });
-    }
-
-    const currentQuestionIndex = advanced.timing.currentQuestionIndex;
-    // A stale client can still show the previous question; never record that answer
-    // against the question the server is currently on.
-    if (questionIndex !== currentQuestionIndex) {
-      throw new ApiError("Soal sudah berganti. Muat ulang halaman.", 409, { code: "QUESTION_CHANGED" });
-    }
-
-    const questionId = room.questionIds[currentQuestionIndex];
+    const questionId = room.questionIds[questionIndex];
     const question = questionId ? findQuizQuestion(questionId) : null;
     if (!question) throw new ApiError("Soal tidak ditemukan.", 500);
 
-    const isCorrect = option === question.correctOption;
-    const existingAnswers = await loadAnswers(tx, room.id, currentQuestionIndex);
-    if (existingAnswers.has(user.id)) {
+    const existingRows = await tx
+      .select()
+      .from(gameAnswers)
+      .where(
+        and(
+          eq(gameAnswers.roomId, room.id),
+          eq(gameAnswers.questionIndex, questionIndex),
+          eq(gameAnswers.userId, user.id),
+        ),
+      )
+      .limit(1);
+    const existing = existingRows[0];
+    if (existing) {
+      if (existing.selectedOption === option) {
+        return {
+          accepted: true as const,
+          alreadyRecorded: true,
+          questionIndex,
+          option,
+          isLate: existing.isLate,
+        };
+      }
       throw new ApiError("Jawaban sudah terkunci. Kamu tidak bisa mengganti jawaban.", 409, {
         code: "ANSWER_LOCKED",
       });
     }
-    const isFirstSubmission = existingAnswers.size === 0;
-    const points = pointsForAnswer(isCorrect, isFirstSubmission);
+
+    const isCorrect = option === question.correctOption;
+    const late = isLateAnswer(startedAt, questionIndex, now);
 
     await tx.insert(gameAnswers).values({
       roomId: room.id,
-      questionIndex: currentQuestionIndex,
+      questionIndex,
       questionId,
       userId: user.id,
       selectedOption: option,
       isCorrect,
-      isFirstSubmission,
-      pointsAwarded: points,
+      isFirstSubmission: false,
+      pointsAwarded: 0,
+      isLate: late,
       answeredAt: now,
     });
 
-    await tx
-      .update(gamePlayers)
-      .set({
-        score: me.player.score + points,
-        correctCount: me.player.correctCount + (isCorrect ? 1 : 0),
-        firstBonusCount: me.player.firstBonusCount + (isCorrect && isFirstSubmission ? 1 : 0),
-      })
-      .where(eq(gamePlayers.id, me.player.id));
-
-    const timing = advanced.changed
-      ? advanced.timing
-      : {
-          status: "playing" as const,
-          phase: room.phase as "question" | "reveal",
-          currentQuestionIndex: room.currentQuestionIndex,
-          questionStartedAt: room.questionStartedAt,
-          phaseEndsAt: room.phaseEndsAt,
-        };
-
-    const answersAfter = await loadAnswers(tx, room.id, currentQuestionIndex);
-    const allAfter = players
-      .filter((row) => !row.player.leftAt)
-      .every((row) => answersAfter.has(row.player.userId));
-    const after = advanceGame({ ...timing, allAnswered: allAfter, now });
-
-    if (after.changed) {
-      await tx
-        .update(gameRooms)
-        .set({
-          status: after.timing.status,
-          phase: after.timing.phase,
-          currentQuestionIndex: after.timing.currentQuestionIndex,
-          questionStartedAt: after.timing.questionStartedAt,
-          phaseEndsAt: after.timing.phaseEndsAt,
-          finishedAt: after.finished ? now : room.finishedAt,
-          updatedAt: now,
-        })
-        .where(eq(gameRooms.id, room.id));
-    }
-
-    return { finished: after.finished, roomId: room.id };
+    return {
+      accepted: true as const,
+      alreadyRecorded: false,
+      questionIndex,
+      option,
+      isLate: late,
+    };
   });
-
-  if (outcome.finished) {
-    await awardFinishedXp(outcome.roomId);
-  }
-
-  return { accepted: true };
 }
 
 export async function closeRoom(user: ApiUser, rawCode: string): Promise<{ closed: true }> {
@@ -774,17 +740,138 @@ export async function leaveRoom(user: ApiUser, rawCode: string): Promise<{ finis
       .set({ leftAt: now })
       .where(eq(gamePlayers.id, me.player.id));
 
-    const remaining = players.filter((row) => row.player.id !== me.player.id && !row.player.leftAt);
-    if (remaining.length < MINIGAME_RULES.minPlayers) {
-      await tx
-        .update(gameRooms)
-        .set({ status: "finished", finishedAt: now, updatedAt: now })
-        .where(eq(gameRooms.id, room.id));
-      return { finished: true };
-    }
-
+    // The game keeps its fixed schedule regardless of who leaves; recorded answers
+    // and the remaining players' results are finalized on the normal clock.
     return { finished: false };
   });
+}
+
+interface FinalAnswerState {
+  isCorrect: boolean;
+  isFirstSubmission: boolean;
+  pointsAwarded: number;
+  isLate: boolean;
+}
+
+/**
+ * Single idempotent finalization pass. Scores are derived from the recorded
+ * answers (source of truth) so retries and late deliveries never drift.
+ */
+async function finalizeRoom(tx: Tx, room: GameRoomRow, now: Date): Promise<GameRoomRow> {
+  if (room.status !== "playing") return room;
+
+  const startedAt = gameStartOf(room);
+  const questionMs = MINIGAME_RULES.questionMs;
+  const answerRows = await tx
+    .select()
+    .from(gameAnswers)
+    .where(eq(gameAnswers.roomId, room.id));
+  const players = await loadPlayers(tx, room.id);
+
+  const questionCorrect = new Map<number, QuizOption>();
+  const answerStates = new Map<string, FinalAnswerState>();
+  const bestByQuestion = new Map<number, { answeredAtMs: number; userId: string }>();
+
+  for (const row of answerRows) {
+    let correctOption = questionCorrect.get(row.questionIndex);
+    if (correctOption === undefined) {
+      const questionId = room.questionIds[row.questionIndex];
+      const question = questionId ? findQuizQuestion(questionId) : null;
+      correctOption = question?.correctOption ?? "A";
+      questionCorrect.set(row.questionIndex, correctOption);
+    }
+    const isCorrect = row.selectedOption === correctOption;
+    const deadline = questionDeadline(startedAt, row.questionIndex, questionMs);
+    const isLate = row.answeredAt.getTime() > deadline.getTime();
+    const answeredAtMs = row.answeredAt.getTime();
+
+    if (isCorrect && !isLate) {
+      const current = bestByQuestion.get(row.questionIndex);
+      if (
+        !current ||
+        answeredAtMs < current.answeredAtMs ||
+        (answeredAtMs === current.answeredAtMs && row.userId.localeCompare(current.userId) < 0)
+      ) {
+        bestByQuestion.set(row.questionIndex, { answeredAtMs, userId: row.userId });
+      }
+    }
+
+    answerStates.set(row.id, {
+      isCorrect,
+      isFirstSubmission: false,
+      pointsAwarded: 0,
+      isLate,
+    });
+  }
+
+  for (const [questionIndex, best] of bestByQuestion) {
+    for (const row of answerRows) {
+      if (row.questionIndex !== questionIndex || row.userId !== best.userId) continue;
+      const state = answerStates.get(row.id);
+      if (!state || !state.isCorrect) continue;
+      state.isFirstSubmission = true;
+      break;
+    }
+  }
+
+  const totals = new Map<string, { score: number; correctCount: number; firstBonusCount: number }>();
+  for (const player of players) {
+    totals.set(player.player.userId, { score: 0, correctCount: 0, firstBonusCount: 0 });
+  }
+  for (const row of answerRows) {
+    const state = answerStates.get(row.id);
+    if (!state) continue;
+    const points = pointsForAnswer(state.isCorrect, state.isFirstSubmission);
+    state.pointsAwarded = points;
+    const total = totals.get(row.userId) ?? { score: 0, correctCount: 0, firstBonusCount: 0 };
+    total.score += points;
+    if (state.isCorrect) total.correctCount += 1;
+    if (state.isFirstSubmission) total.firstBonusCount += 1;
+    totals.set(row.userId, total);
+  }
+
+  // Reset bonus flags first so the partial unique index never sees two winners.
+  await tx
+    .update(gameAnswers)
+    .set({ isFirstSubmission: false })
+    .where(eq(gameAnswers.roomId, room.id));
+
+  for (const row of answerRows) {
+    const state = answerStates.get(row.id);
+    if (!state) continue;
+    await tx
+      .update(gameAnswers)
+      .set({
+        isCorrect: state.isCorrect,
+        isFirstSubmission: state.isFirstSubmission,
+        pointsAwarded: state.pointsAwarded,
+        isLate: state.isLate,
+      })
+      .where(eq(gameAnswers.id, row.id));
+  }
+
+  for (const player of players) {
+    const total = totals.get(player.player.userId) ?? { score: 0, correctCount: 0, firstBonusCount: 0 };
+    await tx
+      .update(gamePlayers)
+      .set({
+        score: total.score,
+        correctCount: total.correctCount,
+        firstBonusCount: total.firstBonusCount,
+      })
+      .where(eq(gamePlayers.id, player.player.id));
+  }
+
+  const [updated] = await tx
+    .update(gameRooms)
+    .set({
+      status: "finished",
+      finishedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(gameRooms.id, room.id))
+    .returning();
+  return updated;
 }
 
 interface RoomSnapshot {
@@ -798,8 +885,14 @@ interface RoomSnapshot {
 /**
  * Read-only snapshot used by the polling endpoint. It never opens a write
  * transaction, so four players polling do not block answer/ready writes.
+ * The active question index is derived from the fixed schedule clock.
  */
-async function readRoomSnapshot(dbLike: GameDb, user: ApiUser, code: string): Promise<RoomSnapshot> {
+async function readRoomSnapshot(
+  dbLike: GameDb,
+  user: ApiUser,
+  code: string,
+  now: Date,
+): Promise<RoomSnapshot> {
   const rows = await dbLike.select().from(gameRooms).where(eq(gameRooms.roomCode, code)).limit(1);
   const room = rows[0];
   if (!room) throw new ApiError("Room tidak ditemukan.", 404);
@@ -809,12 +902,18 @@ async function readRoomSnapshot(dbLike: GameDb, user: ApiUser, code: string): Pr
   if (!me) throw new ApiError("Kamu tidak berada di room ini.", 403);
 
   const active = players.filter((row) => !row.player.leftAt);
-  const answers = await loadAnswers(dbLike, room.id, room.currentQuestionIndex);
+  const totalQuestions = room.questionIds.length || MINIGAME_RULES.totalQuestions;
+  const index =
+    room.status === "playing"
+      ? resolveGameSchedule({ gameStartedAt: gameStartOf(room), now, totalQuestions })
+          .currentQuestionIndex
+      : room.currentQuestionIndex;
+  const answers = await loadAnswers(dbLike, room.id, index);
   return { room, players, me, active, answers };
 }
 
-function needsGameTransition(snapshot: RoomSnapshot, now: Date): boolean {
-  const { room, active, answers } = snapshot;
+function needsWriteTransition(snapshot: RoomSnapshot, now: Date): boolean {
+  const { room, active } = snapshot;
 
   if (room.status === "waiting") {
     if (now.getTime() - room.createdAt.getTime() > MINIGAME_RULES.lobbyTtlMs) return true;
@@ -823,26 +922,20 @@ function needsGameTransition(snapshot: RoomSnapshot, now: Date): boolean {
 
   if (room.status !== "playing") return false;
 
-  const allAnswered = active.length > 0 && active.every((row) => answers.has(row.player.userId));
-  return advanceGame({
-    status: "playing",
-    phase: room.phase as "question" | "reveal",
-    currentQuestionIndex: room.currentQuestionIndex,
-    questionStartedAt: room.questionStartedAt,
-    phaseEndsAt: room.phaseEndsAt,
-    allAnswered,
-    now,
-  }).changed;
+  const totalQuestions = room.questionIds.length || MINIGAME_RULES.totalQuestions;
+  const schedule = resolveGameSchedule({ gameStartedAt: gameStartOf(room), now, totalQuestions });
+  return schedule.finished;
 }
 
 export async function getGameState(user: ApiUser, rawCode: string): Promise<GameStateResponse> {
   const code = normalizeRoomCode(rawCode);
   if (!isValidRoomCode(code)) throw new ApiError("Kode room tidak valid.", 422);
 
-  // Fast path: the vast majority of polls need no state transition, so read
+  // Fast path: the vast majority of polls need no write transition, so read
   // without locking and answer immediately.
-  const snapshot = await readRoomSnapshot(db, user, code);
-  if (!needsGameTransition(snapshot, new Date())) {
+  const snapshotNow = new Date();
+  const snapshot = await readRoomSnapshot(db, user, code, snapshotNow);
+  if (!needsWriteTransition(snapshot, snapshotNow)) {
     const finished = snapshot.room.status === "finished";
     if (finished) await awardFinishedXp(snapshot.room.id);
     const reviewAnswers = finished ? await loadRoomAnswers(db, snapshot.room.id) : null;
@@ -869,50 +962,29 @@ export async function getGameState(user: ApiUser, rawCode: string): Promise<Game
     if (!me) throw new ApiError("Kamu tidak berada di room ini.", 403);
 
     const active = players.filter((row) => !row.player.leftAt);
-    let answers = await loadAnswers(tx, room.id, room.currentQuestionIndex);
-    let finished = room.status === "finished";
 
     if (room.status === "waiting") {
       // Safety net: whoever observes that everyone is ready starts the game.
       const startedRoom = await beginGame(tx, room, players, now);
-      if (startedRoom) {
-        room = startedRoom;
-        answers = await loadAnswers(tx, room.id, room.currentQuestionIndex);
-      }
+      if (startedRoom) room = startedRoom;
     }
 
     if (room.status === "playing") {
-      const allAnswered = active.length > 0 && active.every((row) => answers.has(row.player.userId));
-      const advanced = advanceGame({
-        status: room.status as "playing",
-        phase: room.phase as "question" | "reveal",
-        currentQuestionIndex: room.currentQuestionIndex,
-        questionStartedAt: room.questionStartedAt,
-        phaseEndsAt: room.phaseEndsAt,
-        allAnswered,
-        now,
-      });
-
-      if (advanced.changed) {
-        const [updated] = await tx
-          .update(gameRooms)
-          .set({
-            status: advanced.timing.status,
-            phase: advanced.timing.phase,
-            currentQuestionIndex: advanced.timing.currentQuestionIndex,
-            questionStartedAt: advanced.timing.questionStartedAt,
-            phaseEndsAt: advanced.timing.phaseEndsAt,
-            finishedAt: advanced.finished ? now : room.finishedAt,
-            updatedAt: now,
-          })
-          .where(eq(gameRooms.id, room.id))
-          .returning();
-        room = updated;
-        finished = advanced.finished;
-        answers = await loadAnswers(tx, room.id, room.currentQuestionIndex);
+      const totalQuestions = room.questionIds.length || MINIGAME_RULES.totalQuestions;
+      const schedule = resolveGameSchedule({ gameStartedAt: gameStartOf(room), now, totalQuestions });
+      if (schedule.finished) {
+        room = await finalizeRoom(tx, room, now);
       }
     }
 
+    const finished = room.status === "finished";
+    const totalQuestions = room.questionIds.length || MINIGAME_RULES.totalQuestions;
+    const index =
+      room.status === "playing"
+        ? resolveGameSchedule({ gameStartedAt: gameStartOf(room), now, totalQuestions })
+            .currentQuestionIndex
+        : room.currentQuestionIndex;
+    const answers = await loadAnswers(tx, room.id, index);
     const reviewAnswers = finished ? await loadRoomAnswers(tx, room.id) : null;
 
     return { room, players, active, answers, me, finished, reviewAnswers };

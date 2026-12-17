@@ -160,7 +160,7 @@ async function main() {
     button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   }, wrongOption);
-  await pageB.getByText(/Menunggu pemain lain/i).waitFor({ timeout: 20000 });
+  await pageB.getByText(/Menunggu soal berikutnya/i).waitFor({ timeout: 20000 });
   await pageB.waitForTimeout(900);
   if (answerPosts !== 1) throw new Error(`expected exactly one answer POST, got ${answerPosts}`);
   if ((await pageB.getByText(/Jawaban sudah terkunci|Gagal mengirim jawaban|Soal sudah ditutup/i).count()) > 0) {
@@ -168,14 +168,16 @@ async function main() {
   }
 
   await pageA.getByRole("button", { name: new RegExp(`^${question.correctOption}\\b`) }).first().click();
-  await pageA.getByText(/Jawaban benar:/i).waitFor({ timeout: 20000 });
-  await pageA.getByText(/Jawabanmu benar!/i).waitFor({ timeout: 20000 });
-  await pageA.screenshot({ path: `${shots}/games-reveal.png`, fullPage: false });
+  await pageA.getByText(/Menunggu soal berikutnya/i).waitFor({ timeout: 20000 });
+  if ((await pageA.getByText(/Jawaban benar:|Jawabanmu benar!/i).count()) > 0) {
+    throw new Error("correct/wrong feedback must stay hidden until the game is finished");
+  }
+  await pageA.screenshot({ path: `${shots}/games-answered.png`, fullPage: false });
 
   const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   await client.query(
-    "update game_rooms set current_question_index = 19, phase = 'reveal', phase_ends_at = now() - interval '1 second', updated_at = now() where room_code = $1",
+    "update game_rooms set game_started_at = now() - interval '25 minutes', updated_at = now() where room_code = $1",
     [code],
   );
   await client.end();
@@ -196,7 +198,7 @@ async function main() {
   }
 
   console.log(`✓ games browser flow passed (room ${code})`);
-  console.log("Screenshots: games-hub.png, games-mobile-hub.png, games-lobby-1.png, games-lobby-2.png, games-reveal.png, games-result.png");
+  console.log("Screenshots: games-hub.png, games-mobile-hub.png, games-lobby-1.png, games-lobby-2.png, games-answered.png, games-result.png");
 }
 
 main()

@@ -1,8 +1,6 @@
 import bank from "@/data/minigames/quiz-bank-100.json";
 import { LEVEL_ORDER, LEVEL_RANK, type LevelCode } from "@/lib/level-guard";
 import type {
-  GamePhase,
-  GameStatus,
   LeaderboardRow,
   QuizQuestion,
 } from "@/lib/minigame-types";
@@ -20,7 +18,8 @@ export const MINIGAME_RULES = {
   maxPlayers: 4,
   totalQuestions: 20,
   questionMs: 12_000,
-  revealMs: 3_000,
+  /** Extra window after the final question for outbox retries before finalizing. */
+  settleMs: 8_000,
   lobbyTtlMs: 2 * 60 * 60 * 1000,
   pollMs: 800,
 } as const;
@@ -130,88 +129,89 @@ export function pointsForAnswer(isCorrect: boolean, isFirstSubmission: boolean):
   return isFirstSubmission ? 11 : 10;
 }
 
-export interface GameTiming {
-  status: GameStatus;
-  phase: GamePhase;
-  currentQuestionIndex: number;
-  questionStartedAt: Date | null;
-  phaseEndsAt: Date | null;
-}
-
-export interface AdvanceGameInput extends GameTiming {
+export interface ScheduleInput {
+  gameStartedAt: Date;
   now: Date;
-  allAnswered: boolean;
   totalQuestions?: number;
   questionMs?: number;
-  revealMs?: number;
+  settleMs?: number;
 }
 
-export interface AdvanceGameResult {
-  timing: GameTiming;
-  changed: boolean;
+export interface GameSchedule {
+  phase: "question" | "settling" | "finished";
+  currentQuestionIndex: number;
+  questionStartedAt: Date | null;
+  questionEndsAt: Date | null;
+  /** End of the active question, or end of the settle window while settling. */
+  phaseEndsAt: Date | null;
+  finalizeAt: Date;
   finished: boolean;
 }
 
-/**
- * Server-authoritative clock. A single call may skip several questions when
- * nobody polled for a while, and it closes the room after the final reveal.
- */
-export function advanceGame(input: AdvanceGameInput): AdvanceGameResult {
+/** Fixed schedule: every question lasts questionMs, then settleMs, then finish. */
+export function resolveGameSchedule(input: ScheduleInput): GameSchedule {
   const total = input.totalQuestions ?? MINIGAME_RULES.totalQuestions;
   const questionMs = input.questionMs ?? MINIGAME_RULES.questionMs;
-  const revealMs = input.revealMs ?? MINIGAME_RULES.revealMs;
+  const settleMs = input.settleMs ?? MINIGAME_RULES.settleMs;
+  const startedAtMs = input.gameStartedAt.getTime();
+  const gameMs = total * questionMs;
+  const finalizeAtMs = startedAtMs + gameMs + settleMs;
+  const finalizeAt = new Date(finalizeAtMs);
+  const elapsedMs = Math.max(0, input.now.getTime() - startedAtMs);
 
-  const timing: GameTiming = {
-    status: input.status,
-    phase: input.phase,
-    currentQuestionIndex: input.currentQuestionIndex,
-    questionStartedAt: input.questionStartedAt,
-    phaseEndsAt: input.phaseEndsAt,
-  };
-  let changed = false;
-  let allAnswered = input.allAnswered;
-
-  for (let guard = 0; guard < total + 5; guard += 1) {
-    if (timing.status !== "playing") break;
-
-    if (timing.phase === "question") {
-      const expired =
-        Boolean(timing.questionStartedAt) &&
-        input.now.getTime() >= (timing.questionStartedAt as Date).getTime() + questionMs;
-
-      if (expired || allAnswered) {
-        timing.phase = "reveal";
-        timing.phaseEndsAt = new Date(input.now.getTime() + revealMs);
-        allAnswered = false;
-        changed = true;
-        continue;
-      }
-      break;
-    }
-
-    if (timing.phase === "reveal" && timing.phaseEndsAt) {
-      if (input.now >= timing.phaseEndsAt) {
-        if (timing.currentQuestionIndex + 1 < total) {
-          timing.currentQuestionIndex += 1;
-          timing.phase = "question";
-          timing.questionStartedAt = new Date(input.now.getTime());
-          timing.phaseEndsAt = null;
-          // "allAnswered" only applies to the question it was computed for. Carrying it
-          // over would instantly close the fresh question and skip it to reveal.
-          allAnswered = false;
-        } else {
-          timing.status = "finished";
-          timing.phase = "reveal";
-        }
-        changed = true;
-        continue;
-      }
-    }
-
-    break;
+  if (elapsedMs < gameMs) {
+    const index = Math.min(total - 1, Math.floor(elapsedMs / questionMs));
+    const questionStartedAt = new Date(startedAtMs + index * questionMs);
+    const questionEndsAt = new Date(startedAtMs + (index + 1) * questionMs);
+    return {
+      phase: "question",
+      currentQuestionIndex: index,
+      questionStartedAt,
+      questionEndsAt,
+      phaseEndsAt: questionEndsAt,
+      finalizeAt,
+      finished: false,
+    };
   }
 
-  return { timing, changed, finished: timing.status === "finished" };
+  if (elapsedMs < gameMs + settleMs) {
+    return {
+      phase: "settling",
+      currentQuestionIndex: Math.max(0, total - 1),
+      questionStartedAt: null,
+      questionEndsAt: null,
+      phaseEndsAt: finalizeAt,
+      finalizeAt,
+      finished: false,
+    };
+  }
+
+  return {
+    phase: "finished",
+    currentQuestionIndex: Math.max(0, total - 1),
+    questionStartedAt: null,
+    questionEndsAt: null,
+    phaseEndsAt: null,
+    finalizeAt,
+    finished: true,
+  };
+}
+
+export function questionDeadline(
+  gameStartedAt: Date,
+  questionIndex: number,
+  questionMs: number = MINIGAME_RULES.questionMs,
+): Date {
+  return new Date(gameStartedAt.getTime() + (questionIndex + 1) * questionMs);
+}
+
+export function isLateAnswer(
+  gameStartedAt: Date,
+  questionIndex: number,
+  receivedAt: Date,
+  questionMs: number = MINIGAME_RULES.questionMs,
+): boolean {
+  return receivedAt.getTime() > questionDeadline(gameStartedAt, questionIndex, questionMs).getTime();
 }
 
 export interface ScoreRow {

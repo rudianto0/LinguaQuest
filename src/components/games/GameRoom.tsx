@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
-  CheckCircle2,
   ChevronDown,
   Copy,
   Crown,
@@ -24,6 +23,13 @@ import {
   XCircle,
 } from "lucide-react";
 import type { GameStateResponse, LeaderboardRow, QuizOption } from "@/lib/minigame-types";
+import {
+  clearOutbox,
+  enqueueAnswer,
+  loadOutbox,
+  removeOutboxAnswer,
+  type PendingAnswer,
+} from "@/lib/answer-outbox";
 import { Modal } from "@/components/ui/Modal";
 import { useSoundEffects } from "@/hooks/useSoundEffects";
 import { cn } from "@/lib/cn";
@@ -31,12 +37,18 @@ import { cn } from "@/lib/cn";
 const OPTION_KEYS: QuizOption[] = ["A", "B", "C", "D"];
 const DEFAULT_POLL_MS = 800;
 const FALLBACK_QUESTION_MS = 12_000;
-const FALLBACK_REVEAL_MS = 3_000;
-const ANSWER_RACE_CODES = new Set([
-  "QUESTION_CLOSED",
-  "TIME_UP",
+const FALLBACK_SETTLE_MS = 8_000;
+const ANSWER_RETRY_BASE_MS = 500;
+const ANSWER_RETRY_MAX_MS = 5_000;
+const PERMANENT_ANSWER_STATUSES = new Set([403, 404, 422]);
+const PERMANENT_ANSWER_CODES = new Set([
+  "ROOM_CLOSED",
+  "GAME_FINISHED",
+  "GAME_FINALIZED",
+  "GAME_NOT_PLAYING",
+  "FUTURE_QUESTION",
   "ANSWER_LOCKED",
-  "QUESTION_CHANGED",
+  "INVALID_QUESTION_INDEX",
 ]);
 const READY_RACE_CODES = new Set(["GAME_ALREADY_STARTED", "ROOM_NOT_WAITING"]);
 const REVIEW_FILTERS = [
@@ -74,29 +86,39 @@ function remainingMs(iso: string | null, now: number): number {
 
 export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boolean }) {
   const router = useRouter();
-  const { playCorrect, playWrong, playFanfare, playTap } = useSoundEffects(sfxEnabled);
+  const { playTap, playFanfare } = useSoundEffects(sfxEnabled);
 
   const [state, setState] = useState<GameStateResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<QuizOption | null>(null);
+  const [pending, setPending] = useState<PendingAnswer[]>([]);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState<"close" | "leave" | null>(null);
-  const [clock, setClock] = useState(() => Date.now());
+  const [clock, setClock] = useState(() =>
+    typeof performance !== "undefined" ? performance.now() : 0,
+  );
   const [showReview, setShowReview] = useState(false);
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
 
   const offsetRef = useRef(0);
   const statusRef = useRef<string>("");
   const fatalRef = useRef(false);
-  const revealKeyRef = useRef("");
   const finishedSoundRef = useRef(false);
   const pollMsRef = useRef(DEFAULT_POLL_MS);
   const refreshSeqRef = useRef(0);
-  const answeredIndexRef = useRef<number | null>(null);
-  const answeringRef = useRef(false);
   const readyRef = useRef(false);
+  const pendingRef = useRef<PendingAnswer[]>([]);
+  const flushInFlightRef = useRef(false);
+  const flushQueuedRef = useRef(false);
+  const retryTimerRef = useRef<number | undefined>(undefined);
+  const retryDelayRef = useRef(ANSWER_RETRY_BASE_MS);
+  const flushRef = useRef<() => Promise<void>>(async () => {});
+
+  const applyPending = useCallback((next: PendingAnswer[]) => {
+    pendingRef.current = next;
+    setPending(next);
+  }, []);
 
   const refresh = useCallback(async () => {
     const seq = ++refreshSeqRef.current;
@@ -117,7 +139,9 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
       }
       if (seq !== refreshSeqRef.current) return;
       setState(data as GameStateResponse);
-      offsetRef.current = new Date(data.room.serverNow).getTime() - Date.now();
+      const perfNow = typeof performance !== "undefined" ? performance.now() : Date.now();
+      offsetRef.current = new Date(data.room.serverNow).getTime() - perfNow;
+      setClock(perfNow);
       statusRef.current = data.room.status;
       pollMsRef.current = data.room.rules?.pollMs ?? DEFAULT_POLL_MS;
       setError(null);
@@ -128,11 +152,100 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
     }
   }, [code, router]);
 
+  const flushOutbox = useCallback(async () => {
+    if (flushInFlightRef.current) {
+      flushQueuedRef.current = true;
+      return;
+    }
+    if (pendingRef.current.length === 0) return;
+    flushInFlightRef.current = true;
+    let changed = false;
+    let transientFailure = false;
+
+    try {
+      do {
+        flushQueuedRef.current = false;
+        const items = [...pendingRef.current];
+        for (const item of items) {
+          if (!pendingRef.current.some((entry) => entry.questionIndex === item.questionIndex)) {
+            continue;
+          }
+          let response: Response;
+          try {
+            response = await fetch(`/api/games/rooms/${code}/answer`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ option: item.option, questionIndex: item.questionIndex }),
+            });
+          } catch {
+            transientFailure = true;
+            break;
+          }
+          const data = await response.json().catch(() => ({}));
+          if (response.status === 401) {
+            router.push("/login");
+            fatalRef.current = true;
+            return;
+          }
+          if (response.ok) {
+            applyPending(removeOutboxAnswer(code, item.questionIndex));
+            changed = true;
+            retryDelayRef.current = ANSWER_RETRY_BASE_MS;
+            continue;
+          }
+          const errorCode = typeof data?.code === "string" ? data.code : undefined;
+          const permanent =
+            PERMANENT_ANSWER_STATUSES.has(response.status) ||
+            (response.status === 409 &&
+              (errorCode === undefined || PERMANENT_ANSWER_CODES.has(errorCode)));
+          if (permanent) {
+            // Terminal for this answer; the state refresh below reconciles the UI.
+            applyPending(removeOutboxAnswer(code, item.questionIndex));
+            changed = true;
+            continue;
+          }
+          // 429 / 5xx / unknown conflict: keep the answer and retry later.
+          transientFailure = true;
+          break;
+        }
+      } while (flushQueuedRef.current && pendingRef.current.length > 0 && !transientFailure);
+    } finally {
+      flushInFlightRef.current = false;
+      if (pendingRef.current.length === 0 && retryTimerRef.current) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = undefined;
+        retryDelayRef.current = ANSWER_RETRY_BASE_MS;
+      }
+      if (changed) {
+        await refresh();
+      }
+      if (!fatalRef.current && pendingRef.current.length > 0) {
+        if (!retryTimerRef.current) {
+          const delay = retryDelayRef.current;
+          retryDelayRef.current = Math.min(ANSWER_RETRY_MAX_MS, Math.round(delay * 1.8));
+          retryTimerRef.current = window.setTimeout(() => {
+            retryTimerRef.current = undefined;
+            void flushRef.current();
+          }, delay + Math.floor(Math.random() * 200));
+        }
+      }
+    }
+  }, [applyPending, code, refresh, router]);
+  flushRef.current = flushOutbox;
+
+  useEffect(() => {
+    const items = loadOutbox(code);
+    pendingRef.current = items;
+    setPending(items);
+  }, [code]);
+
   useEffect(() => {
     let cancelled = false;
     let timer: number | undefined;
 
     const loop = async () => {
+      if (pendingRef.current.length > 0) await flushRef.current();
+      if (cancelled || fatalRef.current) return;
       await refresh();
       if (cancelled || fatalRef.current) return;
       if (statusRef.current === "finished" || statusRef.current === "closed") return;
@@ -147,26 +260,53 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
   }, [refresh]);
 
   useEffect(() => {
+    const resync = () => {
+      void (async () => {
+        if (pendingRef.current.length > 0) await flushRef.current();
+        if (!fatalRef.current) await refresh();
+      })();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") resync();
+    };
+    window.addEventListener("online", resync);
+    window.addEventListener("focus", resync);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("online", resync);
+      window.removeEventListener("focus", resync);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [refresh]);
+
+  useEffect(
+    () => () => {
+      if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
     if (!state || state.room.status !== "playing") return;
-    const interval = window.setInterval(() => setClock(Date.now()), 250);
+    const interval = window.setInterval(
+      () => setClock(typeof performance !== "undefined" ? performance.now() : Date.now()),
+      250,
+    );
     return () => window.clearInterval(interval);
   }, [state]);
 
   useEffect(() => {
-    setSelected(null);
-    answeredIndexRef.current = null;
-    answeringRef.current = false;
-  }, [state?.room.currentQuestionIndex, state?.room.status]);
+    if (state?.room.status === "closed") {
+      clearOutbox(code);
+      applyPending([]);
+    }
+  }, [state?.room.status, code, applyPending]);
 
   useEffect(() => {
-    const reveal = state?.room.reveal;
-    if (!reveal || reveal.yourCorrect === null) return;
-    const key = `${state?.room.currentQuestionIndex}:reveal`;
-    if (revealKeyRef.current === key) return;
-    revealKeyRef.current = key;
-    if (reveal.yourCorrect) playCorrect();
-    else playWrong();
-  }, [state, playCorrect, playWrong]);
+    if (state?.room.status === "finished" && pendingRef.current.length > 0) {
+      void flushRef.current();
+    }
+  }, [state?.room.status]);
 
   useEffect(() => {
     if (state?.room.status !== "finished" || finishedSoundRef.current) return;
@@ -182,22 +322,24 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
 
   const now = clock + offsetRef.current;
   const room = state?.room;
-  const isReveal = room?.phase === "reveal";
+  const isQuestionPhase = room?.status === "playing" && room.phase === "question";
+  const isSettling = room?.status === "playing" && room.phase === "settling";
   const questionMs = room?.rules.questionMs ?? FALLBACK_QUESTION_MS;
-  const revealMs = room?.rules.revealMs ?? FALLBACK_REVEAL_MS;
-  const questionEndsAtMs = room?.questionStartedAt
-    ? new Date(room.questionStartedAt).getTime() + questionMs
-    : 0;
-  const remaining = isReveal
-    ? remainingMs(room?.phaseEndsAt ?? null, now)
-    : Math.max(0, questionEndsAtMs - now);
-  const totalForPhase = isReveal ? revealMs : questionMs;
+  const settleMs = room?.rules.settleMs ?? FALLBACK_SETTLE_MS;
+  const remaining =
+    room?.status === "playing"
+      ? remainingMs(room.phaseEndsAt, now)
+      : 0;
+  const totalForPhase = isSettling ? settleMs : questionMs;
   const progress = Math.min(100, Math.max(0, (remaining / totalForPhase) * 100));
   const seconds = Math.ceil(remaining / 1000);
   const questionSeconds = Math.round(questionMs / 1000);
-  const locallyAnswered = room ? answeredIndexRef.current === room.currentQuestionIndex : false;
-  const answered = Boolean(room?.you.hasAnswered) || locallyAnswered;
-  const timeUp = Boolean(room) && !isReveal && remaining <= 0;
+  const currentIndex = room?.currentQuestionIndex ?? 0;
+  const pendingCurrent = pending.find((item) => item.questionIndex === currentIndex) ?? null;
+  const selectedOption = pendingCurrent?.option ?? room?.you.selectedOption ?? null;
+  const answered = Boolean(pendingCurrent) || Boolean(room?.you.hasAnswered);
+  const timeUp = Boolean(room) && isQuestionPhase && remaining <= 0;
+  const pendingOtherCount = pending.filter((item) => item.questionIndex !== currentIndex).length;
 
   const reviewItems = room?.review ?? [];
   const reviewCorrect = reviewItems.filter((item) => item.yourCorrect === true).length;
@@ -264,6 +406,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
     setBusy(true);
     try {
       await post("leave");
+      clearOutbox(code);
       router.push("/games");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Gagal keluar dari room.");
@@ -271,42 +414,31 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
     }
   };
 
-  const answer = async (option: QuizOption) => {
+  const answer = (option: QuizOption) => {
     if (
       !room ||
       room.status !== "playing" ||
-      isReveal ||
-      busy ||
-      answeringRef.current ||
+      room.phase !== "question" ||
+      !room.question ||
+      selectedOption !== null ||
       room.you.hasAnswered ||
-      answeredIndexRef.current === room.currentQuestionIndex ||
+      pendingRef.current.some((item) => item.questionIndex === room.currentQuestionIndex) ||
       remaining <= 0
     ) {
       return;
     }
     const questionIndex = room.currentQuestionIndex;
-    answeringRef.current = true;
-    answeredIndexRef.current = questionIndex;
-    setSelected(option);
-    setBusy(true);
+    // Persist locally before any network call: the selection is locked and will
+    // be retried until the server acknowledges it or the game is finalized.
+    applyPending(
+      enqueueAnswer(code, {
+        questionIndex,
+        option,
+        questionId: room.question.id,
+      }),
+    );
     playTap();
-    try {
-      await post("answer", { option, questionIndex });
-      await refresh();
-    } catch (caught) {
-      setSelected(null);
-      if (isRaceError(caught, ANSWER_RACE_CODES)) {
-        // Losing the race with reveal/time is expected; resync silently.
-        await refresh();
-        return;
-      }
-      answeredIndexRef.current = null;
-      setError(caught instanceof Error ? caught.message : "Gagal mengirim jawaban.");
-      await refresh();
-    } finally {
-      answeringRef.current = false;
-      setBusy(false);
-    }
+    void flushRef.current();
   };
 
   const copyCode = async () => {
@@ -544,27 +676,29 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
             <div className="card p-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-black uppercase tracking-wider text-muted">
-                  Soal {room.currentQuestionIndex + 1}/{room.totalQuestions}
+                  {isSettling
+                    ? "Menyinkronkan Jawaban"
+                    : `Soal ${currentIndex + 1}/${room.totalQuestions}`}
                 </span>
                 <span
                   className={cn(
                     "chip font-mono",
-                    isReveal
+                    isSettling
                       ? "bg-gold-soft text-gold-shadow"
                       : progress > 50
                         ? "bg-toefl-soft text-toefl-shadow"
                         : "bg-coral-soft text-coral-shadow",
                   )}
                 >
-                  <Timer className="h-3.5 w-3.5" />
-                  {isReveal ? "Reveal" : `${seconds} dtk`}
+                  {isSettling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Timer className="h-3.5 w-3.5" />}
+                  {isSettling ? `Finalisasi ${seconds} dtk` : `${seconds} dtk`}
                 </span>
               </div>
               <div className="mt-2 h-3 overflow-hidden rounded-full bg-locked">
                 <div
                   className={cn(
                     "h-full rounded-full transition-[width] duration-200",
-                    isReveal
+                    isSettling
                       ? "bg-gold"
                       : progress > 50
                         ? "bg-toefl"
@@ -575,147 +709,121 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {room.players.map((player) => (
-                  <span
-                    key={player.playerId}
-                    className={cn(
-                      "chip text-[10px]",
-                      player.hasAnswered
-                        ? "bg-brand-soft text-brand-shadow"
-                        : "bg-white text-muted ring-1 ring-slate-200",
-                    )}
-                  >
-                    {player.hasAnswered ? (
-                      <Check className="h-3 w-3" />
-                    ) : (
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-300" />
-                    )}
-                    {player.displayName}
-                    {player.isHost ? <Crown className="h-3 w-3 text-gold-shadow" /> : null}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <motion.section
-              key={room.currentQuestionIndex}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.18 }}
-              className="card p-5 sm:p-6"
-            >
-              <p className="text-lg font-black leading-snug sm:text-xl">{room.question?.prompt}</p>
-
-              <div className="mt-4 space-y-2">
-                {OPTION_KEYS.map((option) => {
-                  const value = room.question?.options[option] ?? "";
-                  const selectedOption = selected ?? room.you.selectedOption;
-                  const isSelected = selectedOption === option;
-                  const isCorrect = isReveal && room.reveal?.correctOption === option;
-                  const isWrong = isReveal && isSelected && room.reveal?.correctOption !== option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => answer(option)}
-                      disabled={
-                        isReveal || busy || answered || timeUp || room.players.length < 2
-                      }
+              {isQuestionPhase ? (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {room.players.map((player) => (
+                    <span
+                      key={player.playerId}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-xl border-[1.5px] bg-white p-3.5 text-left text-sm font-medium leading-snug transition sm:text-base",
-                        isCorrect && "border-success bg-success-soft",
-                        isWrong && "border-coral bg-coral-soft",
-                        !isReveal && isSelected && "border-toefl bg-toefl-soft",
-                        !isReveal &&
-                          !isSelected &&
-                          "border-border hover:border-toefl/50 hover:bg-toefl-soft/30",
-                        !isReveal && answered && !isSelected && "opacity-50",
-                        isReveal && !isCorrect && !isWrong && "border-border opacity-60",
+                        "chip text-[10px]",
+                        player.hasAnswered
+                          ? "bg-brand-soft text-brand-shadow"
+                          : "bg-white text-muted ring-1 ring-slate-200",
                       )}
                     >
-                      <span
-                        className={cn(
-                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
-                          isCorrect
-                            ? "bg-success text-white dark:text-[#0F141E]"
-                            : isWrong
-                              ? "bg-coral text-white dark:text-[#0F141E]"
-                              : isSelected
-                                ? "bg-toefl text-white dark:text-[#0F141E]"
-                                : "bg-canvas text-muted",
-                        )}
-                      >
-                        {option}
-                      </span>
-                      <span className="flex-1">{value}</span>
-                      {!isReveal && isSelected && answered ? (
-                        <Lock className="h-4 w-4 shrink-0 text-toefl-shadow" />
-                      ) : null}
-                      {isCorrect ? <CheckCircle2 className="h-5 w-5 text-success" /> : null}
-                      {isWrong ? <XCircle className="h-5 w-5 text-coral-shadow" /> : null}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {!isReveal && answered ? (
-                <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-slate-50 p-3 text-center text-xs font-bold text-muted">
-                  <Lock className="h-3.5 w-3.5 text-toefl-shadow" />
-                  <span>Jawaban terkunci.</span>
-                  <span>Menunggu pemain lain...</span>
-                </p>
-              ) : null}
-
-              {!isReveal && !answered && timeUp ? (
-                <p className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-slate-50 p-3 text-center text-xs font-bold text-muted">
-                  <Timer className="h-3.5 w-3.5 text-coral-shadow" />
-                  Waktu habis. Menunggu jawaban pemain lain...
-                </p>
-              ) : null}
-
-              {isReveal && room.reveal ? (
-                <div
-                  className={cn(
-                    "mt-4 rounded-2xl p-4",
-                    room.reveal.yourCorrect === true
-                      ? "bg-success-soft"
-                      : room.reveal.yourCorrect === false
-                        ? "bg-coral-soft"
-                        : "bg-canvas",
-                  )}
-                >
-                  <p
-                    className={cn(
-                      "text-sm font-bold",
-                      room.reveal.yourCorrect === true
-                        ? "text-success"
-                        : room.reveal.yourCorrect === false
-                          ? "text-coral-shadow"
-                          : "text-muted",
-                    )}
-                  >
-                    {room.reveal.yourCorrect === true
-                      ? "Jawabanmu benar!"
-                      : room.reveal.yourCorrect === false
-                        ? "Jawabanmu salah."
-                        : "Kamu tidak menjawab."}
-                  </p>
-                  <p className="mt-1 text-xs font-bold text-ink">
-                    Jawaban benar:{" "}
-                    <span className="font-black">
-                      {room.reveal.correctOption}. {room.question?.options[room.reveal.correctOption]}
+                      {player.hasAnswered ? (
+                        <Check className="h-3 w-3" />
+                      ) : (
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-300" />
+                      )}
+                      {player.displayName}
+                      {player.isHost ? <Crown className="h-3 w-3 text-gold-shadow" /> : null}
                     </span>
-                  </p>
-                  <p className="mt-1 text-[11px] font-semibold leading-relaxed text-muted">
-                    {room.reveal.explanation}
-                  </p>
+                  ))}
                 </div>
               ) : null}
-            </motion.section>
+            </div>
+
+            {isQuestionPhase && room.question ? (
+              <motion.section
+                key={currentIndex}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.18 }}
+                className="card p-5 sm:p-6"
+              >
+                <p className="text-lg font-black leading-snug sm:text-xl">{room.question.prompt}</p>
+
+                <div className="mt-4 space-y-2">
+                  {OPTION_KEYS.map((option) => {
+                    const value = room.question?.options[option] ?? "";
+                    const isSelected = selectedOption === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => answer(option)}
+                        disabled={timeUp || answered}
+                        className={cn(
+                          "flex w-full items-center gap-3 rounded-xl border-[1.5px] bg-white p-3.5 text-left text-sm font-medium leading-snug transition sm:text-base",
+                          isSelected && "border-toefl bg-toefl-soft",
+                          !isSelected &&
+                            !answered &&
+                            "border-border hover:border-toefl/50 hover:bg-toefl-soft/30",
+                          answered && !isSelected && "border-border opacity-50",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
+                            isSelected ? "bg-toefl text-white dark:text-[#0F141E]" : "bg-canvas text-muted",
+                          )}
+                        >
+                          {option}
+                        </span>
+                        <span className="flex-1">{value}</span>
+                        {isSelected ? (
+                          <Lock className="h-4 w-4 shrink-0 text-toefl-shadow" />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {pendingCurrent ? (
+                  <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-toefl-soft p-3 text-center text-xs font-bold text-toefl-shadow">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Jawaban tersimpan di perangkat.</span>
+                    <span>Mengirim ke server...</span>
+                  </p>
+                ) : answered ? (
+                  <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-slate-50 p-3 text-center text-xs font-bold text-muted">
+                    <Lock className="h-3.5 w-3.5 text-toefl-shadow" />
+                    <span>Jawaban terkunci.</span>
+                    <span>Menunggu soal berikutnya...</span>
+                  </p>
+                ) : null}
+
+                {timeUp && !answered ? (
+                  <p className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-slate-50 p-3 text-center text-xs font-bold text-muted">
+                    <Timer className="h-3.5 w-3.5 text-coral-shadow" />
+                    Waktu habis. Menunggu soal berikutnya...
+                  </p>
+                ) : null}
+
+                {pendingOtherCount > 0 ? (
+                  <p className="mt-2 text-center text-[10px] font-bold text-muted">
+                    Menyinkronkan {pendingOtherCount} jawaban sebelumnya...
+                  </p>
+                ) : null}
+              </motion.section>
+            ) : null}
+
+            {isSettling ? (
+              <section className="card p-6 text-center sm:p-8">
+                <Loader2 className="mx-auto h-7 w-7 animate-spin text-toefl-shadow" />
+                <h2 className="mt-3 text-lg font-black">Semua soal selesai</h2>
+                <p className="mt-1 text-xs font-semibold leading-relaxed text-muted">
+                  Menyinkronkan jawaban dan menghitung hasil...
+                  {pending.length > 0
+                    ? ` ${pending.length} jawaban masih dikirim ke server.`
+                    : " Hasil akan tampil sebentar lagi."}
+                </p>
+              </section>
+            ) : null}
 
             <p className="text-center text-[10px] font-bold uppercase tracking-wider text-muted">
-              Skor & leaderboard disembunyikan sampai game selesai.
+              Jawaban benar/salah, skor, dan pembahasan tampil setelah game selesai.
             </p>
           </motion.div>
         ) : null}
@@ -939,7 +1047,7 @@ export function GameRoom({ code, sfxEnabled }: { code: string; sfxEnabled: boole
         <p className="text-sm font-semibold leading-relaxed text-muted">
           {confirm === "leave"
             ? room?.status === "playing"
-              ? "Kamu akan keluar dari arena. Jika pemain aktif tersisa kurang dari 2, game selesai otomatis dan skor pemain lain tetap dihitung."
+              ? "Kamu akan keluar dari arena. Jawaban yang sudah tersimpan tetap dihitung dan game berlanjut sesuai jadwal untuk pemain lain."
               : "Kamu akan keluar dari lobby ini. Slotmu akan terbuka untuk pemain lain."
             : "Semua pemain akan dikeluarkan dan tidak ada skor yang disimpan. Lanjutkan?"}
         </p>

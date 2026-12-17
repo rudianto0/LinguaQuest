@@ -104,7 +104,10 @@ type GameState = {
     phase: string;
     targetLevel: string;
     currentQuestionIndex: number;
-    rules: { questionMs: number; revealMs: number; totalQuestions: number };
+    rules: { questionMs: number; settleMs: number; totalQuestions: number };
+    gameStartedAt: string | null;
+    questionEndsAt: string | null;
+    phaseEndsAt: string | null;
     readyCount: number;
     canStart: boolean;
     players: Array<{
@@ -117,7 +120,6 @@ type GameState = {
     }>;
     you: { playerId: string; isHost: boolean; isReady: boolean; hasAnswered: boolean; selectedOption: string | null };
     question: { id: string; prompt: string; options: Record<string, string> } | null;
-    reveal: { correctOption: string; explanation: string; yourCorrect: boolean | null } | null;
     leaderboard: Array<{
       playerId: string;
       displayName: string;
@@ -133,6 +135,7 @@ type GameState = {
       yourSelectedOption: string | null;
       yourCorrect: boolean | null;
       yourPoints: number;
+      yourLate?: boolean;
     }> | null;
     closedReason: string | null;
   };
@@ -399,13 +402,14 @@ async function main() {
   );
   assert(questionState.room.status === "playing", "room is playing after everyone is ready");
   assert(questionState.room.question !== null, "active question is exposed");
-  assert(questionState.room.reveal === null, "correct answer is hidden during the question phase");
+  assert(questionState.room.gameStartedAt !== null, "fixed schedule start is exposed");
   assert(questionState.room.leaderboard === null, "leaderboard is hidden while playing");
   assert(
     !JSON.stringify(questionState).includes("correctOption"),
     "state must not leak correctOption while playing",
   );
   assert(!JSON.stringify(questionState).includes('"score"'), "player scores stay hidden while playing");
+  assert(!("reveal" in questionState.room), "per-question reveal is removed from state");
 
   const activeQuestion = quizBank.find((item) => item.id === questionState.room.question?.id);
   assert(Boolean(activeQuestion), "active question exists in the 100-question bank");
@@ -420,25 +424,33 @@ async function main() {
 
   const duplicateAnswer = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
+    body: { option: wrongOption, questionIndex: 0 },
+  });
+  assert(duplicateAnswer.status === 200, "retrying the same answer is idempotent");
+  const duplicateAnswerOk = await json<{ alreadyRecorded?: boolean }>(duplicateAnswer);
+  assert(duplicateAnswerOk.alreadyRecorded === true, "idempotent retry reports alreadyRecorded");
+
+  const lockedAnswer = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/answer`, {
+    method: "POST",
     body: { option: correctOption, questionIndex: 0 },
   });
-  assert(duplicateAnswer.status === 409, "a player cannot change an answer once it is locked");
-  const duplicateAnswerData = await json<{ code?: string }>(duplicateAnswer);
-  assert(duplicateAnswerData.code === "ANSWER_LOCKED", `expected ANSWER_LOCKED code, got ${duplicateAnswerData.code}`);
+  assert(lockedAnswer.status === 409, "a player cannot change an answer once it is locked");
+  const lockedAnswerData = await json<{ code?: string }>(lockedAnswer);
+  assert(lockedAnswerData.code === "ANSWER_LOCKED", `expected ANSWER_LOCKED code, got ${lockedAnswerData.code}`);
 
-  const staleQuestionAnswer = await jar.fetch(`/api/games/rooms/${roomCode}/answer`, {
+  const futureQuestionAnswer = await jar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
-    body: { option: correctOption, questionIndex: 1 },
+    body: { option: correctOption, questionIndex: 19 },
   });
-  assert(staleQuestionAnswer.status === 409, "an answer for another question index is rejected");
-  const staleQuestionData = await json<{ code?: string }>(staleQuestionAnswer);
-  assert(staleQuestionData.code === "QUESTION_CHANGED", `expected QUESTION_CHANGED code, got ${staleQuestionData.code}`);
+  assert(futureQuestionAnswer.status === 409, "an answer for a future question is rejected");
+  const futureQuestionData = await json<{ code?: string }>(futureQuestionAnswer);
+  assert(futureQuestionData.code === "FUTURE_QUESTION", `expected FUTURE_QUESTION code, got ${futureQuestionData.code}`);
 
   const midState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
   );
-  assert(midState.room.phase === "question", "question stays open until everyone answers or time runs out");
-  assert(midState.room.reveal === null, "no reveal before the question closes");
+  assert(midState.room.phase === "question", "question stays open for the fixed timer");
+  assert(!JSON.stringify(midState).includes("correctOption"), "no answer leak mid-question");
 
   const correctSecond = await jar.fetch(`/api/games/rooms/${roomCode}/answer`, {
     method: "POST",
@@ -446,35 +458,19 @@ async function main() {
   });
   assert(correctSecond.status === 200, `correct second answer ${correctSecond.status}`);
 
-  const revealState = await json<GameState>(
+  const stillQuestionState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
   );
-  assert(revealState.room.phase === "reveal", "all players answered, question moves to reveal");
-  assert(revealState.room.reveal?.correctOption === correctOption, "reveal exposes the correct option");
-  assert(revealState.room.leaderboard === null, "leaderboard remains hidden during reveal");
-  assert(!JSON.stringify(revealState).includes('"score"'), "scores remain hidden during reveal");
-
-  const pointsRows = await withDb(async (client) => {
-    const result = await client.query<{
-      username: string;
-      points_awarded: number;
-      is_first_submission: boolean;
-      is_correct: boolean;
-    }>(
-      `select u.username, a.points_awarded, a.is_first_submission, a.is_correct
-       from game_answers a
-       join game_rooms r on r.id = a.room_id
-       join users u on u.id = a.user_id
-       where r.room_code = $1 and a.question_index = 0`,
-      [roomCode],
-    );
-    return result.rows;
-  });
-  const wrongRow = pointsRows.find((row) => row.username === beginnerUsername);
-  const correctRow = pointsRows.find((row) => row.username === username);
-  assert(Boolean(wrongRow && correctRow), "both answers were stored");
-  assert(wrongRow!.is_first_submission && wrongRow!.points_awarded === 0, "first wrong answer earns 0");
-  assert(!correctRow!.is_first_submission && correctRow!.points_awarded === 10, "correct non-first answer earns 10");
+  assert(
+    stillQuestionState.room.phase === "question",
+    "all players answering does not skip the fixed timer",
+  );
+  assert(
+    stillQuestionState.room.currentQuestionIndex === 0,
+    "question index stays until the 12 second timer ends",
+  );
+  assert(stillQuestionState.room.leaderboard === null, "leaderboard remains hidden while playing");
+  assert(!JSON.stringify(stillQuestionState).includes("correctOption"), "scores/answers stay hidden");
 
   const guestClose = await beginnerJar.fetch(`/api/games/rooms/${roomCode}/close`, { method: "POST" });
   assert(guestClose.status === 403, "only the host can close the room");
@@ -487,10 +483,10 @@ async function main() {
     return result.rows;
   });
 
-  // Fast-forward the clock to the final reveal so the game can finish without waiting 20 questions.
+  // Fast-forward the fixed schedule past the settle window to finalize without waiting 4 minutes.
   await withDb(async (client) => {
     await client.query(
-      "update game_rooms set current_question_index = 19, phase = 'reveal', phase_ends_at = now() - interval '1 second', updated_at = now() where room_code = $1",
+      "update game_rooms set game_started_at = now() - interval '25 minutes', updated_at = now() where room_code = $1",
       [roomCode],
     );
   });
@@ -498,7 +494,7 @@ async function main() {
   const finishedState = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${roomCode}/state`),
   );
-  assert(finishedState.room.status === "finished", "final reveal finishes the game");
+  assert(finishedState.room.status === "finished", "fixed schedule end finalizes the game");
   assert(finishedState.room.leaderboard?.length === 2, "leaderboard lists every player");
   const champion = finishedState.room.leaderboard?.find((row) => row.isChampion);
   assert(champion?.displayName === "Smoke Tester", "top scorer receives the crown");
@@ -518,6 +514,33 @@ async function main() {
     guestReview?.yourSelectedOption === wrongOption && guestReview?.yourCorrect === false,
     "review includes the viewer's wrong answer",
   );
+
+  const pointsRows = await withDb(async (client) => {
+    const result = await client.query<{
+      username: string;
+      points_awarded: number;
+      is_first_submission: boolean;
+      is_correct: boolean;
+      is_late: boolean;
+    }>(
+      `select u.username, a.points_awarded, a.is_first_submission, a.is_correct, a.is_late
+       from game_answers a
+       join game_rooms r on r.id = a.room_id
+       join users u on u.id = a.user_id
+       where r.room_code = $1 and a.question_index = 0`,
+      [roomCode],
+    );
+    return result.rows;
+  });
+  const wrongRow = pointsRows.find((row) => row.username === beginnerUsername);
+  const correctRow = pointsRows.find((row) => row.username === username);
+  assert(Boolean(wrongRow && correctRow), "both answers were stored");
+  assert(wrongRow!.is_correct === false && wrongRow!.points_awarded === 0, "wrong answer earns 0");
+  assert(
+    correctRow!.is_correct === true && correctRow!.points_awarded === 10 && !correctRow!.is_first_submission,
+    "late correct answer earns 10 without the speed bonus",
+  );
+  assert(correctRow!.is_late === true, "fast-forwarded answer is marked late");
 
   const xpAfterRows = await withDb(async (client) => {
     const result = await client.query<{ username: string; total_xp: number }>(
@@ -620,10 +643,17 @@ async function main() {
     answerResults.every((response) => response.status === 200),
     `all simultaneous answers succeed: ${answerResults.map((response) => response.status).join(",")}`,
   );
-  const arenaReveal = await json<GameState>(
+  const arenaStillQuestion = await json<GameState>(
     await jar.fetch(`/api/games/rooms/${arenaRoom}/state`),
   );
-  assert(arenaReveal.room.phase === "reveal", "four simultaneous answers move the room to reveal");
+  assert(
+    arenaStillQuestion.room.phase === "question" && arenaStillQuestion.room.leaderboard === null,
+    "four simultaneous answers do not close the question before the fixed timer",
+  );
+  assert(
+    !JSON.stringify(arenaStillQuestion).includes("correctOption"),
+    "four-player state still hides answers while playing",
+  );
 
   const readyAfterStart = await jar.fetch(`/api/games/rooms/${arenaRoom}/ready`, {
     method: "POST",

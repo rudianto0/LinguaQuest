@@ -4,13 +4,15 @@ import { join } from "node:path";
 import {
   MINIGAME_RULES,
   QUIZ_BANK,
-  advanceGame,
   canAutoStart,
   generateRoomCode,
+  isLateAnswer,
   isValidRoomCode,
   levelFromRank,
   midpointRank,
   pointsForAnswer,
+  questionDeadline,
+  resolveGameSchedule,
   selectQuestionIds,
 } from "../src/lib/minigame-engine";
 import type { LevelCode } from "../src/lib/level-guard";
@@ -114,7 +116,7 @@ assert(!isValidRoomCode("ABCD1O"), "ambiguous room code should be rejected");
 
 // Timing and ready-gate rules.
 assert(MINIGAME_RULES.questionMs === 12_000, "question timer should be 12 seconds");
-assert(MINIGAME_RULES.revealMs === 3_000, "reveal should stay 3 seconds");
+assert(MINIGAME_RULES.settleMs === 8_000, "finalization settle should be 8 seconds");
 assert(!canAutoStart([{ isReady: true }]), "a single ready player cannot start the game");
 assert(
   canAutoStart([{ isReady: true }, { isReady: true }]),
@@ -126,52 +128,49 @@ assert(
 );
 assert(!canAutoStart([]), "an empty lobby cannot start");
 
-// Timing: a finished reveal must start the next question with a full window, even
-// when every player had answered the previous question (allAnswered must not leak).
-const base = new Date("2026-01-01T00:00:00.000Z");
-const nextAt = new Date(base.getTime() + 2);
-const advanced = advanceGame({
-  status: "playing",
-  phase: "reveal",
-  currentQuestionIndex: 0,
-  questionStartedAt: new Date(base.getTime() - MINIGAME_RULES.questionMs),
-  phaseEndsAt: new Date(base.getTime() + 1),
-  now: nextAt,
-  allAnswered: true,
-});
-assert(advanced.changed, "expired reveal should advance the game");
-assert(advanced.timing.phase === "question", "next question must open in question phase");
-assert(advanced.timing.currentQuestionIndex === 1, "reveal should advance exactly one question");
+// Fixed schedule: every question lasts exactly 12s regardless of how many answered.
+const start = new Date("2026-01-01T00:00:00.000Z");
+const at = (offsetMs: number) => new Date(start.getTime() + offsetMs);
+const early = resolveGameSchedule({ gameStartedAt: start, now: at(7_000) });
+assert(early.phase === "question" && early.currentQuestionIndex === 0, "7s stays on question 1");
 assert(
-  advanced.timing.questionStartedAt?.getTime() === nextAt.getTime(),
-  "the new question clock starts when the question opens",
+  early.questionStartedAt?.getTime() === start.getTime() &&
+    early.questionEndsAt?.getTime() === at(12_000).getTime(),
+  "question 1 window is anchored to the fixed start",
 );
 
-const stillOpen = advanceGame({
-  status: "playing",
-  phase: "question",
-  currentQuestionIndex: 1,
-  questionStartedAt: nextAt,
-  phaseEndsAt: null,
-  now: new Date(nextAt.getTime() + 1_000),
-  allAnswered: false,
-});
-assert(!stillOpen.changed, "a fresh question must stay open for the whole timer");
-assert(stillOpen.timing.phase === "question", "a fresh question must not jump to reveal");
+const next = resolveGameSchedule({ gameStartedAt: start, now: at(12_000) });
+assert(next.phase === "question" && next.currentQuestionIndex === 1, "12s moves to question 2");
+assert(
+  next.questionStartedAt?.getTime() === at(12_000).getTime(),
+  "question 2 starts exactly at the 12 second boundary",
+);
 
-const allAnsweredCloses = advanceGame({
-  status: "playing",
-  phase: "question",
-  currentQuestionIndex: 1,
-  questionStartedAt: nextAt,
-  phaseEndsAt: null,
-  now: new Date(nextAt.getTime() + 1_000),
-  allAnswered: true,
+const lastQuestion = resolveGameSchedule({ gameStartedAt: start, now: at(20 * 12_000 - 1) });
+assert(lastQuestion.currentQuestionIndex === 19, "last millisecond stays on question 20");
+
+const settling = resolveGameSchedule({ gameStartedAt: start, now: at(20 * 12_000) });
+assert(settling.phase === "settling", "after question 20 the room enters settle");
+assert(
+  settling.phaseEndsAt?.getTime() === at(20 * 12_000 + MINIGAME_RULES.settleMs).getTime(),
+  "settle ends after settleMs",
+);
+assert(!settling.finished, "settling room is not finished yet");
+
+const finished = resolveGameSchedule({
+  gameStartedAt: start,
+  now: at(20 * 12_000 + MINIGAME_RULES.settleMs),
 });
-assert(allAnsweredCloses.changed, "all-answered question should close early");
-assert(allAnsweredCloses.timing.phase === "reveal", "all-answered question moves to reveal");
+assert(finished.finished && finished.phase === "finished", "schedule finishes after settle");
+
+assert(
+  questionDeadline(start, 0).getTime() === at(12_000).getTime(),
+  "deadline for question 1 is start + questionMs",
+);
+assert(!isLateAnswer(start, 0, at(12_000)), "answer received on the deadline is on-time");
+assert(isLateAnswer(start, 0, at(12_001)), "answer received after the deadline is late");
 
 console.log(
   `✓ minigame bank valid: ${raw.length} questions (${LEVELS.map((level) => `${level}:${counts[level]}`).join(", ")})`,
 );
-console.log("✓ midpoint, selection, scoring, timing, ready gate, and room code checks passed");
+console.log("✓ midpoint, selection, scoring, fixed schedule, ready gate, and room code checks passed");

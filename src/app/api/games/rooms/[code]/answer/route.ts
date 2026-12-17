@@ -16,8 +16,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     const user = await getGameUser();
     const { code } = await params;
 
-    // Answers are locked after the first submission, so a small budget is enough.
-    const limit = checkRateLimit(`games:answer:${user.id}`, 30, 60_000);
+    // Idempotent answer retries are expected; keep the budget generous enough
+    // for unstable connections while still limiting abusive traffic.
+    const limit = checkRateLimit(`games:answer:${user.id}`, 120, 60_000);
     if (!limit.allowed) {
       throw new ApiError("Terlalu banyak mengirim jawaban. Coba lagi sebentar.", 429, {
         retryAfterSeconds: limit.retryAfterSeconds,

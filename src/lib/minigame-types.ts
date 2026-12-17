@@ -2,7 +2,7 @@ import type { LevelCode } from "@/lib/level-guard";
 
 export type QuizOption = "A" | "B" | "C" | "D";
 export type GameStatus = "waiting" | "playing" | "finished" | "closed";
-export type GamePhase = "question" | "reveal";
+export type GamePhase = "question" | "settling" | "finished";
 
 export interface QuizQuestion {
   id: string;
@@ -44,15 +44,24 @@ export interface ReviewQuestion {
   yourSelectedOption: QuizOption | null;
   yourCorrect: boolean | null;
   yourPoints: number;
+  yourLate: boolean;
 }
 
 export interface GameRules {
   questionMs: number;
-  revealMs: number;
+  settleMs: number;
   totalQuestions: number;
   minPlayers: number;
   maxPlayers: number;
   pollMs: number;
+}
+
+export interface AnswerResult {
+  accepted: true;
+  alreadyRecorded: boolean;
+  questionIndex: number;
+  option: QuizOption;
+  isLate: boolean;
 }
 
 export interface GameStateResponse {
@@ -64,7 +73,9 @@ export interface GameStateResponse {
     currentQuestionIndex: number;
     totalQuestions: number;
     serverNow: string;
+    gameStartedAt: string | null;
     questionStartedAt: string | null;
+    questionEndsAt: string | null;
     phaseEndsAt: string | null;
     closedReason: string | null;
     rules: GameRules;
@@ -82,12 +93,6 @@ export interface GameStateResponse {
       id: string;
       prompt: string;
       options: Record<QuizOption, string>;
-    } | null;
-    reveal: {
-      correctOption: QuizOption;
-      explanation: string;
-      yourSelected: QuizOption | null;
-      yourCorrect: boolean | null;
     } | null;
     leaderboard: LeaderboardRow[] | null;
     review: ReviewQuestion[] | null;

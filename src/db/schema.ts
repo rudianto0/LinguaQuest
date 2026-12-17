@@ -288,6 +288,8 @@ export const gameRooms = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     status: varchar("status", { length: 16 }).notNull().default("waiting"),
     targetLevel: varchar("target_level", { length: 4 }),
+    /** Single source of truth for the fixed-duration game schedule. */
+    gameStartedAt: timestamp("game_started_at", { withTimezone: true }),
     questionIds: jsonb("question_ids").$type<string[]>().notNull().default([]),
     currentQuestionIndex: integer("current_question_index").notNull().default(0),
     phase: varchar("phase", { length: 16 }).notNull().default("question"),
@@ -359,6 +361,8 @@ export const gameAnswers = pgTable(
     isCorrect: boolean("is_correct").notNull(),
     isFirstSubmission: boolean("is_first_submission").notNull().default(false),
     pointsAwarded: integer("points_awarded").notNull().default(0),
+    /** True when the server received the answer after that question's deadline. */
+    isLate: boolean("is_late").notNull().default(false),
     answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
